@@ -1,0 +1,19 @@
+<header class="demo-header row space-between wrap">
+  <h1>Document Builder</h1>
+
+  <label class="row">
+    <ng-icon [name]="themeIcon()" size="1.25rem" />
+    Theme
+    <select (change)="onThemeChange($event)">
+      @for (option of themeOptions; track option.value) {
+        <option [value]="option.value" [selected]="option.value === theme.mode()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </label>
+</header>
+
+<main class="demo-main">
+  <router-outlet />
+</main>

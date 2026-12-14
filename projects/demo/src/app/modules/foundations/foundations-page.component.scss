@@ -1,0 +1,46 @@
+.foundations {
+  gap: var(--doc-space-6);
+}
+
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--doc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--doc-border);
+  border-radius: var(--doc-radius-sm);
+}
+
+.icon-list {
+  gap: var(--doc-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-item {
+  align-items: center;
+  font-size: 0.75rem;
+}
+
+.formatting {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--doc-space-2) var(--doc-space-4);
+  margin: 0;
+
+  dt {
+    color: var(--doc-text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}

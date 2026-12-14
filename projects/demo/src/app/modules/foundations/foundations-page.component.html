@@ -1,0 +1,61 @@
+<div class="column foundations">
+  <section class="column">
+    <h2>Colour tokens</h2>
+    <p class="muted">Switch the theme in the header to see light and dark values.</p>
+    <ul class="token-grid">
+      @for (token of colorTokens; track token.name) {
+        <li class="row">
+          <span class="swatch" [style.background-color]="token.value"></span>
+          <span class="mono">{{ token.name }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="column">
+    <h2>Fonts</h2>
+    @for (font of fontSpecimens; track font.className) {
+      <p [class]="font.className">
+        {{ font.label }}: The quick brown fox jumps over the lazy dog. 0123456789
+      </p>
+    }
+  </section>
+
+  <section class="column">
+    <h2>Icons</h2>
+    <ul class="row wrap icon-list">
+      @for (name of iconNames; track name) {
+        <li class="column icon-item">
+          <ng-icon [name]="name" size="1.5rem" />
+          <span class="mono">{{ name }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="column">
+    <h2>Language and formatting</h2>
+    <label class="row">
+      Locale
+      <select (change)="onLocaleChange($event)">
+        @for (option of locales; track option.value) {
+          <option [value]="option.value" [selected]="option.value === locale()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <dl class="formatting">
+      <dt>Translated text</dt>
+      <dd>{{ 'common.loading' | docTranslate }}</dd>
+      <dt>Text direction</dt>
+      <dd class="direction">{{ direction() }}</dd>
+      <dt>Date</dt>
+      <dd>{{ formattedDate() }}</dd>
+      <dt>Number</dt>
+      <dd>{{ formattedNumber() }}</dd>
+      <dt>Currency</dt>
+      <dd>{{ formattedCurrency() }}</dd>
+    </dl>
+  </section>
+</div>

@@ -1,0 +1,7 @@
+// The demo is a stand-in host app: it includes the plugin stylesheet the same way a real host would.
+@use 'document-builder/styles/document-builder';
+
+html,
+body {
+  margin: 0;
+}
