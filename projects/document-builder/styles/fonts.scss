@@ -1,0 +1,12 @@
+// Fonts ship with the plugin so pages and PDFs render the same and nothing is fetched from a font CDN.
+@use '@fontsource/inter/400' as inter-400;
+@use '@fontsource/inter/400-italic' as inter-400-italic;
+@use '@fontsource/inter/500' as inter-500;
+@use '@fontsource/inter/600' as inter-600;
+@use '@fontsource/inter/700' as inter-700;
+@use '@fontsource/source-serif-4/400' as serif-400;
+@use '@fontsource/source-serif-4/400-italic' as serif-400-italic;
+@use '@fontsource/source-serif-4/600' as serif-600;
+@use '@fontsource/source-serif-4/700' as serif-700;
+@use '@fontsource/jetbrains-mono/400' as mono-400;
+@use '@fontsource/jetbrains-mono/700' as mono-700;

@@ -1,0 +1,29 @@
+@mixin sans() {
+  font-family: var(--doc-font-sans);
+}
+
+@mixin serif() {
+  font-family: var(--doc-font-serif);
+}
+
+@mixin mono() {
+  font-family: var(--doc-font-mono);
+}
+
+@mixin heading($size) {
+  margin: 0;
+  font-size: $size;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--doc-text);
+}
+
+@mixin body() {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--doc-text-soft);
+}
+
+@mixin muted() {
+  color: var(--doc-text-muted);
+}
