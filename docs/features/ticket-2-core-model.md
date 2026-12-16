@@ -115,7 +115,8 @@ every Code 128 value in code sets B and C, and the switches between them.
 | 2026-12-16 | `d68b9a7` | Review answers recorded here and in `DESIGN.md` |
 | 2026-12-16 | `b0fb43c` | Review: `IDocumentStore`, `DocumentRepository` and `MemoryDocumentStore`, so drafts can be resumed |
 | 2026-12-16 | `5eeffc1` | Document store recorded in `DESIGN.md`, here and in the ticket 4 file |
-| 2026-12-16 | docs commit | Draft saving (automatic and **Save draft**) recorded for phase 4 |
+| 2026-12-16 | `4f5553c` | Draft saving (automatic and **Save draft**) recorded for phase 4 |
+| 2026-12-16 | docs commit | Draft items added to issue #4's checklist; ticket 4 file updated |
 
 ## Open questions
 

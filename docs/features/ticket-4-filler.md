@@ -14,7 +14,7 @@ Build `<doc-filler>`, where a template is filled with data at runtime.
 
 See the checklist on the issue. Copy it here when the phase starts and tick items as they land.
 
-Added during the phase 2 review, not yet on the issue's checklist:
+Added during the phase 2 review (also on the issue's checklist):
 
 - Resume drafts: `[documentId]` loads a draft through the host's `IDocumentStore`
   (`DocumentRepository` in the core); `[document]` takes a draft the host passes in directly.
