@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Issue | [#1 Phase 1: Setup base](https://github.com/Ariel-Tr/document_builder/issues/1) |
-| Branch | `feature/ticket-1-setup-base` |
-| Status | In review |
+| Branches | `feature/ticket-1-setup-base` ([PR #7](https://github.com/Ariel-Tr/document_builder/pull/7), merged), `styling/ticket-1-tab-indentation` (review follow-up) |
+| Status | In review (follow-up) |
 
 ## Goal
 
@@ -75,17 +75,17 @@ npm start         # demo on http://localhost:4200
 | 2026-12-14 | `e7d1d77` | `document-builder/core` entry point with `DOCUMENT_SCHEMA_VERSION` |
 | 2026-12-14 | `72faa77` | Config, theme, translations, icons, main stylesheet, mixins, fonts |
 | 2026-12-14 | `5c42197` | Demo shell with theme switcher and foundations preview |
-| 2026-12-14 | docs commit | `docs/DESIGN.md`, feature context files, repo `CLAUDE.md`, READMEs |
+| 2026-12-14 | `5b83e19` | `docs/DESIGN.md`, feature context files, repo `CLAUDE.md`, READMEs |
+| 2026-12-16 | merge `4d5bdf3` | PR #7 merged into `develop` |
+| 2026-12-16 | `4423ddf` | Review: formatting switched to tabs (4 wide); `.prettierignore`; every source file reformatted |
+| 2026-12-16 | docs commit | Review answers recorded here and in `DESIGN.md`; references to other projects removed |
 
 ## Open questions
 
-Choices made during this phase that are waiting for confirmation:
+None. Review answers (2026-12-16):
 
-1. File naming uses the 2016 Angular style (`app.component.ts`, `AppComponent`) rather than
-   Angular 22's default 2025 style (`app.ts`, `App`).
-2. Formatting uses the scaffold defaults (2 spaces). BAH's rule examples use tabs.
-3. `custom-icons.ts` holds every icon in one file, as the icon rule requires. This is an exception
-   to one-declaration-per-file.
-4. The package entry files (`public-api.ts`) are the only re-export files, because the package
-   format needs them. Everything else imports by direct path.
-5. Translation keys are flat (`common.loading`), not nested objects.
+1. File naming: 2016 Angular style (`app.component.ts`, `AppComponent`). Confirmed.
+2. Formatting: tabs, not 2 spaces. Changed in `4423ddf`.
+3. `custom-icons.ts` keeps every icon in one file, an exception to one-declaration-per-file. Confirmed.
+4. The `public-api.ts` entry points are the only re-export files. Confirmed.
+5. Flat translation keys (`common.loading`). Confirmed.

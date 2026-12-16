@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  {
-    path: '',
-    loadComponent: () =>
-      import('./modules/foundations/foundations-page.component').then(
-        (m) => m.FoundationsPageComponent,
-      ),
-  },
+	{
+		path: '',
+		loadComponent: () =>
+			import('./modules/foundations/foundations-page.component').then(
+				(m) => m.FoundationsPageComponent,
+			),
+	},
 ];

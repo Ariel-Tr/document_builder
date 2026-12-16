@@ -20,7 +20,8 @@ changing the plugin.
 - Unit tests: Vitest through `@angular/build:unit-test`.
 - File names use the 2016 Angular style (`*.component.ts`, `*.service.ts`), with class names that
   keep the type suffix (`AppComponent`, `ThemeService`).
-- Formatting: the Angular scaffold's Prettier and EditorConfig (2 spaces, single quotes, 100 columns).
+- Formatting: Prettier and EditorConfig with **tabs** (shown 4 wide), single quotes,
+  100 columns. Markdown keeps 2 spaces. Run `npx prettier --write` on changed files.
 
 ## 3. Repository structure and packaging
 
@@ -60,7 +61,7 @@ docs/                        this record and the feature context files
   `<doc-filler [templateId] [data] (completed)>`.
 - Services for loading, rendering and exporting without any UI.
 - Services expose `loading` and `error` signals; components show their own themed loading
-  indicator. Nothing is reused from BAH (including its loader).
+  indicator. No loader or other code is reused from other projects.
 - The plugin never calls a backend. Every backend job goes through an interface the host
   implements.
 - Component selector prefix: `doc-`. Directive selector prefix: `doc`.
@@ -293,3 +294,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | Date | Change |
 |---|---|
 | 2026-12-14 | Created from the design session. Phase 1 added the structure, file naming, icon-file exception and style-scoping choices in sections 2, 3 and 15. |
+| 2026-12-16 | Phase 1 review: confirmed 2016 file naming, the icon-file exception, `public-api.ts` as the only re-export files and flat translation keys. Formatting switched to tabs (section 2). |

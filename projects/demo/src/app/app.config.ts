@@ -4,9 +4,9 @@ import { provideDocumentBuilder } from 'document-builder';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
-    provideDocumentBuilder({ theme: 'system', locale: 'en' }),
-  ],
+	providers: [
+		provideBrowserGlobalErrorListeners(),
+		provideRouter(routes),
+		provideDocumentBuilder({ theme: 'system', locale: 'en' }),
+	],
 };

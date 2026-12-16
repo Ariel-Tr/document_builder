@@ -6,12 +6,12 @@ import { ThemeMode } from '../types/theme-mode.type';
 /** Holds the colour mode that every plugin root element applies. */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  private readonly config = inject(DOCUMENT_BUILDER_CONFIG, { optional: true });
-  private readonly modeState = signal<ThemeMode>(this.config?.theme ?? DEFAULT_THEME_MODE);
+	private readonly config = inject(DOCUMENT_BUILDER_CONFIG, { optional: true });
+	private readonly modeState = signal<ThemeMode>(this.config?.theme ?? DEFAULT_THEME_MODE);
 
-  readonly mode = this.modeState.asReadonly();
+	readonly mode = this.modeState.asReadonly();
 
-  setMode(mode: ThemeMode): void {
-    this.modeState.set(mode);
-  }
+	setMode(mode: ThemeMode): void {
+		this.modeState.set(mode);
+	}
 }

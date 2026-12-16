@@ -8,15 +8,15 @@ import { ThemeService } from '../../theme/services/theme.service';
  * directive; a host app can also put it on its own elements to share the theme.
  */
 @Directive({
-  selector: '[docRoot]',
-  host: {
-    class: 'doc-root',
-    '[attr.data-doc-theme]': 'theme.mode()',
-    '[attr.dir]': 'translation.direction()',
-    '[attr.lang]': 'translation.locale()',
-  },
+	selector: '[docRoot]',
+	host: {
+		class: 'doc-root',
+		'[attr.data-doc-theme]': 'theme.mode()',
+		'[attr.dir]': 'translation.direction()',
+		'[attr.lang]': 'translation.locale()',
+	},
 })
 export class DocRootDirective {
-  protected readonly theme = inject(ThemeService);
-  protected readonly translation = inject(TranslationService);
+	protected readonly theme = inject(ThemeService);
+	protected readonly translation = inject(TranslationService);
 }

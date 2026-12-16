@@ -1,22 +1,22 @@
 {
-  "name": "document-builder",
-  "version": "0.0.1",
-  "peerDependencies": {
-    "@angular/common": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@ng-icons/core": "^36.2.0"
-  },
-  "sideEffects": false,
-  "exports": {
-    ".": "./src/public-api.ts",
-    "./core": "./core/src/public-api.ts",
-    "./styles/*": {
-      "sass": "./styles/*.scss"
-    }
-  },
-  "dependencies": {
-    "@fontsource/inter": "^5.3.2",
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/source-serif-4": "^5.3.2"
-  }
+	"name": "document-builder",
+	"version": "0.0.1",
+	"peerDependencies": {
+		"@angular/common": "^22.3.0",
+		"@angular/core": "^22.3.0",
+		"@ng-icons/core": "^36.2.0"
+	},
+	"sideEffects": false,
+	"exports": {
+		".": "./src/public-api.ts",
+		"./core": "./core/src/public-api.ts",
+		"./styles/*": {
+			"sass": "./styles/*.scss"
+		}
+	},
+	"dependencies": {
+		"@fontsource/inter": "^5.3.2",
+		"@fontsource/jetbrains-mono": "^5.3.1",
+		"@fontsource/source-serif-4": "^5.3.2"
+	}
 }
