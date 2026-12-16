@@ -18,6 +18,8 @@ Added during the phase 2 review, not yet on the issue's checklist:
 
 - Resume drafts: `[documentId]` loads a draft through the host's `IDocumentStore`
   (`DocumentRepository` in the core); `[document]` takes a draft the host passes in directly.
+- Save drafts automatically as the user works, and with a **Save draft** button, when the host
+  provides a document store.
 
 ## Decisions that apply
 
@@ -34,5 +36,5 @@ None yet.
 
 ## Open questions
 
-1. When does the filler save a draft to the document store: automatically as the filler works, with
-   a **Save draft** button, or both?
+None yet. Answered during the phase 2 review (2026-12-16): drafts save both automatically and with a
+**Save draft** button.

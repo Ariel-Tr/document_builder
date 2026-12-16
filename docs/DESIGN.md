@@ -156,6 +156,9 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - Mobile: tapping a fillable element opens a bottom sheet; signatures use a full-screen pad
   (landscape preferred); pinch zoom on the page.
 - Required elements must be filled before **Complete** is enabled.
+- **Drafts**: when the host provides a document store, the filler saves the draft automatically as
+  the user works and also has a **Save draft** button. A draft resumes through `[documentId]` or
+  `[document]`.
 - Output is a `FilledDocument`: template ID and version, the data used, filler inputs, references to
   signatures and images, device-confirmation records. It is a draft until Complete, then immutable.
 - Accessibility target: WCAG 2.2 AA. Tab order follows the page top-left to bottom-right unless the
@@ -337,3 +340,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-16 | Phase 2: core model refinements recorded in sections 5, 6 and 11 (element state, z-order, single barcode type, template-level watermarks, gesture merging, loading rules, `I`-prefixed host interfaces, repository and memory store). Open for review. |
 | 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No helper files in the core. |
 | 2026-12-16 | Phase 2 review: drafts can be resumed. Added `IDocumentStore`, `documentStore` config and the filler's `[documentId]` and `[document]` inputs (sections 5 and 11). When drafts are saved is decided in phase 4. |
+| 2026-12-16 | Drafts save automatically and through a **Save draft** button (section 9). |
