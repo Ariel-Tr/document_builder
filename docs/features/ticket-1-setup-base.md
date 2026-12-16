@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Issue | [#1 Phase 1: Setup base](https://github.com/Ariel-Tr/document_builder/issues/1) |
-| Branches | `feature/ticket-1-setup-base` ([PR #7](https://github.com/Ariel-Tr/document_builder/pull/7), merged), `styling/ticket-1-tab-indentation` (review follow-up) |
-| Status | In review (follow-up) |
+| Branches | `feature/ticket-1-setup-base` ([PR #7](https://github.com/Ariel-Tr/document_builder/pull/7), merged), `styling/ticket-1-tab-indentation` ([PR #8](https://github.com/Ariel-Tr/document_builder/pull/8), merged) |
+| Status | Done |
 
 ## Goal
 
@@ -79,6 +79,7 @@ npm start         # demo on http://localhost:4200
 | 2026-12-16 | merge `4d5bdf3` | PR #7 merged into `develop` |
 | 2026-12-16 | `4423ddf` | Review: formatting switched to tabs (4 wide); `.prettierignore`; every source file reformatted |
 | 2026-12-16 | docs commit | Review answers recorded here and in `DESIGN.md`; references to other projects removed |
+| 2026-12-16 | merge `fa34290` | PR #8 merged into `develop` |
 
 ## Open questions
 

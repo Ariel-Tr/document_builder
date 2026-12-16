@@ -65,6 +65,8 @@ docs/                        this record and the feature context files
 - The plugin never calls a backend. Every backend job goes through an interface the host
   implements.
 - Component selector prefix: `doc-`. Directive selector prefix: `doc`.
+- The host interfaces live in `document-builder/core` and carry the `I` prefix: `ITemplateStore`,
+  `IAssetStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`.
 
 ## 6. Document model
 
@@ -85,6 +87,30 @@ docs/                        this record and the feature context files
   serialisation. Built-in and host-defined types register the same way.
 - **Barcodes**: `BarcodeEncoder` base class with registered formats; our own `QrEncoder` and
   `Code128Encoder`, rendered as SVG.
+
+Refined while building the core (phase 2, open for review in the
+[ticket 2 context file](features/ticket-2-core-model.md#open-questions)):
+
+- **Element state**: common state on every element (box, rotation, `color`, opacity, label,
+  `required`, `fillerMovable`, `movableArea`, `tabOrder`) plus type-specific props described by a
+  `PropertySchema`. The schema gives defaults, repairs invalid values and drives the properties
+  panel. `color` is the foreground colour: text, ink, stroke, border or barcode modules. Fills and
+  backgrounds are props.
+- **Z-order** is the order of a page's element list (first is at the back). There is no z-index
+  field.
+- **Barcodes** are one element type, `barcode`, whose `format` prop names a registered encoder
+  (`qr`, `code128`).
+- **Watermarks** are elements with placement `watermark`. They belong to the template, not a page,
+  and carry their own page scope (all or chosen pages) and layer (above or below the content).
+- **Undo/redo**: commands run through a `CommandHistory`. Commands with the same gesture ID merge
+  until the history is sealed (pointer-up), so one drag is one undo step.
+- **Loading**: stored JSON is migrated, then checked. Invalid values inside an element fall back to
+  defaults; structural errors and unknown element types stop the load with a precise error.
+- **Required** applies to fillable elements only. An editable bound field with a data value counts
+  as filled.
+- **Code 128** encodes printable ASCII (code sets B and C). **QR** encodes the whole text in one
+  mode (numeric, alphanumeric or UTF-8 bytes) with error correction L, M (default), Q or H.
+- The core has no helper files; shared logic lives in class methods (often static).
 
 ## 7. Element types (v1)
 
@@ -145,8 +171,12 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 
 ## 11. Storage and versions
 
-- The host implements `TemplateStore` and `AssetStore`. The plugin stores asset references, never
-  file bytes, in templates and documents.
+- The host implements `ITemplateStore` and `IAssetStore`. The plugin stores asset references,
+  never file bytes, in templates and documents.
+- The store assigns version numbers. `TemplateRepository` saves, loads and restores through it;
+  `MemoryTemplateStore` is an in-memory store for tests and prototypes.
+- Filled documents go back to the host through the filler's `(completed)` output. There is no
+  document store in v1.
 - Every save creates a new immutable template version. A filled document is pinned to the version it
   was filled from. Restoring an old version saves it as a new version.
 - Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
@@ -295,3 +325,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 |---|---|
 | 2026-12-14 | Created from the design session. Phase 1 added the structure, file naming, icon-file exception and style-scoping choices in sections 2, 3 and 15. |
 | 2026-12-16 | Phase 1 review: confirmed 2016 file naming, the icon-file exception, `public-api.ts` as the only re-export files and flat translation keys. Formatting switched to tabs (section 2). |
+| 2026-12-16 | Phase 2: core model refinements recorded in sections 5, 6 and 11 (element state, z-order, single barcode type, template-level watermarks, gesture merging, loading rules, `I`-prefixed host interfaces, repository and memory store). Open for review. |
