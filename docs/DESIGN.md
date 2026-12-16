@@ -88,8 +88,7 @@ docs/                        this record and the feature context files
 - **Barcodes**: `BarcodeEncoder` base class with registered formats; our own `QrEncoder` and
   `Code128Encoder`, rendered as SVG.
 
-Refined while building the core (phase 2, open for review in the
-[ticket 2 context file](features/ticket-2-core-model.md#open-questions)):
+Refined while building the core (phase 2) and confirmed in review on 2026-12-16:
 
 - **Element state**: common state on every element (box, rotation, `color`, opacity, label,
   `required`, `fillerMovable`, `movableArea`, `tabOrder`) plus type-specific props described by a
@@ -110,6 +109,8 @@ Refined while building the core (phase 2, open for review in the
   as filled.
 - **Code 128** encodes printable ASCII (code sets B and C). **QR** encodes the whole text in one
   mode (numeric, alphanumeric or UTF-8 bytes) with error correction L, M (default), Q or H.
+- **Image URLs from data** must be `http(s):`, `blob:` or `data:image/…` URLs; anything else shows
+  no image.
 - The core has no helper files; shared logic lives in class methods (often static).
 
 ## 7. Element types (v1)
@@ -127,6 +128,10 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 | QR / Code 128 | Content from a bound field or fixed text; SVG output. |
 | Signature | Ink colour and thickness, signer role, optional signing-date stamp, device-confirmation setting. |
 | Watermark | Text or image; colour, opacity, rotation, size; one centred or tiled; every page or chosen pages; visible in designer, filler and PDF. Conditional watermarks later. |
+
+Defaults: text 11 pt sans; watermark 72 pt bold at 315° and 12% opacity; barcode QR at error
+correction level M on white; image uploads up to 5 MB; signature device confirmation Preferred.
+Default boxes are in each element's definition in `core/src/elements/data/`.
 
 ## 8. Designer
 
@@ -173,6 +178,7 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 
 - The host implements `ITemplateStore` and `IAssetStore`. The plugin stores asset references,
   never file bytes, in templates and documents.
+- `IAssetStore.read()` returns a stored file so export can inline it into the print HTML.
 - The store assigns version numbers. `TemplateRepository` saves, loads and restores through it;
   `MemoryTemplateStore` is an in-memory store for tests and prototypes.
 - Filled documents go back to the host through the filler's `(completed)` output. There is no
@@ -326,3 +332,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-14 | Created from the design session. Phase 1 added the structure, file naming, icon-file exception and style-scoping choices in sections 2, 3 and 15. |
 | 2026-12-16 | Phase 1 review: confirmed 2016 file naming, the icon-file exception, `public-api.ts` as the only re-export files and flat translation keys. Formatting switched to tabs (section 2). |
 | 2026-12-16 | Phase 2: core model refinements recorded in sections 5, 6 and 11 (element state, z-order, single barcode type, template-level watermarks, gesture merging, loading rules, `I`-prefixed host interfaces, repository and memory store). Open for review. |
+| 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No document store and no helper files in the core in v1. |

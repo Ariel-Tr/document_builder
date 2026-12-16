@@ -108,31 +108,23 @@ every Code 128 value in code sets B and C, and the switches between them.
 | 2026-12-16 | `1f6f14b` | `QrEncoder`, `Code128Encoder`, `BarcodeSvgRenderer`; `tools/barcode-check` and `npm run check:barcodes` |
 | 2026-12-16 | `5d0cf9e` | `FilledDocument` |
 | 2026-12-16 | `e2ba4f2` | Core public API; English labels and a test that every core label exists |
-| 2026-12-16 | docs commit | This file, features index, phase 2 refinements in `DESIGN.md` |
+| 2026-12-16 | `76970c0` | This file, features index, phase 2 refinements in `DESIGN.md` |
+| 2026-12-16 | docs commit | Review answers recorded here and in `DESIGN.md` |
 
 ## Open questions
 
-Choices made while building the core, recorded in `DESIGN.md` and waiting for review:
+None. Review answers (2026-12-16), all confirmed as built:
 
-1. **One barcode type.** QR and Code 128 are one element type, `barcode`, with a `format` prop,
-   instead of two types. The issue listed them separately; `DESIGN.md` has them in one row.
-2. **Colour.** `color` is the foreground (text, ink, stroke, border, barcode modules). Fills and
-   backgrounds are separate props.
-3. **Z-order** is the order of a page's element list; there is no z-index field.
-4. **Watermarks** belong to the template, with a page scope (all or chosen pages) and a layer
-   (above or below the content, default above).
-5. **Unknown element types** in a stored template stop the load with an error, rather than being
-   kept as placeholders.
-6. **Barcode limits.** Code 128 takes printable ASCII only. QR encodes the whole text in one mode
-   and has no ECI header for UTF-8 (Chrome's decoder reads UTF-8 correctly without it).
-7. **No document store in v1.** Filled documents go to the host through `(completed)`; the plugin
-   can't resume a draft yet. Should phase 4 add an `IDocumentStore` or a `[document]` input?
-8. **No helper files in the core.** Shared logic is in class methods, often static. Do you want
-   `core/src/helpers/*.helper.ts` instead?
-9. **Defaults.** Text 11 pt sans; watermark 72 pt bold at 315° and 12% opacity; barcode QR at
-   level M on white; image uploads up to 5 MB; signature confirmation Preferred; default boxes in
-   each `*-element-definition.data.ts`.
-10. **Image URLs from data** must be `http(s):`, `blob:` or a `data:image/…` URL; anything else
-    shows no image.
-11. **`IAssetStore.read()`** returns the file so export can inline it into the print HTML.
-12. **`MemoryTemplateStore`** is public, for hosts' tests and prototypes.
+1. QR and Code 128 are one element type, `barcode`, with a `format` prop.
+2. `color` is the foreground; fills and backgrounds are separate props.
+3. Z-order is the order of a page's element list; no z-index field.
+4. Watermarks belong to the template, with a page scope and an above/below layer (default above).
+5. Unknown element types in a stored template stop the load with an error.
+6. Code 128 takes printable ASCII only; QR uses one mode for the whole text, with no ECI header.
+7. No document store in v1: filled documents go to the host through `(completed)`.
+8. No helper files in the core; shared logic stays in class methods.
+9. Defaults as built (text 11 pt sans; watermark 72 pt bold, 315°, 12%; barcode QR level M on
+   white; uploads up to 5 MB; signature confirmation Preferred).
+10. Image URLs from data must be `http(s):`, `blob:` or `data:image/…`.
+11. `IAssetStore.read()` stays, for inlining assets into the print HTML.
+12. `MemoryTemplateStore` stays public.
