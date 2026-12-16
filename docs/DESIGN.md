@@ -1,0 +1,295 @@
+# Document Builder: design record
+
+Every decision agreed in the design session on 2026-12-14. Feature context files in
+[`docs/features/`](features/README.md) link to the sections here. When a decision changes, update
+this file in the same commit and add a line to [Changes to this record](#changes-to-this-record).
+
+## 1. Purpose
+
+A generic document builder used as a plugin inside a host Angular app (the host is still to be
+built). Templates are designed once with drag and drop, then filled with data at runtime, signed,
+and exported to PDF. The core is object-oriented so new element types can be added without
+changing the plugin.
+
+## 2. Stack and environment
+
+- Angular 22.3 (latest at the time), standalone, zoneless, signals.
+- Node 24 LTS, pinned in `.nvmrc`. Run `nvm use` in this repo; the machine's nvm default stays on
+  Node 22 for other projects.
+- The Angular CLI runs from the workspace (`npx ng` or `npm run …`), never the global CLI 18.
+- Unit tests: Vitest through `@angular/build:unit-test`.
+- File names use the 2016 Angular style (`*.component.ts`, `*.service.ts`), with class names that
+  keep the type suffix (`AppComponent`, `ThemeService`).
+- Formatting: the Angular scaffold's Prettier and EditorConfig (2 spaces, single quotes, 100 columns).
+
+## 3. Repository structure and packaging
+
+```
+projects/
+  document-builder/          the plugin, built as an npm package
+    core/src/                `document-builder/core`: plain TypeScript, no Angular imports
+    src/lib/<area>/<kind>/   Angular code, grouped by area (config, theme, i18n, …)
+    src/lib/shared/          code used by several areas (directives, icons, components)
+    styles/                  the plugin's SCSS: main stylesheet + mixins
+  demo/                      stand-in host app
+server/pdf-renderer/         reference PDF server (phase 5)
+docs/                        this record and the feature context files
+```
+
+- Entry points come from the library `package.json` `exports` field: `.` (Angular UI) and
+  `./core` (framework-free model). `./styles/*` exposes the SCSS.
+- The root `tsconfig.json` maps `document-builder` and `document-builder/core` to the library
+  source, so the demo runs without building the library first.
+- While the host app is being built it uses the plugin through a local path. Publishing is decided
+  later.
+
+## 4. Modes
+
+- **Designer** (`<doc-designer>`): builds templates.
+- **Filler** (`<doc-filler>`): renders a template with host data; the user fills inputs, signs and
+  completes it.
+- The designer has **Generate from data**, which auto-places one element per schema field as a
+  starting point.
+
+## 5. Host integration
+
+- `provideDocumentBuilder({ templateStore, assetStore, pdfRenderer, pageRasterizer,
+  deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit })`.
+  Phase 1 implements `theme`, `locale` and `translations`; later phases add the rest.
+- Components: `<doc-designer [schema] [templateId] (saved)>` and
+  `<doc-filler [templateId] [data] (completed)>`.
+- Services for loading, rendering and exporting without any UI.
+- Services expose `loading` and `error` signals; components show their own themed loading
+  indicator. Nothing is reused from BAH (including its loader).
+- The plugin never calls a backend. Every backend job goes through an interface the host
+  implements.
+- Component selector prefix: `doc-`. Directive selector prefix: `doc`.
+
+## 6. Document model
+
+- **Pages**: fixed pages scaled to fit the screen; element positions and sizes are stored as
+  percentages of the page. Sizes: A4, Letter, or custom (from imported pages); portrait or
+  landscape; multiple pages per document.
+- **Page limit**: the host sets a default; a template can lower it. Imported pages count too.
+- **Page import**: images (PNG, JPG) in v1. PDF import is switched on when the host provides a
+  `PageRasterizer`. An imported page becomes a locked background. The designer shows a visible note
+  that imported text becomes part of an image and can't be selected or searched in the PDF.
+- **Data schema**: the host passes a list of field definitions (path, label, type, optional
+  example). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
+  come later.
+- **Binding**: nested data addressed by dot path (`client.address.city`). An element binds to one
+  path; text elements can also contain `{{path}}` tokens. Repeating arrays come later.
+- **OOP core**: abstract `DocumentElement` base class; an `ElementRegistry` maps type names to
+  classes. Each element type supplies its own properties, rendering, property-panel config and
+  serialisation. Built-in and host-defined types register the same way.
+- **Barcodes**: `BarcodeEncoder` base class with registered formats; our own `QrEncoder` and
+  `Code128Encoder`, rendered as SVG.
+
+## 7. Element types (v1)
+
+Every element: position, size, rotation, z-order, colour, opacity, label, `required`,
+`fillerMovable`.
+
+| Type | Extra properties |
+|---|---|
+| Text | Font, size, weight, italic, underline, horizontal and vertical alignment, line height, background, padding, border, radius. Double-click to edit on the page. `{{tokens}}` allowed. Rich text later. |
+| Bound field | Text properties plus placeholder for missing values, prefix and suffix, number or currency formatting. |
+| Date | Bound to data or picked by the filler from a date picker; display format per element (default `dd/MM/yyyy`). |
+| Image | Fit (contain, cover, stretch), border, radius, "uploaded by filler" flag, accepted types PNG/JPG/WebP with a size cap. |
+| Shapes | Rectangle, ellipse, line: fill, stroke width, stroke colour, dashes; corner radius on rectangles. |
+| QR / Code 128 | Content from a bound field or fixed text; SVG output. |
+| Signature | Ink colour and thickness, signer role, optional signing-date stamp, device-confirmation setting. |
+| Watermark | Text or image; colour, opacity, rotation, size; one centred or tiled; every page or chosen pages; visible in designer, filler and PDF. Conditional watermarks later. |
+
+## 8. Designer
+
+- Our own pointer engine: `MoveInteraction`, `ResizeInteraction`, `RotateInteraction` (no
+  drag-and-drop package). Elements render as HTML, not canvas, because the PDF is printed from HTML.
+- Snap to grid (toggle), alignment guides to other elements' edges and centres, arrow-key nudge
+  (Shift for larger steps), Shift-click multi-select and group move, bring forward / send back,
+  duplicate, delete. Align/distribute and grouping later.
+- Undo/redo: every action is a command object with `execute()` / `undo()`
+  (Ctrl+Z / Ctrl+Shift+Z).
+- Zoom: fit width, fit page, 50–200%.
+- Field picker from the host schema.
+- Template versions list with restore (restore saves a new version).
+- Keyboard-operable; full screen-reader support later.
+
+## 9. Filler
+
+- Everything is locked except elements marked filler-movable, which move and resize only inside a
+  designer-set area.
+- Bound values are read-only unless the designer marks them editable.
+- Mobile: tapping a fillable element opens a bottom sheet; signatures use a full-screen pad
+  (landscape preferred); pinch zoom on the page.
+- Required elements must be filled before **Complete** is enabled.
+- Output is a `FilledDocument`: template ID and version, the data used, filler inputs, references to
+  signatures and images, device-confirmation records. It is a draft until Complete, then immutable.
+- Accessibility target: WCAG 2.2 AA. Tab order follows the page top-left to bottom-right unless the
+  designer changes it. Drawing a signature is an essential pointer gesture, so it has no keyboard
+  alternative.
+
+## 10. Signatures
+
+- Our own signature pad (pointer events with stroke smoothing), stored as an image.
+- Optional device confirmation through a `DeviceConfirmationProvider` (WebAuthn). Per element:
+  **Off**, **Preferred** (default: confirm if the device can, otherwise sign and record it as
+  unconfirmed) or **Required** (blocked with a short message if the device has no fingerprint,
+  face or PIN unlock).
+- Real proof needs the host's server to issue and verify the challenge. The demo provider runs in
+  the browser only, as a gate.
+- Signatures are visual only. **Legally binding e-signatures** (audit trail, timestamps,
+  certificates) are on the roadmap. This is noted in the README roadmap and on the signature class,
+  not in the UI.
+
+## 11. Storage and versions
+
+- The host implements `TemplateStore` and `AssetStore`. The plugin stores asset references, never
+  file bytes, in templates and documents.
+- Every save creates a new immutable template version. A filled document is pinned to the version it
+  was filled from. Restoring an old version saves it as a new version.
+- Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
+  upgrade older templates as they load.
+- The demo implements both stores in browser storage (base64 for assets).
+
+## 12. Export
+
+- The plugin produces one self-contained print HTML file (CSS, fonts and assets inlined; always light
+  mode) and hands it to the host's `PdfRenderer`.
+- Reference server `server/pdf-renderer`: Node with no npm packages, printing with installed Chrome
+  in headless mode (`--print-to-pdf`). The README covers Gotenberg (Docker) for production.
+- The reference server also implements `PageRasterizer` for PDF import. **Unverified risk:** Chrome
+  prints PDFs but isn't built to render PDF pages to images. If it can't, the fallback is a Docker
+  container running poppler's `pdftoppm`.
+
+## 13. Theme
+
+- Light and dark modes. Every colour token uses `light-dark(<light>, <dark>)`, scoped to
+  `.doc-root` so it can't clash with the host's variables. Hosts can override any token on
+  `.doc-root`.
+- `DocRootDirective` (`[docRoot]`) adds `.doc-root`, `data-doc-theme`, `dir` and `lang` to every
+  plugin root element. `color-scheme` follows `data-doc-theme`: `system` follows the OS, `light`
+  and `dark` force a mode.
+- Mode: follows the OS by default; the host can force it with `theme: 'system' | 'light' | 'dark'`
+  or `ThemeService.setMode()`. The plugin has no toggle; the demo does.
+- The document page is always white (`--doc-page`), and the PDF always prints light.
+- `light-dark()` only accepts colours, so spacing, radius and font tokens are single values.
+
+| Token | Light | Dark |
+|---|---|---|
+| `--doc-bg` | `#f8f5ef` | `#222831` |
+| `--doc-surface` | `#fff` | `#2c323b` |
+| `--doc-surface-alt` | `#efe7d8` | `#393e46` |
+| `--doc-border` | `#dfd0b8` | `#4b515b` |
+| `--doc-text` | `#222831` | `#f8f5ef` |
+| `--doc-text-soft` | `#393e46` | `#dfd0b8` |
+| `--doc-text-muted` | `#6b6255` | `#b5aa98` |
+| `--doc-accent` | `#948979` | `#948979` |
+| `--doc-button-bg` | `#222831` | `#dfd0b8` |
+| `--doc-button-text` | `#f8f5ef` | `#222831` |
+| `--doc-page` | `#fff` | `#fff` |
+
+Contrast notes: `--doc-accent` is 3.2:1 on the light background and only for icons, outlines and
+large text. `--doc-border` is 1.4:1, so form controls use `--doc-accent` for their border.
+
+- Fonts bundled as local files through `@fontsource`: Inter (sans), Source Serif 4 (serif),
+  JetBrains Mono (mono). Nothing is fetched from a font CDN.
+
+## 14. Internationalisation
+
+- Our own runtime `TranslationService` (no i18n package, no per-language builds). The plugin ships
+  English in `src/lib/i18n/translations/en.json` with flat keys (`common.loading`).
+- Hosts add languages or override text with `provideDocumentBuilder({ locale, translations })`.
+  Lookup order: full locale (`de-CH`), language (`de`), host English overrides, built-in English,
+  then the key itself.
+- `{{name}}` placeholders in translations; `docTranslate` pipe in templates.
+- `setLocale()` switches language at runtime; invalid tags fall back to English.
+- Dates, numbers and currency are formatted with `Intl` for the active locale.
+- Right-to-left: `direction` is derived from the language and applied as `dir` on plugin roots.
+  Styles use logical properties. RTL testing comes later.
+
+## 15. Coding rules
+
+From the global rules, applied here:
+
+- No AI attribution anywhere.
+- No `any`.
+- No ternary operator (`? :`) in templates or code; use `@if`/`@else`, `@switch`, class bindings or
+  `if`/`else`. `??` and `?.` are fine.
+- Check `**/*.helper.ts` before writing a function; ask before adding a reusable function to a
+  helper file.
+- Styling: the plugin's main stylesheet classes and mixins first, component classes last; no
+  `::ng-deep`, no `!important`; colours only through `var(--doc-*)`.
+- Check `src/lib/shared/components/` for a generic component before building one; ask before
+  building a new generic component.
+- When a change alters a touched component's layout, add a plain-CSS resize transition inside
+  `prefers-reduced-motion: no-preference`.
+
+Project choices:
+
+- **One declaration per file**, in kind folders inside each area folder:
+  `interfaces/` (`IName`, `*.interface.ts`), `types/` (`*.type.ts`), `model/` (`*.model.ts`),
+  `data/` (UPPER_SNAKE consts, `*.data.ts`), `enums/` (`*.enum.ts`). In the library the area folders
+  are `src/lib/<area>/`, `src/lib/shared/` for shared code and `core/src/` for the core. In the demo
+  they are `src/app/modules/<area>/`.
+- **No barrel files.** Internal code imports by direct file path. The only re-export files are the
+  package entry points (`src/public-api.ts`, `core/src/public-api.ts`), which the package format
+  requires.
+- **Icons**: all icons live in `src/lib/shared/icons/custom-icons.ts` (one `const` per icon, named
+  `doc` + PascalCase, registered in `customIcons`), rendered with `ng-icon`. SVGs follow the icon
+  rules (20×20 `viewBox`, `currentColor`, shared attributes on the root, no metadata). Shapes are
+  adapted from Lucide (ISC). This file is the one exception to one-declaration-per-file, because
+  the icon rule keeps every icon in it.
+- **URL query params**: plugin filters and search sync to the URL only when the host sets
+  `urlSync: true`; the demo's template list always syncs.
+- **Styles**: the plugin's main stylesheet is `styles/document-builder.scss`; mixins live in
+  `styles/*.mixins.scss`, one concern per file, loaded with namespaced `@use`. Every global rule is
+  scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
+  the plugin stylesheet the way a host would.
+- **Helpers** in `src/lib/helpers/*.helper.ts`; generic components in `src/lib/shared/components/`.
+
+## 16. Dependencies
+
+Approved: `@ng-icons/core`, `@fontsource/inter`, `@fontsource/source-serif-4`,
+`@fontsource/jetbrains-mono`. Everything else is written in this repo, including the pointer
+engine, signature pad, barcode encoders and PDF server. Angular's own scaffold packages (CLI, build,
+Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-dist`, `bwip-js`,
+`puppeteer`.
+
+## 17. Process
+
+- One GitHub issue per phase; branch per feature off `develop`:
+  `feature/ticket-<n>-<slug>`, `styling/…`, `bugfix/…`, `hotfix/…`.
+- Pull request into `develop` per phase. Work stops after each phase for review.
+- Conventional Commits (`feat(core): …`), no AI attribution.
+- Each feature has a context file `docs/features/ticket-<n>-<slug>.md` with a change log updated on
+  every commit, and an entry in [`docs/features/README.md`](features/README.md).
+
+| Phase | Issue | Branch |
+|---|---|---|
+| 1. Setup base | [#1](https://github.com/Ariel-Tr/document_builder/issues/1) | `feature/ticket-1-setup-base` |
+| 2. Core model | [#2](https://github.com/Ariel-Tr/document_builder/issues/2) | `feature/ticket-2-core-model` |
+| 3. Designer | [#3](https://github.com/Ariel-Tr/document_builder/issues/3) | `feature/ticket-3-designer` |
+| 4. Filler | [#4](https://github.com/Ariel-Tr/document_builder/issues/4) | `feature/ticket-4-filler` |
+| 5. Export | [#5](https://github.com/Ariel-Tr/document_builder/issues/5) | `feature/ticket-5-export` |
+| 6. Demo and docs | [#6](https://github.com/Ariel-Tr/document_builder/issues/6) | `feature/ticket-6-demo-and-docs` |
+
+## 18. Roadmap (not in v1)
+
+- Legally binding e-signatures (audit trail, timestamps, certificates) and server-verified device
+  confirmation
+- Rich text
+- Repeating rows and tables
+- Conditional watermarks
+- Align/distribute and grouping in the designer
+- JSON Schema converter for the data schema
+- Playwright end-to-end tests
+- Right-to-left testing
+- Full screen-reader support in the designer
+- Publishing the npm package
+
+## Changes to this record
+
+| Date | Change |
+|---|---|
+| 2026-12-14 | Created from the design session. Phase 1 added the structure, file naming, icon-file exception and style-scoping choices in sections 2, 3 and 15. |

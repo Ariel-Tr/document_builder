@@ -1,0 +1,84 @@
+// Main stylesheet of the plugin. Host apps include it once:
+//   @use 'document-builder/styles/document-builder';
+// Everything is scoped to `.doc-root`, so the host app's own elements are never restyled.
+@use './fonts';
+@use './theme.mixins' as theme;
+@use './typography.mixins' as typography;
+@use './control.mixins' as control;
+@use './layout.mixins' as layout;
+
+.doc-root {
+  @include theme.color-tokens();
+  @include theme.size-tokens();
+  @include theme.color-scheme-modes();
+  @include typography.sans();
+  color: var(--doc-text);
+  background-color: var(--doc-bg);
+
+  h1 {
+    @include typography.heading(1.5rem);
+  }
+
+  h2 {
+    @include typography.heading(1.25rem);
+  }
+
+  h3 {
+    @include typography.heading(1rem);
+  }
+
+  p {
+    @include typography.body();
+
+    &.muted {
+      @include typography.muted();
+    }
+  }
+
+  label {
+    font-size: 0.875rem;
+    color: var(--doc-text-soft);
+
+    &.row {
+      @include layout.row();
+    }
+  }
+
+  input,
+  select,
+  textarea {
+    @include control.field();
+  }
+
+  button {
+    @include control.button-primary();
+  }
+
+  .row {
+    @include layout.row();
+
+    &.space-between {
+      justify-content: space-between;
+    }
+
+    &.wrap {
+      flex-wrap: wrap;
+    }
+  }
+
+  .column {
+    @include layout.column();
+  }
+
+  .sans {
+    @include typography.sans();
+  }
+
+  .serif {
+    @include typography.serif();
+  }
+
+  .mono {
+    @include typography.mono();
+  }
+}

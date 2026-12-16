@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.demo-header {
+  padding: var(--doc-space-3) var(--doc-space-5);
+  background-color: var(--doc-surface);
+  border-block-end: 1px solid var(--doc-border);
+}
+
+.demo-main {
+  max-inline-size: 960px;
+  margin-inline: auto;
+  padding: var(--doc-space-5);
+}
