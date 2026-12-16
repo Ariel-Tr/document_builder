@@ -21,7 +21,7 @@ Build the framework-free core model in `document-builder/core`.
 - [x] Binding resolver: dot paths and `{{tokens}}` in text
 - [x] Command objects and undo/redo history
 - [x] `BarcodeEncoder` base class with our own `QrEncoder` and `Code128Encoder`, rendered as SVG
-- [x] Host interfaces: `ITemplateStore`, `IAssetStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`
+- [x] Host interfaces: `ITemplateStore`, `IAssetStore`, `IDocumentStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`
 - [x] `FilledDocument` model (draft / completed, pinned template version)
 
 Acceptance: no Angular imports in `core`; unit tests cover the registry, binding, commands,
@@ -48,8 +48,8 @@ Every path below is under `projects/document-builder/core/src/`. Each area folde
 | `migrations/` | `TemplateMigration`, `MigrationRunner`, `TEMPLATE_MIGRATIONS` (empty at schema version 1) |
 | `commands/` | `Command`, `CommandHistory` and the element, page, watermark and template commands |
 | `barcodes/` | `BarcodeEncoder`, `QrEncoder`, `Code128Encoder`, `BarcodeSvgRenderer`, `BarcodeEncoderRegistry` |
-| `document/` | `FilledDocument` and its errors |
-| `host/` | The interfaces the host implements, and `MemoryTemplateStore` |
+| `document/` | `FilledDocument`, `DocumentRepository` (resume drafts) and their errors |
+| `host/` | The interfaces the host implements, `MemoryTemplateStore` and `MemoryDocumentStore` |
 
 To add an element type: extend `DocumentElement` (or `TextualElement` / `ShapeElement`), describe
 its props in a `PropertySchema`, wrap both in an `ElementDefinition` and `register()` it. The
@@ -71,6 +71,7 @@ element registry spec has a host-defined `stamp` type as a worked example.
 | `core/src/barcodes/model/qr-symbol.model.ts` | QR module placement, masks, format and version bits |
 | `core/src/barcodes/model/code128-encoder.model.ts` | Code 128 with code sets B and C |
 | `core/src/document/model/filled-document.model.ts` | Filler inputs, problems, completion |
+| `core/src/document/model/document-repository.model.ts` | Save, load, list and discard drafts |
 | `src/lib/i18n/translations/en.json` | Labels for element types, properties, commands, barcodes |
 | `tools/barcode-check/` | Decoder check with Chrome's `BarcodeDetector` |
 
@@ -80,7 +81,7 @@ Library paths in this table are relative to `projects/document-builder/`.
 
 ```sh
 nvm use
-npm test                # 150 library tests, 4 demo tests
+npm test                # 154 library tests, 4 demo tests
 npm run build           # library, then demo
 npm run check:barcodes  # after a build: decodes 81 barcodes with Chrome's BarcodeDetector
 ```
@@ -96,6 +97,8 @@ every Code 128 value in code sets B and C, and the switches between them.
 - `CommandHistory.seal()` must be called on pointer-up, so a drag merges into one undo step.
 - The filler calls `FilledDocument.problems()` to enable Complete, and `recordConfirmation()` after
   a signature when the device check ran.
+- Phase 4 resumes drafts through `DocumentRepository` (`[documentId]`) or
+  `FilledDocument.fromData()` (`[document]`).
 
 ## Change log
 
@@ -109,7 +112,9 @@ every Code 128 value in code sets B and C, and the switches between them.
 | 2026-12-16 | `5d0cf9e` | `FilledDocument` |
 | 2026-12-16 | `e2ba4f2` | Core public API; English labels and a test that every core label exists |
 | 2026-12-16 | `76970c0` | This file, features index, phase 2 refinements in `DESIGN.md` |
-| 2026-12-16 | docs commit | Review answers recorded here and in `DESIGN.md` |
+| 2026-12-16 | `d68b9a7` | Review answers recorded here and in `DESIGN.md` |
+| 2026-12-16 | `b0fb43c` | Review: `IDocumentStore`, `DocumentRepository` and `MemoryDocumentStore`, so drafts can be resumed |
+| 2026-12-16 | docs commit | Document store recorded in `DESIGN.md`, here and in the ticket 4 file |
 
 ## Open questions
 
@@ -121,7 +126,8 @@ None. Review answers (2026-12-16), all confirmed as built:
 4. Watermarks belong to the template, with a page scope and an above/below layer (default above).
 5. Unknown element types in a stored template stop the load with an error.
 6. Code 128 takes printable ASCII only; QR uses one mode for the whole text, with no ECI header.
-7. No document store in v1: filled documents go to the host through `(completed)`.
+7. Drafts can be resumed: `IDocumentStore` and `DocumentRepository` added in this phase; the
+   filler's `[documentId]` and `[document]` inputs come in phase 4.
 8. No helper files in the core; shared logic stays in class methods.
 9. Defaults as built (text 11 pt sans; watermark 72 pt bold, 315°, 12%; barcode QR level M on
    white; uploads up to 5 MB; signature confirmation Preferred).

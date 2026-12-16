@@ -54,11 +54,12 @@ docs/                        this record and the feature context files
 
 ## 5. Host integration
 
-- `provideDocumentBuilder({ templateStore, assetStore, pdfRenderer, pageRasterizer,
+- `provideDocumentBuilder({ templateStore, assetStore, documentStore, pdfRenderer, pageRasterizer,
   deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit })`.
   Phase 1 implements `theme`, `locale` and `translations`; later phases add the rest.
 - Components: `<doc-designer [schema] [templateId] (saved)>` and
-  `<doc-filler [templateId] [data] (completed)>`.
+  `<doc-filler [templateId] [data] [documentId] [document] (completed)>`. `[documentId]` resumes a
+  draft from the host's document store; `[document]` resumes a draft the host passes in directly.
 - Services for loading, rendering and exporting without any UI.
 - Services expose `loading` and `error` signals; components show their own themed loading
   indicator. No loader or other code is reused from other projects.
@@ -66,7 +67,7 @@ docs/                        this record and the feature context files
   implements.
 - Component selector prefix: `doc-`. Directive selector prefix: `doc`.
 - The host interfaces live in `document-builder/core` and carry the `I` prefix: `ITemplateStore`,
-  `IAssetStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`.
+  `IAssetStore`, `IDocumentStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`.
 
 ## 6. Document model
 
@@ -181,8 +182,10 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - `IAssetStore.read()` returns a stored file so export can inline it into the print HTML.
 - The store assigns version numbers. `TemplateRepository` saves, loads and restores through it;
   `MemoryTemplateStore` is an in-memory store for tests and prototypes.
-- Filled documents go back to the host through the filler's `(completed)` output. There is no
-  document store in v1.
+- The host may implement `IDocumentStore` to keep filled documents, drafts included, so a filler can
+  resume a draft. `DocumentRepository` saves, loads, lists and discards drafts through it; a stored
+  completed document is never saved over or deleted. `MemoryDocumentStore` is the in-memory
+  version. Completed documents also go to the host through the filler's `(completed)` output.
 - Every save creates a new immutable template version. A filled document is pinned to the version it
   was filled from. Restoring an old version saves it as a new version.
 - Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
@@ -332,4 +335,5 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-14 | Created from the design session. Phase 1 added the structure, file naming, icon-file exception and style-scoping choices in sections 2, 3 and 15. |
 | 2026-12-16 | Phase 1 review: confirmed 2016 file naming, the icon-file exception, `public-api.ts` as the only re-export files and flat translation keys. Formatting switched to tabs (section 2). |
 | 2026-12-16 | Phase 2: core model refinements recorded in sections 5, 6 and 11 (element state, z-order, single barcode type, template-level watermarks, gesture merging, loading rules, `I`-prefixed host interfaces, repository and memory store). Open for review. |
-| 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No document store and no helper files in the core in v1. |
+| 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No helper files in the core. |
+| 2026-12-16 | Phase 2 review: drafts can be resumed. Added `IDocumentStore`, `documentStore` config and the filler's `[documentId]` and `[document]` inputs (sections 5 and 11). When drafts are saved is decided in phase 4. |
