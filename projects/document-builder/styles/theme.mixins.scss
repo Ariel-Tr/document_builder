@@ -1,44 +1,44 @@
 // Colour tokens use light-dark(), which resolves against the nearest `color-scheme`.
 // Hosts can override any token on `.doc-root`.
 @mixin color-tokens() {
-  --doc-bg: light-dark(#f8f5ef, #222831);
-  --doc-surface: light-dark(#fff, #2c323b);
-  --doc-surface-alt: light-dark(#efe7d8, #393e46);
-  --doc-border: light-dark(#dfd0b8, #4b515b);
-  --doc-text: light-dark(#222831, #f8f5ef);
-  --doc-text-soft: light-dark(#393e46, #dfd0b8);
-  --doc-text-muted: light-dark(#6b6255, #b5aa98);
-  --doc-accent: #948979;
-  --doc-button-bg: light-dark(#222831, #dfd0b8);
-  --doc-button-text: light-dark(#f8f5ef, #222831);
-  // The document page is paper: white in both modes.
-  --doc-page: #fff;
+	--doc-bg: light-dark(#f8f5ef, #222831);
+	--doc-surface: light-dark(#fff, #2c323b);
+	--doc-surface-alt: light-dark(#efe7d8, #393e46);
+	--doc-border: light-dark(#dfd0b8, #4b515b);
+	--doc-text: light-dark(#222831, #f8f5ef);
+	--doc-text-soft: light-dark(#393e46, #dfd0b8);
+	--doc-text-muted: light-dark(#6b6255, #b5aa98);
+	--doc-accent: #948979;
+	--doc-button-bg: light-dark(#222831, #dfd0b8);
+	--doc-button-text: light-dark(#f8f5ef, #222831);
+	// The document page is paper: white in both modes.
+	--doc-page: #fff;
 }
 
 // light-dark() only accepts colours, so these stay single values.
 @mixin size-tokens() {
-  --doc-radius: 6px;
-  --doc-radius-sm: 4px;
-  --doc-space-1: 4px;
-  --doc-space-2: 8px;
-  --doc-space-3: 12px;
-  --doc-space-4: 16px;
-  --doc-space-5: 24px;
-  --doc-space-6: 32px;
-  --doc-font-sans: 'Inter', system-ui, sans-serif;
-  --doc-font-serif: 'Source Serif 4', Georgia, serif;
-  --doc-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+	--doc-radius: 6px;
+	--doc-radius-sm: 4px;
+	--doc-space-1: 4px;
+	--doc-space-2: 8px;
+	--doc-space-3: 12px;
+	--doc-space-4: 16px;
+	--doc-space-5: 24px;
+	--doc-space-6: 32px;
+	--doc-font-sans: 'Inter', system-ui, sans-serif;
+	--doc-font-serif: 'Source Serif 4', Georgia, serif;
+	--doc-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 // `data-doc-theme` is set by DocRootDirective from ThemeService.
 @mixin color-scheme-modes() {
-  color-scheme: light dark;
+	color-scheme: light dark;
 
-  &[data-doc-theme='light'] {
-    color-scheme: light;
-  }
+	&[data-doc-theme='light'] {
+		color-scheme: light;
+	}
 
-  &[data-doc-theme='dark'] {
-    color-scheme: dark;
-  }
+	&[data-doc-theme='dark'] {
+		color-scheme: dark;
+	}
 }

@@ -9,9 +9,9 @@ export const docMoon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 
 export const docMonitor = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.67" y="2.5" width="16.67" height="11.67" rx="1.67"/><path d="M6.67 17.5h6.66M10 14.17v3.33"/></svg>`;
 
 export const customIcons = {
-  docSun,
-  docMoon,
-  docMonitor,
+	docSun,
+	docMoon,
+	docMonitor,
 };
 
 export type CustomIconName = keyof typeof customIcons;

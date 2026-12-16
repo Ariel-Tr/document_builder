@@ -4,5 +4,5 @@ import { IDocumentBuilderConfig } from './interfaces/document-builder-config.int
 
 /** Registers the document builder in the host app's `ApplicationConfig.providers`. */
 export function provideDocumentBuilder(config: IDocumentBuilderConfig = {}): EnvironmentProviders {
-  return makeEnvironmentProviders([{ provide: DOCUMENT_BUILDER_CONFIG, useValue: config }]);
+	return makeEnvironmentProviders([{ provide: DOCUMENT_BUILDER_CONFIG, useValue: config }]);
 }

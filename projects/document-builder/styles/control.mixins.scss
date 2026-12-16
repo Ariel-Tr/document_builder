@@ -2,34 +2,34 @@
 
 // Inputs use --doc-accent for their border: --doc-border is too faint (1.4:1) to mark a control.
 @mixin field() {
-  font: inherit;
-  color: var(--doc-text);
-  background-color: var(--doc-surface);
-  border: 1px solid var(--doc-accent);
-  border-radius: var(--doc-radius-sm);
-  padding: var(--doc-space-1) var(--doc-space-2);
+	font: inherit;
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-accent);
+	border-radius: var(--doc-radius-sm);
+	padding: var(--doc-space-1) var(--doc-space-2);
 
-  &:focus-visible {
-    @include focus.ring();
-  }
+	&:focus-visible {
+		@include focus.ring();
+	}
 }
 
 @mixin button-primary() {
-  font: inherit;
-  font-weight: 500;
-  color: var(--doc-button-text);
-  background-color: var(--doc-button-bg);
-  border: 1px solid transparent;
-  border-radius: var(--doc-radius-sm);
-  padding: var(--doc-space-2) var(--doc-space-4);
-  cursor: pointer;
+	font: inherit;
+	font-weight: 500;
+	color: var(--doc-button-text);
+	background-color: var(--doc-button-bg);
+	border: 1px solid transparent;
+	border-radius: var(--doc-radius-sm);
+	padding: var(--doc-space-2) var(--doc-space-4);
+	cursor: pointer;
 
-  &:focus-visible {
-    @include focus.ring();
-  }
+	&:focus-visible {
+		@include focus.ring();
+	}
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
 }

@@ -6,13 +6,13 @@ import { ThemeMode } from '../../theme/types/theme-mode.type';
  * Later phases add the store, renderer and element options.
  */
 export interface IDocumentBuilderConfig {
-  /** Colour mode for every plugin view. Defaults to `system`. */
-  readonly theme?: ThemeMode;
-  /** BCP 47 locale tag such as `en`, `en-GB` or `ar-EG`. Defaults to `en`. */
-  readonly locale?: string;
-  /**
-   * Extra languages and overrides, keyed by language (`de`) or full locale (`de-CH`) tag.
-   * A key under `en` overrides the built-in English text. Missing keys fall back to English.
-   */
-  readonly translations?: Readonly<Record<string, TranslationDictionary>>;
+	/** Colour mode for every plugin view. Defaults to `system`. */
+	readonly theme?: ThemeMode;
+	/** BCP 47 locale tag such as `en`, `en-GB` or `ar-EG`. Defaults to `en`. */
+	readonly locale?: string;
+	/**
+	 * Extra languages and overrides, keyed by language (`de`) or full locale (`de-CH`) tag.
+	 * A key under `en` overrides the built-in English text. Missing keys fall back to English.
+	 */
+	readonly translations?: Readonly<Record<string, TranslationDictionary>>;
 }

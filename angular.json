@@ -1,151 +1,146 @@
 {
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "cli": {
-    "packageManager": "npm"
-  },
-  "newProjectRoot": "projects",
-  "projects": {
-    "document-builder": {
-      "projectType": "library",
-      "root": "projects/document-builder",
-      "sourceRoot": "projects/document-builder",
-      "prefix": "doc",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:library",
-          "options": {
-            "tsConfig": "projects/document-builder/tsconfig.lib.json",
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "projects/document-builder/styles"
-              ]
-            },
-            "assets": [
-              {
-                "glob": "**/*.scss",
-                "input": "projects/document-builder/styles",
-                "output": "styles"
-              }
-            ],
-            "allowedNonPeerDependencies": [
-              "@fontsource/inter",
-              "@fontsource/source-serif-4",
-              "@fontsource/jetbrains-mono"
-            ]
-          },
-          "configurations": {
-            "production": {},
-            "development": {
-              "compilationMode": "full",
-              "declarationMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "tsConfig": "projects/document-builder/tsconfig.spec.json"
-          }
-        }
-      }
-    },
-    "demo": {
-      "projectType": "application",
-      "root": "projects/demo",
-      "sourceRoot": "projects/demo/src",
-      "prefix": "demo",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "browser": "projects/demo/src/main.ts",
-            "tsConfig": "projects/demo/tsconfig.app.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "projects/demo/public"
-              }
-            ],
-            "styles": [
-              "projects/demo/src/styles.scss"
-            ],
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "projects"
-              ]
-            }
-          },
-          "configurations": {
-            "production": {
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
-                }
-              ],
-              "outputHashing": "all"
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "configurations": {
-            "production": {
-              "buildTarget": "demo:build:production"
-            },
-            "development": {
-              "buildTarget": "demo:build:development"
-            }
-          },
-          "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
-        }
-      }
-    }
-  },
-  "schematics": {
-    "@schematics/angular:component": {
-      "style": "scss",
-      "type": "component"
-    },
-    "@schematics/angular:directive": {
-      "type": "directive"
-    },
-    "@schematics/angular:service": {
-      "type": "service"
-    },
-    "@schematics/angular:guard": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:interceptor": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:module": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:pipe": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:resolver": {
-      "typeSeparator": "."
-    }
-  }
+	"$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+	"version": 1,
+	"cli": {
+		"packageManager": "npm",
+		"analytics": false
+	},
+	"newProjectRoot": "projects",
+	"projects": {
+		"document-builder": {
+			"projectType": "library",
+			"root": "projects/document-builder",
+			"sourceRoot": "projects/document-builder",
+			"prefix": "doc",
+			"architect": {
+				"build": {
+					"builder": "@angular/build:library",
+					"options": {
+						"tsConfig": "projects/document-builder/tsconfig.lib.json",
+						"inlineStyleLanguage": "scss",
+						"stylePreprocessorOptions": {
+							"includePaths": ["projects/document-builder/styles"]
+						},
+						"assets": [
+							{
+								"glob": "**/*.scss",
+								"input": "projects/document-builder/styles",
+								"output": "styles"
+							}
+						],
+						"allowedNonPeerDependencies": [
+							"@fontsource/inter",
+							"@fontsource/source-serif-4",
+							"@fontsource/jetbrains-mono"
+						]
+					},
+					"configurations": {
+						"production": {},
+						"development": {
+							"compilationMode": "full",
+							"declarationMap": true
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"test": {
+					"builder": "@angular/build:unit-test",
+					"options": {
+						"tsConfig": "projects/document-builder/tsconfig.spec.json"
+					}
+				}
+			}
+		},
+		"demo": {
+			"projectType": "application",
+			"root": "projects/demo",
+			"sourceRoot": "projects/demo/src",
+			"prefix": "demo",
+			"architect": {
+				"build": {
+					"builder": "@angular/build:application",
+					"options": {
+						"browser": "projects/demo/src/main.ts",
+						"tsConfig": "projects/demo/tsconfig.app.json",
+						"inlineStyleLanguage": "scss",
+						"assets": [
+							{
+								"glob": "**/*",
+								"input": "projects/demo/public"
+							}
+						],
+						"styles": ["projects/demo/src/styles.scss"],
+						"stylePreprocessorOptions": {
+							"includePaths": ["projects"]
+						}
+					},
+					"configurations": {
+						"production": {
+							"budgets": [
+								{
+									"type": "initial",
+									"maximumWarning": "500kB",
+									"maximumError": "1MB"
+								},
+								{
+									"type": "anyComponentStyle",
+									"maximumWarning": "4kB",
+									"maximumError": "8kB"
+								}
+							],
+							"outputHashing": "all"
+						},
+						"development": {
+							"optimization": false,
+							"extractLicenses": false,
+							"sourceMap": true
+						}
+					},
+					"defaultConfiguration": "production"
+				},
+				"serve": {
+					"builder": "@angular/build:dev-server",
+					"configurations": {
+						"production": {
+							"buildTarget": "demo:build:production"
+						},
+						"development": {
+							"buildTarget": "demo:build:development"
+						}
+					},
+					"defaultConfiguration": "development"
+				},
+				"test": {
+					"builder": "@angular/build:unit-test"
+				}
+			}
+		}
+	},
+	"schematics": {
+		"@schematics/angular:component": {
+			"style": "scss",
+			"type": "component"
+		},
+		"@schematics/angular:directive": {
+			"type": "directive"
+		},
+		"@schematics/angular:service": {
+			"type": "service"
+		},
+		"@schematics/angular:guard": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:interceptor": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:module": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:pipe": {
+			"typeSeparator": "."
+		},
+		"@schematics/angular:resolver": {
+			"typeSeparator": "."
+		}
+	}
 }

@@ -1,5 +1,5 @@
 {
-  "common.loading": "Loading…",
-  "common.error": "Something went wrong.",
-  "common.retry": "Try again"
+	"common.loading": "Loading…",
+	"common.error": "Something went wrong.",
+	"common.retry": "Try again"
 }
