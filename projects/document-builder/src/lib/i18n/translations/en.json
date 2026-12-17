@@ -94,6 +94,7 @@
 	"designer.selection.hint": "Drag to move them together, or select one element to edit it.",
 	"designer.settings.addWatermark": "Add watermark",
 	"designer.settings.format": "Page size",
+	"designer.settings.importedSize": "Remove the imported image to change the page size.",
 	"designer.settings.name": "Name",
 	"designer.settings.noWatermarks": "No watermarks yet.",
 	"designer.settings.orientation": "Orientation",

@@ -49,7 +49,11 @@
 		<h3>{{ 'designer.page.short' | docTranslate: { number: page.number } }}</h3>
 		<div class="column field">
 			<label for="doc-page-format">{{ 'designer.settings.format' | docTranslate }}</label>
-			<select id="doc-page-format" (change)="onFormat(page.id, $event)">
+			<select
+				id="doc-page-format"
+				[disabled]="page.imported"
+				(change)="onFormat(page.id, $event)"
+			>
 				@for (format of formats(); track format) {
 					<option [value]="format" [selected]="format === page.format">
 						{{ 'designer.page.format.' + format | docTranslate }}
@@ -57,27 +61,31 @@
 				}
 			</select>
 		</div>
-		<div class="column field">
-			<label for="doc-page-orientation">{{
-				'designer.settings.orientation' | docTranslate
-			}}</label>
-			<select
-				id="doc-page-orientation"
-				[disabled]="page.format === 'custom'"
-				(change)="onOrientation(page.id, $event)"
-			>
-				@for (orientation of orientations; track orientation) {
-					<option [value]="orientation" [selected]="orientation === page.orientation">
-						{{ 'designer.page.orientation.' + orientation | docTranslate }}
-					</option>
-				}
-			</select>
-		</div>
+		<!-- A custom size is set in millimetres, so orientation doesn't apply to it. -->
+		@if (page.format !== 'custom') {
+			<div class="column field">
+				<label for="doc-page-orientation">{{
+					'designer.settings.orientation' | docTranslate
+				}}</label>
+				<select
+					id="doc-page-orientation"
+					[disabled]="page.imported"
+					(change)="onOrientation(page.id, $event)"
+				>
+					@for (orientation of orientations; track orientation) {
+						<option [value]="orientation" [selected]="orientation === page.orientation">
+							{{ 'designer.page.orientation.' + orientation | docTranslate }}
+						</option>
+					}
+				</select>
+			</div>
+		}
 		@if (page.imported) {
 			<p class="note row">
 				<ng-icon name="docInfo" aria-hidden="true" />
 				{{ 'designer.import.note' | docTranslate }}
 			</p>
+			<p class="note">{{ 'designer.settings.importedSize' | docTranslate }}</p>
 			<button type="button" class="secondary" (click)="removeBackground(page.id)">
 				{{ 'designer.settings.removeBackground' | docTranslate }}
 			</button>
