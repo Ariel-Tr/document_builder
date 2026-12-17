@@ -54,17 +54,20 @@ docs/                        this record and the feature context files
 
 ## 5. Host integration
 
-- `provideDocumentBuilder({ templateStore, assetStore, pdfRenderer, pageRasterizer,
+- `provideDocumentBuilder({ templateStore, assetStore, documentStore, pdfRenderer, pageRasterizer,
   deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit })`.
   Phase 1 implements `theme`, `locale` and `translations`; later phases add the rest.
 - Components: `<doc-designer [schema] [templateId] (saved)>` and
-  `<doc-filler [templateId] [data] (completed)>`.
+  `<doc-filler [templateId] [data] [documentId] [document] (completed)>`. `[documentId]` resumes a
+  draft from the host's document store; `[document]` resumes a draft the host passes in directly.
 - Services for loading, rendering and exporting without any UI.
 - Services expose `loading` and `error` signals; components show their own themed loading
   indicator. No loader or other code is reused from other projects.
 - The plugin never calls a backend. Every backend job goes through an interface the host
   implements.
 - Component selector prefix: `doc-`. Directive selector prefix: `doc`.
+- The host interfaces live in `document-builder/core` and carry the `I` prefix: `ITemplateStore`,
+  `IAssetStore`, `IDocumentStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`.
 
 ## 6. Document model
 
@@ -86,6 +89,31 @@ docs/                        this record and the feature context files
 - **Barcodes**: `BarcodeEncoder` base class with registered formats; our own `QrEncoder` and
   `Code128Encoder`, rendered as SVG.
 
+Refined while building the core (phase 2) and confirmed in review on 2026-12-16:
+
+- **Element state**: common state on every element (box, rotation, `color`, opacity, label,
+  `required`, `fillerMovable`, `movableArea`, `tabOrder`) plus type-specific props described by a
+  `PropertySchema`. The schema gives defaults, repairs invalid values and drives the properties
+  panel. `color` is the foreground colour: text, ink, stroke, border or barcode modules. Fills and
+  backgrounds are props.
+- **Z-order** is the order of a page's element list (first is at the back). There is no z-index
+  field.
+- **Barcodes** are one element type, `barcode`, whose `format` prop names a registered encoder
+  (`qr`, `code128`).
+- **Watermarks** are elements with placement `watermark`. They belong to the template, not a page,
+  and carry their own page scope (all or chosen pages) and layer (above or below the content).
+- **Undo/redo**: commands run through a `CommandHistory`. Commands with the same gesture ID merge
+  until the history is sealed (pointer-up), so one drag is one undo step.
+- **Loading**: stored JSON is migrated, then checked. Invalid values inside an element fall back to
+  defaults; structural errors and unknown element types stop the load with a precise error.
+- **Required** applies to fillable elements only. An editable bound field with a data value counts
+  as filled.
+- **Code 128** encodes printable ASCII (code sets B and C). **QR** encodes the whole text in one
+  mode (numeric, alphanumeric or UTF-8 bytes) with error correction L, M (default), Q or H.
+- **Image URLs from data** must be `http(s):`, `blob:` or `data:image/…` URLs; anything else shows
+  no image.
+- The core has no helper files; shared logic lives in class methods (often static).
+
 ## 7. Element types (v1)
 
 Every element: position, size, rotation, z-order, colour, opacity, label, `required`,
@@ -101,6 +129,10 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 | QR / Code 128 | Content from a bound field or fixed text; SVG output. |
 | Signature | Ink colour and thickness, signer role, optional signing-date stamp, device-confirmation setting. |
 | Watermark | Text or image; colour, opacity, rotation, size; one centred or tiled; every page or chosen pages; visible in designer, filler and PDF. Conditional watermarks later. |
+
+Defaults: text 11 pt sans; watermark 72 pt bold at 315° and 12% opacity; barcode QR at error
+correction level M on white; image uploads up to 5 MB; signature device confirmation Preferred.
+Default boxes are in each element's definition in `core/src/elements/data/`.
 
 ## 8. Designer
 
@@ -124,6 +156,9 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 - Mobile: tapping a fillable element opens a bottom sheet; signatures use a full-screen pad
   (landscape preferred); pinch zoom on the page.
 - Required elements must be filled before **Complete** is enabled.
+- **Drafts**: when the host provides a document store, the filler saves the draft automatically as
+  the user works and also has a **Save draft** button. A draft resumes through `[documentId]` or
+  `[document]`.
 - Output is a `FilledDocument`: template ID and version, the data used, filler inputs, references to
   signatures and images, device-confirmation records. It is a draft until Complete, then immutable.
 - Accessibility target: WCAG 2.2 AA. Tab order follows the page top-left to bottom-right unless the
@@ -145,8 +180,15 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 
 ## 11. Storage and versions
 
-- The host implements `TemplateStore` and `AssetStore`. The plugin stores asset references, never
-  file bytes, in templates and documents.
+- The host implements `ITemplateStore` and `IAssetStore`. The plugin stores asset references,
+  never file bytes, in templates and documents.
+- `IAssetStore.read()` returns a stored file so export can inline it into the print HTML.
+- The store assigns version numbers. `TemplateRepository` saves, loads and restores through it;
+  `MemoryTemplateStore` is an in-memory store for tests and prototypes.
+- The host may implement `IDocumentStore` to keep filled documents, drafts included, so a filler can
+  resume a draft. `DocumentRepository` saves, loads, lists and discards drafts through it; a stored
+  completed document is never saved over or deleted. `MemoryDocumentStore` is the in-memory
+  version. Completed documents also go to the host through the filler's `(completed)` output.
 - Every save creates a new immutable template version. A filled document is pinned to the version it
   was filled from. Restoring an old version saves it as a new version.
 - Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
@@ -295,3 +337,7 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 |---|---|
 | 2026-12-14 | Created from the design session. Phase 1 added the structure, file naming, icon-file exception and style-scoping choices in sections 2, 3 and 15. |
 | 2026-12-16 | Phase 1 review: confirmed 2016 file naming, the icon-file exception, `public-api.ts` as the only re-export files and flat translation keys. Formatting switched to tabs (section 2). |
+| 2026-12-16 | Phase 2: core model refinements recorded in sections 5, 6 and 11 (element state, z-order, single barcode type, template-level watermarks, gesture merging, loading rules, `I`-prefixed host interfaces, repository and memory store). Open for review. |
+| 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No helper files in the core. |
+| 2026-12-16 | Phase 2 review: drafts can be resumed. Added `IDocumentStore`, `documentStore` config and the filler's `[documentId]` and `[document]` inputs (sections 5 and 11). When drafts are saved is decided in phase 4. |
+| 2026-12-16 | Drafts save automatically and through a **Save draft** button (section 9). |

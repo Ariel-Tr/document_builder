@@ -8,7 +8,8 @@
 		"build:lib": "ng build document-builder",
 		"watch": "ng build document-builder --watch --configuration development",
 		"test": "ng test document-builder --watch=false && ng test demo --watch=false",
-		"test:watch": "ng test"
+		"test:watch": "ng test",
+		"check:barcodes": "node tools/barcode-check/check.mjs"
 	},
 	"private": true,
 	"packageManager": "npm@11.21.3",
