@@ -73,6 +73,7 @@ export * from './elements/model/property-schema.model';
 export * from './elements/model/rectangle-element.model';
 export * from './elements/model/shape-element.model';
 export * from './elements/model/signature-element.model';
+export * from './elements/model/tab-order.model';
 export * from './elements/model/text-element.model';
 export * from './elements/model/textual-element.model';
 export * from './elements/model/unknown-element-type-error.model';
