@@ -1,0 +1,76 @@
+<header class="head row space-between">
+	<h3>{{ 'element.' + element().type | docTranslate }}</h3>
+	<div class="row actions">
+		<button
+			doc-icon-button
+			icon="docCopy"
+			[label]="'designer.actions.duplicate' | docTranslate"
+			(click)="actions.duplicateSelection()"
+		></button>
+		@if (!isWatermark()) {
+			<button
+				doc-icon-button
+				icon="docBringForward"
+				[label]="'designer.actions.forward' | docTranslate"
+				(click)="actions.reorder(1)"
+			></button>
+			<button
+				doc-icon-button
+				icon="docSendBackward"
+				[label]="'designer.actions.backward' | docTranslate"
+				(click)="actions.reorder(-1)"
+			></button>
+		}
+		<button
+			doc-icon-button
+			icon="docTrash"
+			[label]="'designer.actions.delete' | docTranslate"
+			(click)="actions.deleteSelection()"
+		></button>
+		<button
+			doc-icon-button
+			icon="docClose"
+			tooltip="end"
+			[label]="'designer.actions.deselect' | docTranslate"
+			(click)="close()"
+		></button>
+	</div>
+</header>
+
+@for (section of sections(); track section.group) {
+	<section class="section column" [attr.aria-labelledby]="fieldId('group-' + section.group)">
+		<h4 [id]="fieldId('group-' + section.group)">
+			{{ 'designer.group.' + section.group | docTranslate }}
+		</h4>
+		@if (section.group === 'layout') {
+			<div class="grid">
+				@for (key of rectKeys; track key) {
+					<div class="column cell">
+						<label [for]="fieldId(key)">{{
+							'designer.rect.' + key | docTranslate
+						}}</label>
+						<doc-number-field
+							[fieldId]="fieldId(key)"
+							[value]="rect()[key]"
+							[min]="0"
+							[step]="0.5"
+							unit="mm"
+							(valueChange)="onRect(key, $event)"
+							(editEnd)="seal()"
+						/>
+					</div>
+				}
+			</div>
+		}
+		@for (descriptor of section.descriptors; track descriptor.key) {
+			<doc-property-field
+				[descriptor]="descriptor"
+				[value]="value(descriptor)"
+				[elementType]="element().type"
+				[fieldId]="fieldId(descriptor.key)"
+				(valueChange)="onValue(descriptor, $event)"
+				(editEnd)="seal()"
+			/>
+		}
+	</section>
+}

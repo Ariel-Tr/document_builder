@@ -19,6 +19,7 @@ export const DATE_ELEMENT_DEFINITION = new ElementDefinition<DateElementProps, D
 		{
 			key: 'path',
 			labelKey: 'property.path',
+			visibleWhen: { key: 'source', values: ['data'] },
 			group: 'binding',
 			editor: 'binding',
 			defaultValue: '',

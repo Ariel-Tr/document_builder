@@ -1,0 +1,48 @@
+:host {
+	display: block;
+}
+
+.field {
+	align-items: stretch;
+	gap: var(--doc-space-1);
+}
+
+textarea {
+	resize: vertical;
+}
+
+.pages {
+	align-items: flex-start;
+	gap: var(--doc-space-1);
+	margin: 0;
+	padding: 0;
+	border: none;
+
+	legend {
+		padding: 0;
+		margin-block-end: var(--doc-space-1);
+		font-size: 0.875rem;
+		color: var(--doc-text-soft);
+	}
+}
+
+.check input {
+	padding: 0;
+	accent-color: var(--doc-button-bg);
+}
+
+.thumb {
+	max-inline-size: 100%;
+	max-block-size: 6rem;
+	object-fit: contain;
+	align-self: flex-start;
+	background-color: var(--doc-page);
+	border: 1px solid var(--doc-border);
+	border-radius: var(--doc-radius-sm);
+}
+
+.note {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--doc-text-muted);
+}

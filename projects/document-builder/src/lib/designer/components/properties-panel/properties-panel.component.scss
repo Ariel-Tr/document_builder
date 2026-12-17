@@ -1,0 +1,18 @@
+:host {
+	display: flex;
+	flex-direction: column;
+	gap: var(--doc-space-3);
+	padding: var(--doc-space-4);
+	overflow: auto;
+}
+
+.actions {
+	gap: 0;
+}
+
+.note {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--doc-text-muted);
+}

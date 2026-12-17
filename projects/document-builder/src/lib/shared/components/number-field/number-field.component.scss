@@ -1,0 +1,17 @@
+@use '../../../../../styles/layout.mixins' as layout;
+
+:host {
+	@include layout.row(var(--doc-space-1));
+	min-inline-size: 0;
+}
+
+input {
+	flex: 1;
+	min-inline-size: 0;
+	inline-size: 100%;
+}
+
+.unit {
+	font-size: 0.75rem;
+	color: var(--doc-text-muted);
+}

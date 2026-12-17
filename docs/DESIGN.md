@@ -56,7 +56,14 @@ docs/                        this record and the feature context files
 
 - `provideDocumentBuilder({ templateStore, assetStore, documentStore, pdfRenderer, pageRasterizer,
   deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit })`.
-  Phase 1 implements `theme`, `locale` and `translations`; later phases add the rest.
+  Phase 1 implements `theme`, `locale` and `translations`; phase 3 adds `templateStore`,
+  `assetStore`, `pageRasterizer`, `elements` and `pageLimit`; later phases add the rest.
+- A host adds an element type with `elements: [{ definition, view }]`: the core definition and the
+  Angular component that draws it.
+- Without a template store the designer shows an error that explains the missing setup. Without an
+  asset store, image upload, image watermarks and page import are switched off with a short note.
+- The designer marks unsaved changes in its toolbar and exposes a `hasUnsavedChanges` signal.
+  Warning before leaving the page is the host's job.
 - Components: `<doc-designer [schema] [templateId] (saved)>` and
   `<doc-filler [templateId] [data] [documentId] [document] (completed)>`. `[documentId]` resumes a
   draft from the host's document store; `[document]` resumes a draft the host passes in directly.
@@ -78,6 +85,9 @@ docs/                        this record and the feature context files
 - **Page import**: images (PNG, JPG) in v1. PDF import is switched on when the host provides a
   `PageRasterizer`. An imported page becomes a locked background. The designer shows a visible note
   that imported text becomes part of an image and can't be selected or searched in the PDF.
+  An imported image becomes a custom page 210 mm wide (A4 width) with its height from the image's
+  proportions; when the proportions are within 2% of A4 or Letter, the page uses that format. An
+  imported PDF page takes the size the rasterizer reports.
 - **Data schema**: the host passes a list of field definitions (path, label, type, optional
   example). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
   come later.
@@ -86,6 +96,9 @@ docs/                        this record and the feature context files
 - **OOP core**: abstract `DocumentElement` base class; an `ElementRegistry` maps type names to
   classes. Each element type supplies its own properties, rendering, property-panel config and
   serialisation. Built-in and host-defined types register the same way.
+- **Element views**: each element type has an Angular component that draws it, registered next to
+  its core definition. The designer, the filler and the print HTML (phase 5) all draw elements with
+  the same components, so they look the same everywhere.
 - **Barcodes**: `BarcodeEncoder` base class with registered formats; our own `QrEncoder` and
   `Code128Encoder`, rendered as SVG.
 
@@ -95,7 +108,9 @@ Refined while building the core (phase 2) and confirmed in review on 2026-12-16:
   `required`, `fillerMovable`, `movableArea`, `tabOrder`) plus type-specific props described by a
   `PropertySchema`. The schema gives defaults, repairs invalid values and drives the properties
   panel. `color` is the foreground colour: text, ink, stroke, border or barcode modules. Fills and
-  backgrounds are props.
+  backgrounds are props. A descriptor's optional `visibleWhen` (a property key and the values that
+  show it) hides properties that don't apply, such as the image upload when the image comes from
+  data.
 - **Z-order** is the order of a page's element list (first is at the back). There is no z-index
   field.
 - **Barcodes** are one element type, `barcode`, whose `format` prop names a registered encoder
@@ -136,15 +151,38 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 
 ## 8. Designer
 
+- **Layout**: a toolbar across the top (undo/redo, zoom, snap, show tab order, versions, save); a
+  left panel with **Elements** and **Data fields** tabs; the pages stacked and scrolling in the
+  middle; a right panel with the selected element's properties, or the page and template settings
+  when nothing is selected. Below about 1000 px wide the side panels become slide-over drawers.
+- **Adding elements**: click a palette item to add it to the current page at its default spot
+  (keyboard too), or drag it onto a page. Data fields work the same way: a date field adds a Date
+  element, an image URL field an Image from data, any other field a Data field element.
+- The properties panel shows position and size (X, Y, width, height) in millimetres; they are
+  stored as percentages.
 - Our own pointer engine: `MoveInteraction`, `ResizeInteraction`, `RotateInteraction` (no
   drag-and-drop package). Elements render as HTML, not canvas, because the PDF is printed from HTML.
 - Snap to grid (toggle), alignment guides to other elements' edges and centres, arrow-key nudge
   (Shift for larger steps), Shift-click multi-select and group move, bring forward / send back,
   duplicate, delete. Align/distribute and grouping later.
+- **Defaults**: a 5 mm grid, snap off (turning it on shows the grid); alignment guides snap within
+  4 screen pixels; arrows nudge 1 mm and Shift+arrows 5 mm; Alt+arrows resize by the same steps;
+  Shift while rotating snaps to 15°.
+- **Shortcuts** (Cmd on Mac): Delete or Backspace deletes, Ctrl+D duplicates, Ctrl+] and Ctrl+[
+  bring forward and send back, Escape clears the selection, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y
+  redoes, Ctrl+S saves. Tab and Shift+Tab move between elements in page order.
+- **Filler-movable areas**: when **Filler can move it** is on, a dashed area with its own handles
+  appears around the element; by default it is the whole page.
+- **Tab order**: a number in the properties panel, and a **Show tab order** toolbar button that
+  shows the order on the page.
 - Undo/redo: every action is a command object with `execute()` / `undo()`
   (Ctrl+Z / Ctrl+Shift+Z).
 - Zoom: fit width, fit page, 50–200%.
 - Field picker from the host schema.
+- **Generate from data**: for each schema field not already on the template, place a label (Text)
+  and a value element side by side, starting below the lowest element on the last page and adding
+  pages as needed. When the page limit stops it, a note names the fields that didn't fit. The whole
+  run is one undo step.
 - Template versions list with restore (restore saves a new version).
 - Keyboard-operable; full screen-reader support later.
 
@@ -289,7 +327,11 @@ Project choices:
   `styles/*.mixins.scss`, one concern per file, loaded with namespaced `@use`. Every global rule is
   scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
   the plugin stylesheet the way a host would.
-- **Helpers** in `src/lib/helpers/*.helper.ts`; generic components in `src/lib/shared/components/`.
+- **No helper files**, in the core or the Angular code: shared logic lives in class methods, such
+  as the designer's snapping, geometry and pointer interactions in `src/lib/designer/model/`.
+- **Generic components** in `src/lib/shared/components/`: icon button, number field, colour field,
+  toggle switch, dialog (native `<dialog>`) and loading indicator. `select`, `input` and `textarea`
+  stay native and take the main stylesheet's styles.
 
 ## 16. Dependencies
 
@@ -341,3 +383,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No helper files in the core. |
 | 2026-12-16 | Phase 2 review: drafts can be resumed. Added `IDocumentStore`, `documentStore` config and the filler's `[documentId]` and `[document]` inputs (sections 5 and 11). When drafts are saved is decided in phase 4. |
 | 2026-12-16 | Drafts save automatically and through a **Save draft** button (section 9). |
+| 2026-12-17 | Phase 3 start: element views, phase 3 config options, missing-store behaviour and `hasUnsavedChanges` (sections 5 and 6); `visibleWhen` and imported page sizes (section 6); designer layout, adding elements, defaults, shortcuts, movable areas, tab order and Generate from data (section 8); no helper files in the Angular code and the generic components (section 15). |

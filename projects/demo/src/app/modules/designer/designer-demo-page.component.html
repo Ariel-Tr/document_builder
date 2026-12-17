@@ -1,0 +1,19 @@
+<div class="host-bar row wrap">
+	<label class="row">
+		Template
+		<select [disabled]="hasUnsavedChanges()" (change)="onTemplate($event)">
+			<option value="" [selected]="templateId() === null">New template</option>
+			@for (template of templates(); track template.id) {
+				<option [value]="template.id" [selected]="template.id === templateId()">
+					{{ template.name || 'Untitled template' }} (v{{ template.latestVersion }})
+				</option>
+			}
+		</select>
+	</label>
+	@if (hasUnsavedChanges()) {
+		<span class="muted">Save before switching templates.</span>
+	} @else if (lastSaved(); as saved) {
+		<span class="muted">Saved version {{ saved.version }} of “{{ saved.name }}”.</span>
+	}
+</div>
+<doc-designer [schema]="schema" [templateId]="templateId()" (saved)="onSaved($event)" />

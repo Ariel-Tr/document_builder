@@ -47,6 +47,25 @@ describe('BarcodeSvgRenderer', () => {
 		expect(svg).not.toContain('<rect');
 	});
 
+	it('gives the same parts as a drawing for views that build their own SVG', () => {
+		const drawing = renderer.drawing(matrix, 'matrix', 2, {
+			color: '#112233',
+			background: 'red',
+		});
+
+		expect(drawing).toEqual({
+			width: 7,
+			height: 6,
+			preserveAspectRatio: 'xMidYMid meet',
+			path: 'M2 2h2v1h-2zM3 3h2v1h-2z',
+			color: '#112233',
+			background: null,
+		});
+		expect(new Code128Encoder().drawing('A1', { color: '#000', background: null }).height).toBe(
+			1,
+		);
+	});
+
 	it('refuses rows of different lengths', () => {
 		expect(() => BarcodeMatrix.fromRows([[true], [true, false]])).toThrow(RangeError);
 	});

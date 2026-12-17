@@ -1,0 +1,122 @@
+<div
+	class="sheet-frame"
+	[style.width.mm]="size().widthMm * scale()"
+	[style.height.mm]="size().heightMm * scale()"
+>
+	<div
+		#sheet
+		class="sheet"
+		[attr.data-page-id]="page().id"
+		[style.width.mm]="size().widthMm"
+		[style.height.mm]="size().heightMm"
+		[style.transform]="'scale(' + scale() + ')'"
+		[style.--doc-zoom]="scale()"
+		(pointerdown)="onSheetPointerDown($event)"
+		(pointermove)="onPointerMove($event)"
+		(pointerup)="onPointerUp()"
+		(pointercancel)="onPointerUp()"
+	>
+		@if (background(); as url) {
+			<img class="background" [src]="url" alt="" />
+		}
+		@if (grid(); as grid) {
+			<div class="grid" [style.background-size]="grid + 'mm ' + grid + 'mm'"></div>
+		}
+		@for (watermark of below(); track watermark.id) {
+			<ng-container
+				*ngComponentOutlet="
+					viewOf(watermark);
+					inputs: {
+						element: watermark,
+						common: watermark.common,
+						props: watermark.props,
+						context: context(),
+					}
+				"
+			/>
+		}
+		@for (element of elements(); track element.id) {
+			<doc-designer-element
+				[element]="element"
+				[common]="element.common"
+				[props]="element.props"
+				[context]="context()"
+				[selected]="isSelected(element.id)"
+				[handles]="hasHandles(element.id)"
+				[tabStop]="tabStop() === element.id"
+				(gestureStart)="startGesture($event)"
+				(tabbed)="onTabbed(element, $event)"
+				(focused)="onFocused(element)"
+			/>
+		}
+		@for (watermark of above(); track watermark.id) {
+			<ng-container
+				*ngComponentOutlet="
+					viewOf(watermark);
+					inputs: {
+						element: watermark,
+						common: watermark.common,
+						props: watermark.props,
+						context: context(),
+					}
+				"
+			/>
+		}
+		<!-- Watermarks are picked from the settings panel; the selected one gets handles here. -->
+		@for (watermark of watermarks(); track watermark.id) {
+			@if (hasHandles(watermark.id)) {
+				<doc-designer-element
+					[element]="watermark"
+					[common]="watermark.common"
+					[props]="watermark.props"
+					[context]="context()"
+					[selected]="true"
+					[handles]="true"
+					[outlineOnly]="true"
+					(gestureStart)="startGesture($event)"
+				/>
+			}
+		}
+		@if (movableArea(); as area) {
+			<div
+				class="area"
+				[style.left.%]="area.box.x"
+				[style.top.%]="area.box.y"
+				[style.width.%]="area.box.width"
+				[style.height.%]="area.box.height"
+			>
+				<span
+					class="area-label"
+					(pointerdown)="onAreaPointerDown($event, area.element.id, null)"
+					>{{ 'designer.movableArea' | docTranslate }}</span
+				>
+				@for (handle of areaHandles; track handle) {
+					<span
+						class="area-handle"
+						aria-hidden="true"
+						[attr.data-handle]="handle"
+						(pointerdown)="onAreaPointerDown($event, area.element.id, handle)"
+					></span>
+				}
+			</div>
+		}
+		@for (guide of guides(); track $index) {
+			@if (guide.axis === 'x') {
+				<div class="guide vertical" [style.left.mm]="guide.position"></div>
+			} @else {
+				<div class="guide horizontal" [style.top.mm]="guide.position"></div>
+			}
+		}
+		@if (showTabOrder()) {
+			@for (entry of tabSequence(); track entry.element.id) {
+				<span
+					class="tab-badge"
+					aria-hidden="true"
+					[style.left.%]="entry.element.common.box.x"
+					[style.top.%]="entry.element.common.box.y"
+					>{{ entry.number }}</span
+				>
+			}
+		}
+	</div>
+</div>

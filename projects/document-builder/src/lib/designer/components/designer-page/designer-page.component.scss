@@ -1,0 +1,152 @@
+// The page is paper: always white, drawn at its real size in mm and scaled to the zoom.
+// Overlay sizes divide by --doc-zoom so they keep their screen size.
+:host {
+	display: block;
+}
+
+.sheet-frame {
+	position: relative;
+}
+
+.sheet {
+	position: absolute;
+	inset-block-start: 0;
+	left: 0;
+	overflow: hidden;
+	color-scheme: light;
+	background-color: var(--doc-page);
+	box-shadow: 0 0 0 1px var(--doc-border);
+	transform-origin: 0 0;
+	touch-action: none;
+	user-select: none;
+}
+
+.background {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: fill;
+	pointer-events: none;
+}
+
+.grid {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image:
+		linear-gradient(
+			to right,
+			color-mix(in srgb, var(--doc-accent) 25%, transparent) calc(1px / var(--doc-zoom, 1)),
+			transparent 0
+		),
+		linear-gradient(
+			to bottom,
+			color-mix(in srgb, var(--doc-accent) 25%, transparent) calc(1px / var(--doc-zoom, 1)),
+			transparent 0
+		);
+}
+
+.guide {
+	position: absolute;
+	pointer-events: none;
+	background-color: var(--doc-accent);
+
+	&.vertical {
+		inset-block: 0;
+		inline-size: calc(1px / var(--doc-zoom, 1));
+	}
+
+	&.horizontal {
+		left: 0;
+		right: 0;
+		block-size: calc(1px / var(--doc-zoom, 1));
+	}
+}
+
+.area {
+	position: absolute;
+	box-sizing: border-box;
+	border: calc(1.5px / var(--doc-zoom, 1)) dashed var(--doc-accent);
+	pointer-events: none;
+}
+
+.area-label {
+	position: absolute;
+	inset-block-start: 0;
+	left: 0;
+	padding: calc(2px / var(--doc-zoom, 1)) calc(6px / var(--doc-zoom, 1));
+	font-family: var(--doc-font-sans);
+	font-size: calc(11px / var(--doc-zoom, 1));
+	white-space: nowrap;
+	color: var(--doc-page);
+	background-color: var(--doc-accent);
+	pointer-events: auto;
+	cursor: move;
+}
+
+.area-handle {
+	position: absolute;
+	inline-size: calc(8px / var(--doc-zoom, 1));
+	block-size: calc(8px / var(--doc-zoom, 1));
+	background-color: var(--doc-accent);
+	translate: -50% -50%;
+	pointer-events: auto;
+
+	&[data-handle='nw'] {
+		inset: 0 auto auto 0;
+		cursor: nwse-resize;
+	}
+
+	&[data-handle='n'] {
+		inset: 0 auto auto 50%;
+		cursor: ns-resize;
+	}
+
+	&[data-handle='ne'] {
+		inset: 0 auto auto 100%;
+		cursor: nesw-resize;
+	}
+
+	&[data-handle='e'] {
+		inset: 50% auto auto 100%;
+		cursor: ew-resize;
+	}
+
+	&[data-handle='se'] {
+		inset: 100% auto auto 100%;
+		cursor: nwse-resize;
+	}
+
+	&[data-handle='s'] {
+		inset: 100% auto auto 50%;
+		cursor: ns-resize;
+	}
+
+	&[data-handle='sw'] {
+		inset: 100% auto auto 0;
+		cursor: nesw-resize;
+	}
+
+	&[data-handle='w'] {
+		inset: 50% auto auto 0;
+		cursor: ew-resize;
+	}
+}
+
+.tab-badge {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	min-inline-size: calc(18px / var(--doc-zoom, 1));
+	block-size: calc(18px / var(--doc-zoom, 1));
+	padding-inline: calc(4px / var(--doc-zoom, 1));
+	font-family: var(--doc-font-sans);
+	font-size: calc(11px / var(--doc-zoom, 1));
+	font-weight: 600;
+	color: var(--doc-page);
+	background-color: var(--doc-button-bg);
+	border-radius: 999px;
+	translate: -40% -40%;
+	pointer-events: none;
+}

@@ -1,0 +1,23 @@
+:host {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.content {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: hidden;
+}
+
+.text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.placeholder {
+	opacity: 0.55;
+}

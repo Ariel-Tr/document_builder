@@ -1,4 +1,5 @@
 import { HEX_COLOR_PATTERN } from '../../shared/data/hex-color-pattern.data';
+import { IBarcodeDrawing } from '../interfaces/barcode-drawing.interface';
 import { IBarcodeSvgOptions } from '../interfaces/barcode-svg-options.interface';
 import { BarcodeDimension } from '../types/barcode-dimension.type';
 import { BarcodeMatrix } from './barcode-matrix.model';
@@ -14,26 +15,48 @@ export class BarcodeSvgRenderer {
 		quietZone: number,
 		options: IBarcodeSvgOptions,
 	): string {
+		const drawing = this.drawing(matrix, dimension, quietZone, options);
+		let background = '';
+
+		if (drawing.background) {
+			background =
+				`<rect width="${drawing.width}" height="${drawing.height}" ` +
+				`fill="${drawing.background}"/>`;
+		}
+
+		return (
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${drawing.width} ${drawing.height}" ` +
+			`preserveAspectRatio="${drawing.preserveAspectRatio}" shape-rendering="crispEdges">` +
+			`${background}<path fill="${drawing.color}" d="${drawing.path}"/></svg>`
+		);
+	}
+
+	/** The parts of the SVG, for views that build the markup themselves. */
+	drawing(
+		matrix: BarcodeMatrix,
+		dimension: BarcodeDimension,
+		quietZone: number,
+		options: IBarcodeSvgOptions,
+	): IBarcodeDrawing {
 		const width = matrix.width + quietZone * 2;
 		let height = 1;
 		let offsetY = 0;
-		let aspect = 'none';
+		let preserveAspectRatio = 'none';
 
 		if (dimension === 'matrix') {
 			height = matrix.height + quietZone * 2;
 			offsetY = quietZone;
-			aspect = 'xMidYMid meet';
+			preserveAspectRatio = 'xMidYMid meet';
 		}
 
-		const color = BarcodeSvgRenderer.safeColor(options.color) ?? '#000000';
-		const background = BarcodeSvgRenderer.backgroundRect(options.background, width, height);
-		const path = BarcodeSvgRenderer.path(matrix, quietZone, offsetY);
-
-		return (
-			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" ` +
-			`preserveAspectRatio="${aspect}" shape-rendering="crispEdges">` +
-			`${background}<path fill="${color}" d="${path}"/></svg>`
-		);
+		return {
+			width,
+			height,
+			preserveAspectRatio,
+			path: BarcodeSvgRenderer.path(matrix, quietZone, offsetY),
+			color: BarcodeSvgRenderer.safeColor(options.color) ?? '#000000',
+			background: BarcodeSvgRenderer.safeColor(options.background),
+		};
 	}
 
 	/** One closed rectangle per horizontal run of dark modules. */
@@ -61,16 +84,6 @@ export class BarcodeSvgRenderer {
 		}
 
 		return parts.join('');
-	}
-
-	private static backgroundRect(color: string | null, width: number, height: number): string {
-		const safe = BarcodeSvgRenderer.safeColor(color);
-
-		if (!safe) {
-			return '';
-		}
-
-		return `<rect width="${width}" height="${height}" fill="${safe}"/>`;
 	}
 
 	/** Only hex colours reach the markup, so a stored value can't inject SVG. */

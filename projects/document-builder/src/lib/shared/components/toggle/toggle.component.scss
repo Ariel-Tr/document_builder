@@ -1,0 +1,53 @@
+@use '../../../../../styles/layout.mixins' as layout;
+@use '../../../../../styles/focus.mixins' as focus;
+
+:host {
+	@include layout.row();
+}
+
+.switch {
+	position: relative;
+	flex: none;
+	inline-size: 2.25rem;
+	block-size: 1.25rem;
+	padding: 0;
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-accent);
+	border-radius: 999px;
+
+	&[aria-checked='true'] {
+		background-color: var(--doc-button-bg);
+		border-color: var(--doc-button-bg);
+
+		.thumb {
+			inset-inline-start: calc(100% - 1rem - 1px);
+			background-color: var(--doc-button-text);
+		}
+	}
+
+	&:focus-visible {
+		@include focus.ring();
+	}
+}
+
+.thumb {
+	position: absolute;
+	inset-block-start: 1px;
+	inset-inline-start: 1px;
+	inline-size: 1rem;
+	block-size: 1rem;
+	background-color: var(--doc-accent);
+	border-radius: 50%;
+}
+
+.label {
+	font-size: 0.875rem;
+	color: var(--doc-text-soft);
+	cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.thumb {
+		transition: inset-inline-start 0.15s ease;
+	}
+}

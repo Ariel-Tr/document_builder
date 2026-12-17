@@ -87,8 +87,17 @@ export const TEXT_STYLE_DESCRIPTORS: readonly IPropertyDescriptor[] = [
 		defaultValue: 0,
 	},
 	{
+		key: 'borderStyle',
+		labelKey: 'property.borderStyle',
+		group: 'appearance',
+		editor: 'select',
+		options: ['none', 'solid', 'dashed', 'dotted'],
+		defaultValue: 'none',
+	},
+	{
 		key: 'borderWidth',
 		labelKey: 'property.borderWidth',
+		visibleWhen: { key: 'borderStyle', values: ['solid', 'dashed', 'dotted'] },
 		group: 'appearance',
 		editor: 'number',
 		min: 0,
@@ -99,17 +108,10 @@ export const TEXT_STYLE_DESCRIPTORS: readonly IPropertyDescriptor[] = [
 	{
 		key: 'borderColor',
 		labelKey: 'property.borderColor',
+		visibleWhen: { key: 'borderStyle', values: ['solid', 'dashed', 'dotted'] },
 		group: 'appearance',
 		editor: 'color',
 		defaultValue: '#222831',
-	},
-	{
-		key: 'borderStyle',
-		labelKey: 'property.borderStyle',
-		group: 'appearance',
-		editor: 'select',
-		options: ['none', 'solid', 'dashed', 'dotted'],
-		defaultValue: 'none',
 	},
 	{
 		key: 'borderRadius',

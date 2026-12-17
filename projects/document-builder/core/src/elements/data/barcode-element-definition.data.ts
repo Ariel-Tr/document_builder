@@ -28,6 +28,7 @@ export const BARCODE_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'value',
 			labelKey: 'property.value',
+			visibleWhen: { key: 'source', values: ['static'] },
 			group: 'content',
 			editor: 'text',
 			defaultValue: '',
@@ -35,6 +36,7 @@ export const BARCODE_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'path',
 			labelKey: 'property.path',
+			visibleWhen: { key: 'source', values: ['data'] },
 			group: 'binding',
 			editor: 'binding',
 			defaultValue: '',
@@ -42,6 +44,7 @@ export const BARCODE_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'errorCorrection',
 			labelKey: 'property.errorCorrection',
+			visibleWhen: { key: 'format', values: ['qr'] },
 			group: 'appearance',
 			editor: 'select',
 			options: ['L', 'M', 'Q', 'H'],
@@ -50,6 +53,7 @@ export const BARCODE_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'showText',
 			labelKey: 'property.showText',
+			visibleWhen: { key: 'format', values: ['code128'] },
 			group: 'appearance',
 			editor: 'toggle',
 			defaultValue: true,

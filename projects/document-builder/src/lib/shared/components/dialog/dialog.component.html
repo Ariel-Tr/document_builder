@@ -1,0 +1,23 @@
+<dialog
+	#dialog
+	[attr.aria-labelledby]="headingId"
+	(cancel)="onCancel($event)"
+	(click)="onClick($event)"
+>
+	<div class="panel column">
+		<header class="row space-between">
+			<h2 [id]="headingId">{{ heading() }}</h2>
+			<button
+				doc-icon-button
+				icon="docClose"
+				tooltip="end"
+				[label]="'common.close' | docTranslate"
+				(click)="closed.emit()"
+			></button>
+		</header>
+		<div class="body column">
+			<ng-content />
+		</div>
+		<ng-content select="[dialog-actions]" />
+	</div>
+</dialog>

@@ -1,0 +1,166 @@
+@let field = descriptor();
+<div class="field column">
+	@switch (field.editor) {
+		@case ('toggle') {
+			<doc-toggle [checked]="checked()" (checkedChange)="commit($event)">
+				{{ field.labelKey | docTranslate }}
+			</doc-toggle>
+		}
+		@case ('pages') {
+			<fieldset class="pages column">
+				<legend>{{ field.labelKey | docTranslate }}</legend>
+				@for (page of pages(); track page.id) {
+					<label class="row check">
+						<input
+							type="checkbox"
+							[checked]="ids().includes(page.id)"
+							(change)="onPageToggle(page.id, $event)"
+						/>
+						{{ 'designer.page.short' | docTranslate: { number: page.number } }}
+					</label>
+				}
+			</fieldset>
+		}
+		@default {
+			<label [for]="fieldId()">{{ field.labelKey | docTranslate }}</label>
+			@switch (field.editor) {
+				@case ('multiline') {
+					<textarea
+						rows="3"
+						[id]="fieldId()"
+						[value]="text()"
+						(input)="onText($event)"
+						(blur)="editEnd.emit()"
+					></textarea>
+				}
+				@case ('number') {
+					@if (percent()) {
+						<doc-number-field
+							[fieldId]="fieldId()"
+							[value]="number()"
+							[min]="0"
+							[max]="100"
+							[step]="5"
+							unit="%"
+							(valueChange)="onNumber($event)"
+							(editEnd)="editEnd.emit()"
+						/>
+					} @else {
+						<doc-number-field
+							[fieldId]="fieldId()"
+							[value]="number()"
+							[min]="field.min ?? null"
+							[max]="field.max ?? null"
+							[step]="field.step ?? null"
+							[unit]="unit()"
+							[nullable]="field.nullable ?? false"
+							(valueChange)="onNumber($event)"
+							(editEnd)="editEnd.emit()"
+						/>
+					}
+				}
+				@case ('color') {
+					<doc-color-field
+						[fieldId]="fieldId()"
+						[value]="text() || null"
+						[label]="field.labelKey | docTranslate"
+						[nullable]="field.nullable ?? false"
+						(valueChange)="valueChange.emit($event)"
+						(editEnd)="editEnd.emit()"
+					/>
+				}
+				@case ('select') {
+					<select [id]="fieldId()" (change)="onSelect($event)">
+						@for (option of options(); track option.value) {
+							<option [value]="option.value" [selected]="option.value === text()">
+								{{ option.labelKey | docTranslate }}
+							</option>
+						}
+					</select>
+				}
+				@case ('barcode-format') {
+					<select [id]="fieldId()" (change)="onSelect($event)">
+						@for (encoder of barcodeFormats; track encoder.format) {
+							<option [value]="encoder.format" [selected]="encoder.format === text()">
+								{{ encoder.labelKey | docTranslate }}
+							</option>
+						}
+					</select>
+				}
+				@case ('binding') {
+					<select [id]="fieldId()" (change)="onSelect($event)">
+						<option value="" [selected]="text() === ''">
+							{{ 'designer.binding.none' | docTranslate }}
+						</option>
+						@for (option of fields(); track option.path) {
+							<option [value]="option.path" [selected]="option.path === text()">
+								{{ option.label }} ({{ option.path }})
+							</option>
+						}
+						@if (unknownPath(); as path) {
+							<option [value]="path" selected>
+								{{ 'designer.binding.unknown' | docTranslate: { path: path } }}
+							</option>
+						}
+					</select>
+				}
+				@case ('asset') {
+					<div class="asset column">
+						@if (assetUrl(); as url) {
+							<img class="thumb" [src]="url" alt="" />
+						}
+						<div class="row">
+							<button
+								type="button"
+								class="secondary"
+								[disabled]="!assets.available || uploading()"
+								(click)="file.click()"
+							>
+								@if (text() === '') {
+									{{ 'designer.asset.upload' | docTranslate }}
+								} @else {
+									{{ 'designer.asset.replace' | docTranslate }}
+								}
+							</button>
+							@if (text() !== '' && field.nullable) {
+								<button type="button" class="ghost" (click)="commit(null)">
+									{{ 'designer.asset.remove' | docTranslate }}
+								</button>
+							}
+						</div>
+						<input
+							#file
+							type="file"
+							hidden
+							accept="image/png,image/jpeg,image/webp"
+							[id]="fieldId()"
+							(change)="onFile($event)"
+						/>
+						@if (!assets.available) {
+							<p class="note">{{ 'designer.asset.needsStore' | docTranslate }}</p>
+						}
+						@if (uploading()) {
+							<p class="note" role="status">
+								{{ 'designer.asset.uploading' | docTranslate }}
+							</p>
+						}
+						@if (uploadFailed()) {
+							<p class="note" role="alert">
+								{{ 'designer.asset.failed' | docTranslate }}
+							</p>
+						}
+					</div>
+				}
+				@default {
+					<input
+						type="text"
+						[id]="fieldId()"
+						[value]="text()"
+						(input)="onText($event)"
+						(blur)="editEnd.emit()"
+					/>
+				}
+			}
+		}
+	}
+</div>

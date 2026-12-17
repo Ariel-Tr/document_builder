@@ -1,0 +1,53 @@
+@use '../../../../../styles/focus.mixins' as focus;
+
+// Size and padding come from the main stylesheet's `button.icon`.
+:host {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+// Tooltip from the accessible name, shown on hover and keyboard focus.
+:host::after {
+	content: attr(data-tooltip);
+	position: absolute;
+	inset-block-start: calc(100% + var(--doc-space-1));
+	inset-inline-start: 50%;
+	z-index: 10;
+	padding: var(--doc-space-1) var(--doc-space-2);
+	font-size: 0.75rem;
+	font-weight: 400;
+	white-space: nowrap;
+	color: var(--doc-button-text);
+	background-color: var(--doc-button-bg);
+	border-radius: var(--doc-radius-sm);
+	pointer-events: none;
+	opacity: 0;
+	translate: -50% 0;
+}
+
+:host(.tooltip-start)::after {
+	inset-inline-start: 0;
+	translate: 0 0;
+}
+
+:host(.tooltip-end)::after {
+	inset-inline-start: auto;
+	inset-inline-end: 0;
+	translate: 0 0;
+}
+
+:host(:hover)::after,
+:host(:focus-visible)::after {
+	opacity: 1;
+	transition: opacity 0s 0.4s;
+}
+
+:host(:disabled)::after {
+	display: none;
+}
+
+:host(:focus-visible) {
+	@include focus.ring();
+}

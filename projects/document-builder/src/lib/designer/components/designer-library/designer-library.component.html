@@ -1,0 +1,128 @@
+<div class="tabs row" role="tablist" [attr.aria-label]="'designer.library.label' | docTranslate">
+	<button
+		type="button"
+		#tabButton
+		role="tab"
+		class="ghost"
+		[id]="tabId('elements')"
+		[attr.aria-selected]="tab() === 'elements'"
+		[attr.tabindex]="tabIndexFor('elements')"
+		aria-controls="doc-library-elements"
+		(click)="selectTab('elements')"
+		(keydown)="onTabKey($event)"
+	>
+		{{ 'designer.library.elements' | docTranslate }}
+	</button>
+	<button
+		type="button"
+		#tabButton
+		role="tab"
+		class="ghost"
+		[id]="tabId('fields')"
+		[attr.aria-selected]="tab() === 'fields'"
+		[attr.tabindex]="tabIndexFor('fields')"
+		aria-controls="doc-library-fields"
+		(click)="selectTab('fields')"
+		(keydown)="onTabKey($event)"
+	>
+		{{ 'designer.library.fields' | docTranslate }}
+	</button>
+</div>
+
+@if (tab() === 'elements') {
+	<div
+		id="doc-library-elements"
+		class="panel column"
+		role="tabpanel"
+		[attr.aria-labelledby]="tabId('elements')"
+	>
+		<p class="hint">{{ 'designer.library.elementsHint' | docTranslate }}</p>
+		<ul class="items column">
+			@for (definition of definitions; track definition.type) {
+				<li>
+					<button
+						type="button"
+						class="item ghost row"
+						(pointerdown)="
+							onPointerDown($event, elementItem(definition), elementLabel(definition))
+						"
+						(pointermove)="onPointerMove($event)"
+						(pointerup)="onPointerUp($event)"
+						(pointercancel)="onPointerCancel()"
+						(click)="onClick(elementItem(definition))"
+					>
+						<ng-icon
+							[name]="elementIcon(definition)"
+							size="1.125rem"
+							aria-hidden="true"
+						/>
+						<span>{{ definition.labelKey | docTranslate }}</span>
+					</button>
+				</li>
+			}
+		</ul>
+	</div>
+} @else {
+	<div
+		id="doc-library-fields"
+		class="panel column"
+		role="tabpanel"
+		[attr.aria-labelledby]="tabId('fields')"
+	>
+		@if (schemaError(); as error) {
+			<p class="error" role="alert">{{ error | docTranslate }}</p>
+		} @else if (fields().length === 0) {
+			<p class="hint">{{ 'designer.library.noFields' | docTranslate }}</p>
+		} @else {
+			<button type="button" class="secondary row generate" (click)="generate()">
+				<ng-icon name="docSparkles" aria-hidden="true" />
+				{{ 'designer.generate.button' | docTranslate }}
+			</button>
+			@if (generated(); as result) {
+				<p class="hint" role="status">
+					@if (result.added === 0 && result.skipped.length === 0) {
+						{{ 'designer.generate.nothing' | docTranslate }}
+					} @else {
+						{{ 'designer.generate.added' | docTranslate: { count: result.added } }}
+					}
+					@if (result.skipped.length > 0) {
+						{{
+							'designer.generate.skipped' | docTranslate: { fields: skippedLabels() }
+						}}
+					}
+				</p>
+			}
+			<p class="hint">{{ 'designer.library.fieldsHint' | docTranslate }}</p>
+			<ul class="items column">
+				@for (field of fields(); track field.path) {
+					<li>
+						<button
+							type="button"
+							class="item ghost row"
+							(pointerdown)="onPointerDown($event, fieldItem(field), field.label)"
+							(pointermove)="onPointerMove($event)"
+							(pointerup)="onPointerUp($event)"
+							(pointercancel)="onPointerCancel()"
+							(click)="onClick(fieldItem(field))"
+						>
+							<ng-icon
+								[name]="fieldIcon(field.type)"
+								size="1.125rem"
+								aria-hidden="true"
+							/>
+							<span class="field column">
+								<span>{{ field.label }}</span>
+								<span class="path mono">{{ field.path }}</span>
+							</span>
+							@if (usedPaths().has(field.path)) {
+								<span class="placed">{{
+									'designer.library.placed' | docTranslate
+								}}</span>
+							}
+						</button>
+					</li>
+				}
+			</ul>
+		}
+	</div>
+}

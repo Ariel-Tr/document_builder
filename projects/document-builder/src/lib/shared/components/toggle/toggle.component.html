@@ -1,0 +1,12 @@
+<button
+	type="button"
+	role="switch"
+	class="switch"
+	[attr.aria-checked]="checked()"
+	[attr.aria-labelledby]="labelId"
+	[disabled]="disabled()"
+	(click)="toggle()"
+>
+	<span class="thumb"></span>
+</button>
+<span class="label" [id]="labelId" (click)="toggle()"><ng-content /></span>

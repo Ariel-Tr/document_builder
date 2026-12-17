@@ -1,0 +1,111 @@
+<div class="toolbar row" role="toolbar" [attr.aria-label]="'designer.toolbar.label' | docTranslate">
+	<div class="group row">
+		<button
+			doc-icon-button
+			class="drawer-toggle"
+			icon="docPanelLeft"
+			tooltip="start"
+			[label]="'designer.toolbar.library' | docTranslate"
+			[pressed]="leftOpen()"
+			(click)="toggleLeft.emit()"
+		></button>
+		<h2 class="title">{{ title() }}</h2>
+		@if (editor.hasUnsavedChanges()) {
+			<span class="unsaved">{{ 'designer.toolbar.unsaved' | docTranslate }}</span>
+		}
+	</div>
+
+	<div class="group row">
+		<button
+			doc-icon-button
+			icon="docUndo"
+			[label]="undoLabel()"
+			[disabled]="!editor.canUndo()"
+			(click)="editor.undo()"
+		></button>
+		<button
+			doc-icon-button
+			icon="docRedo"
+			[label]="redoLabel()"
+			[disabled]="!editor.canRedo()"
+			(click)="editor.redo()"
+		></button>
+		<span class="divider" aria-hidden="true"></span>
+		<button
+			doc-icon-button
+			icon="docZoomOut"
+			[label]="'designer.toolbar.zoomOut' | docTranslate"
+			(click)="viewport.zoomOut()"
+		></button>
+		<select
+			class="zoom"
+			[attr.aria-label]="'designer.toolbar.zoom' | docTranslate"
+			(change)="onZoom($event)"
+		>
+			<option value="fit-width" [selected]="zoomValue() === 'fit-width'">
+				{{ 'designer.zoom.fitWidth' | docTranslate }}
+			</option>
+			<option value="fit-page" [selected]="zoomValue() === 'fit-page'">
+				{{ 'designer.zoom.fitPage' | docTranslate }}
+			</option>
+			@for (level of zoomLevels; track level) {
+				<option [value]="level" [selected]="zoomValue() === '' + level">
+					{{ level }}%
+				</option>
+			}
+		</select>
+		<button
+			doc-icon-button
+			icon="docZoomIn"
+			[label]="'designer.toolbar.zoomIn' | docTranslate"
+			(click)="viewport.zoomIn()"
+		></button>
+		<span class="divider" aria-hidden="true"></span>
+		<button
+			doc-icon-button
+			icon="docGrid"
+			[label]="'designer.toolbar.snap' | docTranslate"
+			[pressed]="viewport.snap()"
+			(click)="viewport.snap.set(!viewport.snap())"
+		></button>
+		<button
+			doc-icon-button
+			icon="docListOrdered"
+			[label]="'designer.toolbar.tabOrder' | docTranslate"
+			[pressed]="viewport.showTabOrder()"
+			(click)="viewport.showTabOrder.set(!viewport.showTabOrder())"
+		></button>
+	</div>
+
+	<div class="group row end">
+		<button
+			doc-icon-button
+			icon="docHistory"
+			[label]="'designer.toolbar.versions' | docTranslate"
+			[disabled]="!hasVersions()"
+			(click)="openVersions.emit()"
+		></button>
+		<button
+			type="button"
+			class="save row"
+			[disabled]="editor.saving() || !editor.hasStore"
+			(click)="save.emit()"
+		>
+			<ng-icon name="docSave" aria-hidden="true" />
+			@if (editor.saving()) {
+				{{ 'designer.toolbar.saving' | docTranslate }}
+			} @else {
+				{{ 'designer.toolbar.save' | docTranslate }}
+			}
+		</button>
+		<button
+			doc-icon-button
+			class="drawer-toggle"
+			icon="docPanelRight"
+			tooltip="end"
+			[label]="'designer.toolbar.properties' | docTranslate"
+			[pressed]="rightOpen()"
+			(click)="toggleRight.emit()"
+		></button>
+	</div>
+</div>
