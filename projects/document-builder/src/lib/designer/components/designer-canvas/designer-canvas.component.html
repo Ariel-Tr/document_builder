@@ -1,0 +1,110 @@
+<div #scroll class="scroll">
+	<div class="pages column">
+		@for (page of pages(); track page.id; let index = $index, count = $count) {
+			<section
+				class="page-block column"
+				[class.active]="activePageId() === page.id"
+				[attr.aria-label]="
+					'designer.page.title' | docTranslate: { number: index + 1, count: count }
+				"
+			>
+				<header class="page-header row space-between">
+					<span class="page-title">
+						{{
+							'designer.page.title'
+								| docTranslate: { number: index + 1, count: count }
+						}}
+					</span>
+					<div class="row page-buttons">
+						<button
+							doc-icon-button
+							icon="docChevronUp"
+							[label]="'designer.page.moveUp' | docTranslate"
+							[disabled]="index === 0"
+							(click)="actions.movePage(page.id, -1)"
+						></button>
+						<button
+							doc-icon-button
+							icon="docChevronDown"
+							[label]="'designer.page.moveDown' | docTranslate"
+							[disabled]="index === count - 1"
+							(click)="actions.movePage(page.id, 1)"
+						></button>
+						<button
+							doc-icon-button
+							icon="docFilePlus"
+							[label]="'designer.page.addAfter' | docTranslate"
+							[disabled]="limitReached()"
+							(click)="actions.addPage(page.id)"
+						></button>
+						<button
+							doc-icon-button
+							icon="docTrash"
+							tooltip="end"
+							[label]="'designer.page.delete' | docTranslate"
+							[disabled]="count === 1"
+							(click)="actions.removePage(page.id)"
+						></button>
+					</div>
+				</header>
+				@if (page.backgroundAssetId) {
+					<p class="note row">
+						<ng-icon name="docInfo" aria-hidden="true" />
+						{{ 'designer.import.note' | docTranslate }}
+					</p>
+				}
+				<doc-designer-page [page]="page" />
+			</section>
+		}
+
+		<div class="page-actions column">
+			<div class="row wrap">
+				<button
+					class="secondary row"
+					[disabled]="limitReached()"
+					(click)="actions.addPage()"
+				>
+					<ng-icon name="docPlus" aria-hidden="true" />
+					{{ 'designer.page.add' | docTranslate }}
+				</button>
+				<button
+					class="secondary row"
+					[disabled]="!imports.available || limitReached() || imports.importing()"
+					(click)="fileInput.click()"
+				>
+					<ng-icon name="docUpload" aria-hidden="true" />
+					{{ 'designer.import.button' | docTranslate }}
+				</button>
+				<input
+					#fileInput
+					type="file"
+					multiple
+					hidden
+					[accept]="imports.accept"
+					(change)="onFiles($event)"
+				/>
+			</div>
+			<p class="note row">
+				<ng-icon name="docInfo" aria-hidden="true" />
+				@if (imports.acceptsPdf) {
+					{{ 'designer.import.typesPdf' | docTranslate }}
+				} @else {
+					{{ 'designer.import.typesImages' | docTranslate }}
+				}
+				{{ 'designer.import.note' | docTranslate }}
+			</p>
+			@if (!imports.available) {
+				<p class="note">{{ 'designer.import.needsAssetStore' | docTranslate }}</p>
+			}
+			@if (limitReached()) {
+				<p class="note">{{ 'designer.page.limitReached' | docTranslate }}</p>
+			}
+			@if (imports.importing()) {
+				<p class="note" role="status">{{ 'designer.import.importing' | docTranslate }}</p>
+			}
+			@if (imports.error(); as error) {
+				<p class="error" role="alert">{{ error | docTranslate }}</p>
+			}
+		</div>
+	</div>
+</div>

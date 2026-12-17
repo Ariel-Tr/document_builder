@@ -1,0 +1,112 @@
+@if (template(); as template) {
+	<section class="section column">
+		<h3>{{ 'designer.settings.template' | docTranslate }}</h3>
+		<div class="column field">
+			<label for="doc-template-name">{{ 'designer.settings.name' | docTranslate }}</label>
+			<input
+				id="doc-template-name"
+				type="text"
+				[value]="template.name"
+				[placeholder]="'designer.untitled' | docTranslate"
+				(change)="onName($event)"
+			/>
+		</div>
+		<div class="column field">
+			<label for="doc-template-limit">{{
+				'designer.settings.pageLimit' | docTranslate
+			}}</label>
+			<doc-number-field
+				fieldId="doc-template-limit"
+				[value]="template.pageLimit"
+				[min]="1"
+				[max]="hostPageLimit"
+				[step]="1"
+				[nullable]="true"
+				(valueChange)="onLimit($event)"
+				(editEnd)="saveLimit()"
+			/>
+			<p class="note">
+				@if (hostPageLimit !== null) {
+					{{
+						'designer.settings.pageLimitHostHint'
+							| docTranslate: { limit: hostPageLimit }
+					}}
+				} @else {
+					{{ 'designer.settings.pageLimitHint' | docTranslate }}
+				}
+			</p>
+		</div>
+		@if (template.version > 0) {
+			<p class="note">
+				{{ 'designer.settings.version' | docTranslate: { version: template.version } }}
+			</p>
+		}
+	</section>
+}
+
+@if (page(); as page) {
+	<section class="section column">
+		<h3>{{ 'designer.page.short' | docTranslate: { number: page.number } }}</h3>
+		<div class="column field">
+			<label for="doc-page-format">{{ 'designer.settings.format' | docTranslate }}</label>
+			<select id="doc-page-format" (change)="onFormat(page.id, $event)">
+				@for (format of formats(); track format) {
+					<option [value]="format" [selected]="format === page.format">
+						{{ 'designer.page.format.' + format | docTranslate }}
+					</option>
+				}
+			</select>
+		</div>
+		<div class="column field">
+			<label for="doc-page-orientation">{{
+				'designer.settings.orientation' | docTranslate
+			}}</label>
+			<select
+				id="doc-page-orientation"
+				[disabled]="page.format === 'custom'"
+				(change)="onOrientation(page.id, $event)"
+			>
+				@for (orientation of orientations; track orientation) {
+					<option [value]="orientation" [selected]="orientation === page.orientation">
+						{{ 'designer.page.orientation.' + orientation | docTranslate }}
+					</option>
+				}
+			</select>
+		</div>
+		@if (page.imported) {
+			<p class="note row">
+				<ng-icon name="docInfo" aria-hidden="true" />
+				{{ 'designer.import.note' | docTranslate }}
+			</p>
+			<button type="button" class="secondary" (click)="removeBackground(page.id)">
+				{{ 'designer.settings.removeBackground' | docTranslate }}
+			</button>
+		}
+	</section>
+}
+
+<section class="section column">
+	<h3>{{ 'designer.settings.watermarks' | docTranslate }}</h3>
+	@if (watermarks().length === 0) {
+		<p class="note">{{ 'designer.settings.noWatermarks' | docTranslate }}</p>
+	} @else {
+		<ul class="list column">
+			@for (watermark of watermarks(); track watermark.id) {
+				<li>
+					<button
+						type="button"
+						class="ghost item row"
+						(click)="selectWatermark(watermark.id)"
+					>
+						<ng-icon name="docStamp" aria-hidden="true" />
+						<span>{{ watermark.name }}</span>
+					</button>
+				</li>
+			}
+		</ul>
+	}
+	<button type="button" class="secondary row add" (click)="addWatermark()">
+		<ng-icon name="docPlus" aria-hidden="true" />
+		{{ 'designer.settings.addWatermark' | docTranslate }}
+	</button>
+</section>

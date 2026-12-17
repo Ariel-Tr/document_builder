@@ -26,3 +26,5 @@ export * from './lib/elements/types/element-view-mode.type';
 export * from './lib/elements/directives/element-view.directive';
 export * from './lib/elements/directives/element-box.directive';
 export * from './lib/elements/services/element-catalog.service';
+
+export * from './lib/designer/components/designer/designer.component';

@@ -1,0 +1,53 @@
+<div
+	#frame
+	class="frame"
+	role="button"
+	[docElementBox]="common()"
+	[class.selected]="selected()"
+	[class.outline-only]="outlineOnly()"
+	[class.editing]="editing()"
+	[attr.data-element-id]="element().id"
+	[attr.tabindex]="tabIndex()"
+	[attr.aria-label]="label()"
+	[attr.aria-pressed]="selected()"
+	(pointerdown)="onPointerDown($event, 'move', null)"
+	(dblclick)="startEditing()"
+	(focus)="onFocus()"
+	(keydown)="onKeydown($event)"
+>
+	@if (!outlineOnly()) {
+		@if (view(); as view) {
+			<div class="view" [style.opacity]="common().opacity">
+				<ng-container *ngComponentOutlet="view; inputs: viewInputs()" />
+			</div>
+		}
+	}
+	@if (editing()) {
+		<textarea
+			#editor
+			class="editor"
+			[style]="editorStyle()"
+			[value]="editorText()"
+			[attr.aria-label]="label()"
+			(keydown)="onEditorKeydown($event)"
+			(pointerdown)="$event.stopPropagation()"
+			(blur)="finishEditing()"
+		></textarea>
+	}
+	@if (handles() && !editing()) {
+		<span class="rotate-stem" aria-hidden="true"></span>
+		<span
+			class="rotate-handle"
+			aria-hidden="true"
+			(pointerdown)="onPointerDown($event, 'rotate', null)"
+		></span>
+		@for (handle of resizeHandles; track handle) {
+			<span
+				class="handle"
+				aria-hidden="true"
+				[attr.data-handle]="handle"
+				(pointerdown)="onPointerDown($event, 'resize', handle)"
+			></span>
+		}
+	}
+</div>

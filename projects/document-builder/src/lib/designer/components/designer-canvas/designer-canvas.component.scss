@@ -1,0 +1,61 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+.scroll {
+	box-sizing: border-box;
+	block-size: 100%;
+	padding: 32px;
+	overflow: auto;
+}
+
+.pages {
+	align-items: center;
+	gap: var(--doc-space-5);
+	inline-size: max-content;
+	min-inline-size: 100%;
+}
+
+.page-block {
+	align-items: stretch;
+	gap: var(--doc-space-1);
+}
+
+.page-header {
+	min-block-size: 2.25rem;
+}
+
+.page-title {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--doc-text-muted);
+
+	.active & {
+		color: var(--doc-text);
+	}
+}
+
+.page-buttons {
+	gap: 0;
+}
+
+.page-actions {
+	align-items: center;
+	max-inline-size: 36rem;
+	text-align: center;
+}
+
+.note,
+.error {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--doc-text-muted);
+}
+
+.error {
+	color: var(--doc-text);
+	font-weight: 600;
+}
