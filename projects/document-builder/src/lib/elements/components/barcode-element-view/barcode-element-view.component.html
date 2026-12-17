@@ -1,0 +1,19 @@
+<div class="symbol" [style.background-color]="background()">
+	@let current = state();
+	@if (current.kind === 'drawing') {
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			shape-rendering="crispEdges"
+			aria-hidden="true"
+			[attr.viewBox]="'0 0 ' + current.drawing.width + ' ' + current.drawing.height"
+			[attr.preserveAspectRatio]="current.drawing.preserveAspectRatio"
+		>
+			<path [attr.fill]="current.drawing.color" [attr.d]="current.drawing.path" />
+		</svg>
+		@if (current.linear && props().showText) {
+			<span class="caption" [style.color]="common().color">{{ content() }}</span>
+		}
+	} @else if (mode() === 'design') {
+		<span class="note">{{ 'designer.barcode.' + current.kind | docTranslate }}</span>
+	}
+</div>

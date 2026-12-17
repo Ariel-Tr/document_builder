@@ -1,0 +1,11 @@
+@for (copy of copies(); track copy.key) {
+	<div class="copy" [style]="copyStyle()" [style.left]="copy.left" [style.top]="copy.top">
+		@if (props().content === 'image') {
+			@if (imageUrl(); as url) {
+				<img [src]="url" alt="" />
+			}
+		} @else {
+			<span class="text" [style]="textStyle()">{{ text() }}</span>
+		}
+	</div>
+}
