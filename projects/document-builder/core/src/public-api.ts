@@ -57,6 +57,7 @@ export * from './elements/interfaces/element-definition.interface';
 export * from './elements/interfaces/element-init.interface';
 export * from './elements/interfaces/element-state.interface';
 export * from './elements/interfaces/property-descriptor.interface';
+export * from './elements/interfaces/property-condition.interface';
 export * from './elements/interfaces/value-context.interface';
 export * from './elements/model/barcode-element.model';
 export * from './elements/model/bound-field-element.model';
@@ -153,6 +154,7 @@ export * from './commands/types/history-listener.type';
 // Barcodes
 export * from './barcodes/interfaces/barcode-encode-options.interface';
 export * from './barcodes/interfaces/barcode-svg-options.interface';
+export * from './barcodes/interfaces/barcode-drawing.interface';
 export * from './barcodes/model/barcode-encoder-registry.model';
 export * from './barcodes/model/barcode-encoder.model';
 export * from './barcodes/model/barcode-encoding-error.model';

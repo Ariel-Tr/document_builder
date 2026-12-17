@@ -1,3 +1,4 @@
+import { IBarcodeDrawing } from '../interfaces/barcode-drawing.interface';
 import { IBarcodeEncodeOptions } from '../interfaces/barcode-encode-options.interface';
 import { IBarcodeSvgOptions } from '../interfaces/barcode-svg-options.interface';
 import { BarcodeDimension } from '../types/barcode-dimension.type';
@@ -33,6 +34,16 @@ export abstract class BarcodeEncoder {
 
 			throw error;
 		}
+	}
+
+	/** Throws `BarcodeEncodingError` when `value` can't be encoded. */
+	drawing(value: string, options: IBarcodeSvgOptions & IBarcodeEncodeOptions): IBarcodeDrawing {
+		return new BarcodeSvgRenderer().drawing(
+			this.encode(value, options),
+			this.dimension,
+			this.quietZone,
+			options,
+		);
 	}
 
 	toSvg(value: string, options: IBarcodeSvgOptions & IBarcodeEncodeOptions): string {

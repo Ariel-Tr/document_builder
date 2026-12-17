@@ -1,6 +1,7 @@
 import { PropertyEditor } from '../types/property-editor.type';
 import { PropertyGroup } from '../types/property-group.type';
 import { PropertyValue } from '../types/property-value.type';
+import { IPropertyCondition } from './property-condition.interface';
 
 /** One editable property of an element type: its default, its limits and how the panel edits it. */
 export interface IPropertyDescriptor {
@@ -18,4 +19,6 @@ export interface IPropertyDescriptor {
 	readonly step?: number;
 	/** Whether `null` is allowed, for example "no background colour". */
 	readonly nullable?: boolean;
+	/** Shows the property only while another prop has one of the listed values. */
+	readonly visibleWhen?: IPropertyCondition;
 }

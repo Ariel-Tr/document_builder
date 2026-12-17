@@ -180,4 +180,22 @@ describe('built-in elements', () => {
 		expect(everywhere.displayText(context(data))).toBe('DRAFT for Ada');
 		expect(everywhere.boundPaths()).toEqual(['client.name']);
 	});
+
+	it('hides properties that do not apply', () => {
+		const visibleKeys = (type: string, props: Readonly<Record<string, unknown>>): string[] => {
+			const element = registry.create(type, { props });
+
+			return element.schema.visible(element.props).map((descriptor) => descriptor.key);
+		};
+
+		expect(visibleKeys('image', { source: 'static' })).toContain('assetId');
+		expect(visibleKeys('image', { source: 'static' })).not.toContain('path');
+		expect(visibleKeys('image', { source: 'data' })).toContain('path');
+		expect(visibleKeys('image', { source: 'filler' })).toContain('maxSizeKb');
+		expect(visibleKeys('barcode', { format: 'code128' })).toContain('showText');
+		expect(visibleKeys('barcode', { format: 'code128' })).not.toContain('errorCorrection');
+		expect(visibleKeys('watermark', { content: 'image' })).not.toContain('fontSize');
+		expect(visibleKeys('text', { borderStyle: 'none' })).not.toContain('borderColor');
+		expect(visibleKeys('text', { borderStyle: 'dashed' })).toContain('borderWidth');
+	});
 });

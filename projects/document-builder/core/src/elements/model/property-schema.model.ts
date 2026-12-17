@@ -22,11 +22,42 @@ export class PropertySchema<P extends ElementProps> {
 			byKey.set(descriptor.key, descriptor);
 		}
 
+		for (const descriptor of descriptors) {
+			const condition = descriptor.visibleWhen;
+
+			if (condition && !byKey.has(condition.key)) {
+				throw new Error(
+					`Property "${descriptor.key}" depends on "${condition.key}", which isn't described.`,
+				);
+			}
+		}
+
 		this.byKey = byKey;
+	}
+
+	/** Whether the panel shows `descriptor` for an element whose props are `props`. */
+	static isVisible(
+		descriptor: IPropertyDescriptor,
+		props: Readonly<Record<string, unknown>>,
+	): boolean {
+		const condition = descriptor.visibleWhen;
+
+		if (!condition) {
+			return true;
+		}
+
+		const value = props[condition.key];
+
+		return condition.values.some((allowed) => allowed === value);
 	}
 
 	descriptor(key: string): IPropertyDescriptor | undefined {
 		return this.byKey.get(key);
+	}
+
+	/** The descriptors the panel shows for `props`, in order. */
+	visible(props: P): readonly IPropertyDescriptor[] {
+		return this.descriptors.filter((descriptor) => PropertySchema.isVisible(descriptor, props));
 	}
 
 	defaults(): P {

@@ -50,6 +50,7 @@ export const BOUND_FIELD_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'currency',
 			labelKey: 'property.currency',
+			visibleWhen: { key: 'format', values: ['currency'] },
 			group: 'content',
 			editor: 'text',
 			defaultValue: '',
@@ -57,6 +58,7 @@ export const BOUND_FIELD_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'decimals',
 			labelKey: 'property.decimals',
+			visibleWhen: { key: 'format', values: ['number', 'currency'] },
 			group: 'content',
 			editor: 'number',
 			min: -1,

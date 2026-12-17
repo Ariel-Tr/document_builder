@@ -97,4 +97,47 @@ describe('PropertySchema', () => {
 				]),
 		).toThrow('described twice');
 	});
+
+	it('shows a property only while its condition holds', () => {
+		const conditional = new PropertySchema<ElementProps>([
+			{
+				key: 'source',
+				labelKey: 'source',
+				group: 'content',
+				editor: 'select',
+				options: ['static', 'data'],
+				defaultValue: 'static',
+			},
+			{
+				key: 'path',
+				labelKey: 'path',
+				group: 'binding',
+				editor: 'binding',
+				defaultValue: '',
+				visibleWhen: { key: 'source', values: ['data'] },
+			},
+		]);
+
+		const keys = (props: ElementProps): string[] =>
+			conditional.visible(props).map((descriptor) => descriptor.key);
+
+		expect(keys(conditional.defaults())).toEqual(['source']);
+		expect(keys({ source: 'data', path: '' })).toEqual(['source', 'path']);
+	});
+
+	it('refuses a condition on a property it does not describe', () => {
+		expect(
+			() =>
+				new PropertySchema([
+					{
+						key: 'a',
+						labelKey: 'a',
+						group: 'text',
+						editor: 'text',
+						defaultValue: '',
+						visibleWhen: { key: 'missing', values: [true] },
+					},
+				]),
+		).toThrow("isn't described");
+	});
 });
