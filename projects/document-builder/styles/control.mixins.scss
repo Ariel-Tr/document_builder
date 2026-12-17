@@ -33,3 +33,30 @@
 		cursor: not-allowed;
 	}
 }
+
+// Outlined button for secondary actions next to a primary one.
+@mixin button-secondary() {
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border-color: var(--doc-accent);
+}
+
+// Square button that holds only an icon.
+@mixin button-icon() {
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	padding: 0;
+}
+
+// Borderless button for toolbars and icon buttons.
+@mixin button-ghost() {
+	color: var(--doc-text-soft);
+	background-color: transparent;
+	border-color: transparent;
+
+	&:hover:not(:disabled),
+	&[aria-pressed='true'] {
+		color: var(--doc-text);
+		background-color: var(--doc-surface-alt);
+	}
+}

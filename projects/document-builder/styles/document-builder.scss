@@ -52,6 +52,18 @@
 
 	button {
 		@include control.button-primary();
+
+		&.secondary {
+			@include control.button-secondary();
+		}
+
+		&.ghost {
+			@include control.button-ghost();
+		}
+
+		&.icon {
+			@include control.button-icon();
+		}
 	}
 
 	.row {
