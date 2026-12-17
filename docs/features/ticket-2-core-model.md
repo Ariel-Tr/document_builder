@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Issue | [#2 Phase 2: Core model](https://github.com/Ariel-Tr/document_builder/issues/2) |
-| Branch | `feature/ticket-2-core-model` ([PR #9](https://github.com/Ariel-Tr/document_builder/pull/9)) |
-| Status | In review |
+| Branch | `feature/ticket-2-core-model` ([PR #9](https://github.com/Ariel-Tr/document_builder/pull/9), merged) |
+| Status | Done |
 
 ## Goal
 
@@ -116,7 +116,8 @@ every Code 128 value in code sets B and C, and the switches between them.
 | 2026-12-16 | `b0fb43c` | Review: `IDocumentStore`, `DocumentRepository` and `MemoryDocumentStore`, so drafts can be resumed |
 | 2026-12-16 | `5eeffc1` | Document store recorded in `DESIGN.md`, here and in the ticket 4 file |
 | 2026-12-16 | `4f5553c` | Draft saving (automatic and **Save draft**) recorded for phase 4 |
-| 2026-12-16 | docs commit | Draft items added to issue #4's checklist; ticket 4 file updated |
+| 2026-12-16 | `baaa16a` | Draft items added to issue #4's checklist; ticket 4 file updated |
+| 2026-12-17 | merge `02d0a0f` | PR #9 merged into `develop` |
 
 ## Open questions
 
