@@ -1,5 +1,19 @@
 <header class="demo-header row space-between wrap">
-	<h1>Document Builder</h1>
+	<div class="row wrap brand">
+		<h1>Document Builder</h1>
+		<nav class="row" aria-label="Demo pages">
+			<a
+				routerLink="/"
+				routerLinkActive="active"
+				ariaCurrentWhenActive="page"
+				[routerLinkActiveOptions]="{ exact: true }"
+				>Foundations</a
+			>
+			<a routerLink="/designer" routerLinkActive="active" ariaCurrentWhenActive="page"
+				>Designer</a
+			>
+		</nav>
+	</div>
 
 	<label class="row">
 		<ng-icon [name]="themeIcon()" size="1.25rem" />

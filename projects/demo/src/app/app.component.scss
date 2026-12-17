@@ -1,6 +1,7 @@
 :host {
-	display: block;
-	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	block-size: 100dvh;
 }
 
 .demo-header {
@@ -9,8 +10,34 @@
 	border-block-end: 1px solid var(--doc-border);
 }
 
+.brand {
+	gap: var(--doc-space-5);
+}
+
+nav {
+	gap: var(--doc-space-1);
+
+	a {
+		padding: var(--doc-space-1) var(--doc-space-3);
+		border-radius: var(--doc-radius-sm);
+		color: var(--doc-text-soft);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--doc-text);
+			background-color: var(--doc-surface-alt);
+		}
+
+		&.active {
+			color: var(--doc-text);
+			box-shadow: inset 0 -2px 0 var(--doc-accent);
+		}
+	}
+}
+
+// Each page sets its own width; the designer uses all of it.
 .demo-main {
-	max-inline-size: 960px;
-	margin-inline: auto;
-	padding: var(--doc-space-5);
+	flex: 1;
+	min-block-size: 0;
+	overflow: auto;
 }

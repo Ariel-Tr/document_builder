@@ -8,4 +8,11 @@ export const routes: Routes = [
 				(m) => m.FoundationsPageComponent,
 			),
 	},
+	{
+		path: 'designer',
+		loadComponent: () =>
+			import('./modules/designer/designer-demo-page.component').then(
+				(m) => m.DesignerDemoPageComponent,
+			),
+	},
 ];

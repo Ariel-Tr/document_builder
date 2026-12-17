@@ -1,12 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { CustomIconName, DocRootDirective, iconProvider, ThemeService } from 'document-builder';
 import { THEME_MODE_OPTIONS } from './data/theme-mode-options.data';
 
 @Component({
 	selector: 'demo-root',
-	imports: [RouterOutlet, NgIcon],
+	imports: [RouterLink, RouterLinkActive, RouterOutlet, NgIcon],
 	hostDirectives: [DocRootDirective],
 	viewProviders: [iconProvider],
 	templateUrl: './app.component.html',
