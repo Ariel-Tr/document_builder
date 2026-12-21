@@ -24,6 +24,7 @@ import { PaletteDragService } from '../../services/palette-drag.service';
 import { TemplateEditorService } from '../../services/template-editor.service';
 import { DesignerShortcut } from '../../types/designer-shortcut.type';
 import { DesignerCanvasComponent } from '../designer-canvas/designer-canvas.component';
+import { DesignerDragPreviewComponent } from '../designer-drag-preview/designer-drag-preview.component';
 import { DesignerLibraryComponent } from '../designer-library/designer-library.component';
 import { DesignerToolbarComponent } from '../designer-toolbar/designer-toolbar.component';
 import { PropertiesPanelComponent } from '../properties-panel/properties-panel.component';
@@ -41,6 +42,7 @@ import { VersionsDialogComponent } from '../versions-dialog/versions-dialog.comp
 	selector: 'doc-designer',
 	imports: [
 		DesignerCanvasComponent,
+		DesignerDragPreviewComponent,
 		DesignerLibraryComponent,
 		DesignerToolbarComponent,
 		LoadingIndicatorComponent,
@@ -70,9 +72,9 @@ export class DesignerComponent {
 	private readonly schemaService = inject(DesignerSchemaService);
 	private readonly selection = inject(DesignerSelectionService);
 	private readonly actions = inject(DesignerActionsService);
-	private readonly paletteDrag = inject(PaletteDragService);
 
 	protected readonly editor = inject(TemplateEditorService);
+	protected readonly paletteDrag = inject(PaletteDragService);
 
 	/** The host's data fields, for the field picker and Generate from data. */
 	readonly schema = input<readonly IFieldDefinition[]>([]);
@@ -90,17 +92,15 @@ export class DesignerComponent {
 
 	private readonly canvas = viewChild(DesignerCanvasComponent, { read: ElementRef });
 
-	/** The drag preview, placed relative to the designer (it contains fixed elements). */
-	protected readonly ghost = computed(() => {
-		const drag = this.paletteDrag.drag();
-
-		if (!drag) {
-			return null;
-		}
-
+	/**
+	 * Where the designer starts on screen. It contains fixed elements (it is a size
+	 * container), so the drag preview is placed relative to it.
+	 */
+	protected readonly origin = computed(() => {
+		this.paletteDrag.drag();
 		const rect = this.host.nativeElement.getBoundingClientRect();
 
-		return { label: drag.label, x: drag.x - rect.left, y: drag.y - rect.top };
+		return { x: rect.left, y: rect.top };
 	});
 
 	constructor() {

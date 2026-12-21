@@ -17,7 +17,9 @@ changing the plugin.
 - Node 24 LTS, pinned in `.nvmrc`. Run `nvm use` in this repo; the machine's nvm default stays on
   Node 22 for other projects.
 - The Angular CLI runs from the workspace (`npx ng` or `npm run …`), never the global CLI 18.
-- Unit tests: Vitest through `@angular/build:unit-test`.
+- Unit tests: Vitest through `@angular/build:unit-test`. Every class (model, service, component
+  with behaviour) has its own spec next to it, so a failing test points at one unit. Shared test
+  setup lives in `src/lib/testing/`, which the library build leaves out.
 - File names use the 2016 Angular style (`*.component.ts`, `*.service.ts`), with class names that
   keep the type suffix (`AppComponent`, `ThemeService`).
 - Formatting: Prettier and EditorConfig with **tabs** (shown 4 wide), single quotes,
@@ -156,7 +158,8 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   middle; a right panel with the selected element's properties, or the page and template settings
   when nothing is selected. Below about 1000 px wide the side panels become slide-over drawers.
 - **Adding elements**: click a palette item to add it to the current page at its default spot
-  (keyboard too), or drag it onto a page. Data fields work the same way: a date field adds a Date
+  (keyboard too), or drag it onto a page. While dragging, the element itself follows the pointer
+  at the page's zoom, placed where it will land; Escape cancels the drag. Data fields work the same way: a date field adds a Date
   element, an image URL field an Image from data, any other field a Data field element.
 - The properties panel shows position and size (X, Y, width, height) in millimetres; they are
   stored as percentages.
@@ -384,3 +387,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-16 | Phase 2 review: drafts can be resumed. Added `IDocumentStore`, `documentStore` config and the filler's `[documentId]` and `[document]` inputs (sections 5 and 11). When drafts are saved is decided in phase 4. |
 | 2026-12-16 | Drafts save automatically and through a **Save draft** button (section 9). |
 | 2026-12-17 | Phase 3 start: element views, phase 3 config options, missing-store behaviour and `hasUnsavedChanges` (sections 5 and 6); `visibleWhen` and imported page sizes (section 6); designer layout, adding elements, defaults, shortcuts, movable areas, tab order and Generate from data (section 8); no helper files in the Angular code and the generic components (section 15). |
+| 2026-12-21 | Phase 3 review: the palette drag shows the element where it will land (section 8); one spec per class and shared test setup in `src/lib/testing/` (section 2). |

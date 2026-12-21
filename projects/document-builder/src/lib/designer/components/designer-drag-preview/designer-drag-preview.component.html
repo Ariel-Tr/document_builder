@@ -1,0 +1,16 @@
+<div
+	class="preview"
+	[class.away]="!drag().overPage"
+	[style.left.px]="drag().x - origin().x"
+	[style.top.px]="drag().y - origin().y"
+	[style.width.mm]="drag().widthMm"
+	[style.height.mm]="drag().heightMm"
+	[style.transform]="'scale(' + drag().scale + ')'"
+	[style.--doc-zoom]="drag().scale"
+>
+	@if (view(); as view) {
+		<div class="view" [style.opacity]="drag().element.common.opacity">
+			<ng-container *ngComponentOutlet="view; inputs: viewInputs()" />
+		</div>
+	}
+</div>

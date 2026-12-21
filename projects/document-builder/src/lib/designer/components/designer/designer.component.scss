@@ -60,18 +60,6 @@ doc-designer-canvas {
 	text-align: center;
 }
 
-.ghost {
-	position: fixed;
-	z-index: 20;
-	padding: var(--doc-space-1) var(--doc-space-3);
-	font-size: 0.875rem;
-	color: var(--doc-button-text);
-	background-color: var(--doc-button-bg);
-	border-radius: var(--doc-radius-sm);
-	pointer-events: none;
-	translate: -50% -50%;
-}
-
 @container designer (max-width: 1000px) {
 	.workspace {
 		grid-template-columns: minmax(0, 1fr);

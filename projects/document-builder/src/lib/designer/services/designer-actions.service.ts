@@ -32,9 +32,10 @@ import { IGenerateResult } from '../interfaces/generate-result.interface';
 import { IInteractionResult } from '../interfaces/interaction-result.interface';
 import { IPoint } from '../interfaces/point.interface';
 import { IRect } from '../interfaces/rect.interface';
+import { ElementPlacement } from '../model/element-placement.model';
 import { FieldLayoutPlanner } from '../model/field-layout-planner.model';
 import { PageGeometry } from '../model/page-geometry.model';
-import { SnapEngine } from '../model/snap-engine.model';
+import { PaletteItem } from '../types/palette-item.type';
 import { DesignerSchemaService } from './designer-schema.service';
 import { DesignerSelectionService } from './designer-selection.service';
 import { DesignerViewportService } from './designer-viewport.service';
@@ -74,21 +75,12 @@ export class DesignerActionsService {
 
 		if (centre) {
 			const geometry = PageGeometry.of(page);
-			const rect = geometry.toRect(element.box);
-			const dropped = {
-				...rect,
-				x: centre.x - rect.width / 2,
-				y: centre.y - rect.height / 2,
-			};
-			// A drop snaps to the grid like a move does; with snapping off this changes nothing.
-			const snap = SnapEngine.forPage(geometry, [], 0, this.viewport.grid()).snapRect(
-				dropped,
+			const placed = ElementPlacement.dropped(
+				geometry.toRect(element.box),
+				centre,
+				geometry,
+				this.viewport.grid(),
 			);
-			const placed = geometry.clamp({
-				...dropped,
-				x: dropped.x + snap.dx,
-				y: dropped.y + snap.dy,
-			});
 
 			element.updateCommon({ box: geometry.toBox(placed) });
 		}
@@ -104,6 +96,30 @@ export class DesignerActionsService {
 		this.selection.reveal(element.id);
 
 		return element;
+	}
+
+	/** Adds a palette item: an element type, or the element that shows a data field. */
+	addItem(
+		item: PaletteItem,
+		pageId: string | null = null,
+		centre: IPoint | null = null,
+	): DocumentElement | null {
+		if (item.kind === 'field') {
+			return this.addField(item.field, pageId, centre);
+		}
+
+		return this.addElement(item.type, pageId, centre);
+	}
+
+	/** A new element for `item`, not on the template: what adding it would add. */
+	createItem(item: PaletteItem): DocumentElement {
+		if (item.kind === 'field') {
+			const { type, props } = DesignerActionsService.elementFor(item.field);
+
+			return this.catalog.registry.create(type, { label: item.field.label, props });
+		}
+
+		return this.catalog.registry.create(item.type);
 	}
 
 	/** Adds the element that shows `field`: a date, an image or a data field. */

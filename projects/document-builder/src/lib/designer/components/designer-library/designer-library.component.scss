@@ -42,7 +42,10 @@
 	padding: var(--doc-space-2);
 	font-weight: 400;
 	text-align: start;
-	touch-action: none;
+	// Dragging an item must not select text or start the browser's own drag and drop.
+	// Vertical swipes still scroll the list on touch screens.
+	touch-action: pan-y;
+	user-select: none;
 	cursor: grab;
 }
 

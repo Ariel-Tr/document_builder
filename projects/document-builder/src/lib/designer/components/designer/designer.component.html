@@ -37,10 +37,8 @@
 		(closed)="versionsOpen.set(false)"
 		(restored)="saved.emit($event)"
 	/>
-	@if (ghost(); as ghost) {
-		<div class="ghost" aria-hidden="true" [style.left.px]="ghost.x" [style.top.px]="ghost.y">
-			{{ ghost.label }}
-		</div>
+	@if (paletteDrag.drag(); as drag) {
+		<doc-designer-drag-preview [drag]="drag" [origin]="origin()" />
 	}
 } @else if (editor.loading()) {
 	<doc-loading-indicator />

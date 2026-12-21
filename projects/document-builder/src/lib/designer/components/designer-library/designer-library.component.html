@@ -43,12 +43,8 @@
 					<button
 						type="button"
 						class="item ghost row"
-						(pointerdown)="
-							onPointerDown($event, elementItem(definition), elementLabel(definition))
-						"
-						(pointermove)="onPointerMove($event)"
-						(pointerup)="onPointerUp($event)"
-						(pointercancel)="onPointerCancel()"
+						(pointerdown)="onPointerDown($event, elementItem(definition))"
+						(dragstart)="$event.preventDefault()"
 						(click)="onClick(elementItem(definition))"
 					>
 						<ng-icon
@@ -99,10 +95,8 @@
 						<button
 							type="button"
 							class="item ghost row"
-							(pointerdown)="onPointerDown($event, fieldItem(field), field.label)"
-							(pointermove)="onPointerMove($event)"
-							(pointerup)="onPointerUp($event)"
-							(pointercancel)="onPointerCancel()"
+							(pointerdown)="onPointerDown($event, fieldItem(field))"
+							(dragstart)="$event.preventDefault()"
 							(click)="onClick(fieldItem(field))"
 						>
 							<ng-icon
