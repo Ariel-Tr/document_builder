@@ -127,6 +127,43 @@ describe('DesignerActionsService', () => {
 		});
 	});
 
+	describe('data fields', () => {
+		it('shows each field type with the element that fits it', () => {
+			const cases = [
+				[{ path: 'a', label: 'A', type: 'text' }, 'boundField', { path: 'a' }],
+				[{ path: 'b', label: 'B', type: 'number' }, 'boundField', { format: 'number' }],
+				[{ path: 'c', label: 'C', type: 'date' }, 'date', { source: 'data', path: 'c' }],
+				[
+					{ path: 'd', label: 'D', type: 'imageUrl' },
+					'image',
+					{ source: 'data', path: 'd' },
+				],
+				[{ path: 'e', label: 'E', type: 'boolean' }, 'boundField', { path: 'e' }],
+			] as const;
+
+			for (const [field, type, props] of cases) {
+				const element = bed.actions.addField(field);
+
+				expect(element?.type, field.type).toBe(type);
+				expect(element?.props, field.type).toMatchObject(props);
+				expect(element?.common.label, field.type).toBe(field.label);
+			}
+		});
+
+		it("formats a currency field in the field's currency", () => {
+			const priced = bed.actions.addField({
+				path: 'total',
+				label: 'Total',
+				type: 'currency',
+				currency: 'EUR',
+			});
+			const plain = bed.actions.addField({ path: 'fee', label: 'Fee', type: 'currency' });
+
+			expect(priced?.props).toMatchObject({ format: 'currency', currency: 'EUR' });
+			expect(plain?.props).toMatchObject({ format: 'currency', currency: '' });
+		});
+	});
+
 	describe('properties', () => {
 		it('gives a text border a 1 pt width when a style is chosen, in one undo step', () => {
 			const element = textAt({ x: 20, y: 20, width: 40, height: 10 });

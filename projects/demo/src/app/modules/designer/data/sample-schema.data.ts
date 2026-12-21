@@ -15,6 +15,12 @@ export const SAMPLE_SCHEMA: readonly IFieldDefinition[] = [
 	{ path: 'invoice.number', label: 'Invoice number', type: 'text', example: 'INV-0042' },
 	{ path: 'invoice.date', label: 'Invoice date', type: 'date', example: '2026-12-17' },
 	{ path: 'invoice.items', label: 'Number of items', type: 'number', example: 3 },
-	{ path: 'invoice.total', label: 'Total', type: 'currency', example: 1250.5 },
+	{
+		path: 'invoice.total',
+		label: 'Total',
+		type: 'currency',
+		example: 1250.5,
+		currency: 'EUR',
+	},
 	{ path: 'invoice.paid', label: 'Paid', type: 'boolean', example: false },
 ];

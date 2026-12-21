@@ -99,7 +99,8 @@ docs/                        this record and the feature context files
   proportions (a margin of at most 2%), in the designer, the filler and the PDF. An imported PDF
   page takes the size the rasterizer reports.
 - **Data schema**: the host passes a list of field definitions (path, label, type, optional
-  example). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
+  example, and for currency fields an optional ISO 4217 `currency` code that Data field elements
+  made from the field format in). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
   come later.
 - **Binding**: nested data addressed by dot path (`client.address.city`). An element binds to one
   path; text elements can also contain `{{path}}` tokens. Repeating arrays come later.
@@ -408,3 +409,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: `shownValue` on property descriptors; a text border style starts at 1 pt (section 6). |
 | 2026-12-21 | Phase 3 review: imported page images keep their proportions (section 6). |
 | 2026-12-21 | Phase 3 review: clicked palette items stack below the lowest element (section 8). |
+| 2026-12-21 | Phase 3 review: optional `currency` on field definitions (section 6). |

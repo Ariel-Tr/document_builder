@@ -50,6 +50,14 @@ describe('DataSchema', () => {
 		).toThrow(DataSchemaError);
 	});
 
+	it('accepts a currency code and rejects anything else', () => {
+		const field = { path: 'total', label: 'Total', type: 'currency' } as const;
+
+		expect(new DataSchema([{ ...field, currency: 'EUR' }]).find('total')?.currency).toBe('EUR');
+		expect(() => new DataSchema([{ ...field, currency: 'euro' }])).toThrow(DataSchemaError);
+		expect(() => new DataSchema([{ ...field, currency: 'EU' }])).toThrow(DataSchemaError);
+	});
+
 	it('allows fields that merely share a prefix', () => {
 		expect(
 			() =>

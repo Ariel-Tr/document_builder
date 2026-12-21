@@ -494,7 +494,10 @@ export class DesignerActionsService {
 			case 'number':
 				return { type: 'boundField', props: { path: field.path, format: 'number' } };
 			case 'currency':
-				return { type: 'boundField', props: { path: field.path, format: 'currency' } };
+				return {
+					type: 'boundField',
+					props: { path: field.path, format: 'currency', currency: field.currency ?? '' },
+				};
 			default:
 				return { type: 'boundField', props: { path: field.path } };
 		}

@@ -8,13 +8,25 @@ import { DataSchemaError } from './data-schema-error.model';
 
 /** The fields the host's data provides. The designer binds elements to these paths. */
 export class DataSchema {
+	/** ISO 4217 currency codes are three capital letters. */
+	private static readonly CURRENCY_CODE = /^[A-Z]{3}$/;
+
 	readonly fields: readonly IFieldDefinition[];
 
-	/** Throws `DataSchemaError` for invalid, duplicate or overlapping paths. */
+	/**
+	 * Throws `DataSchemaError` for invalid, duplicate or overlapping paths, and for a
+	 * currency that isn't a three-letter code.
+	 */
 	constructor(fields: readonly IFieldDefinition[]) {
 		for (const field of fields) {
 			if (!DataPath.isValid(field.path)) {
 				throw new DataSchemaError(`"${field.path}" is not a valid data path.`);
+			}
+
+			if (field.currency !== undefined && !DataSchema.CURRENCY_CODE.test(field.currency)) {
+				throw new DataSchemaError(
+					`"${field.currency}" on "${field.path}" is not a currency code such as EUR.`,
+				);
 			}
 		}
 
