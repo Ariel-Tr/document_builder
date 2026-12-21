@@ -4,8 +4,9 @@ import { IImportedPageSpec } from '../interfaces/imported-page-spec.interface';
 
 /**
  * The page size for an imported image (DESIGN.md §6). An image shaped like A4 or Letter
- * (within 2%) uses that format, portrait or landscape. Anything else becomes a custom
- * page 210 mm wide, with its height from the image's proportions.
+ * (within 2%) uses that format, portrait or landscape, and is drawn inside it at its own
+ * proportions. Anything else becomes a custom page 210 mm wide, with its height from the
+ * image's proportions.
  */
 export class ImportedPageSize {
 	static fromPixels(width: number, height: number): IImportedPageSpec {

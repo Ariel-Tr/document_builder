@@ -95,7 +95,9 @@ docs/                        this record and the feature context files
   that imported text becomes part of an image and can't be selected or searched in the PDF.
   An imported image becomes a custom page 210 mm wide (A4 width) with its height from the image's
   proportions; when the proportions are within 2% of A4 or Letter, the page uses that format. An
-  imported PDF page takes the size the rasterizer reports.
+  imported image is never stretched: on an A4 or Letter page it is fitted inside at its own
+  proportions (a margin of at most 2%), in the designer, the filler and the PDF. An imported PDF
+  page takes the size the rasterizer reports.
 - **Data schema**: the host passes a list of field definitions (path, label, type, optional
   example). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
   come later.
@@ -402,3 +404,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: host upload limit and file checks for every upload (sections 5 and 7). |
 | 2026-12-21 | Phase 3 review: an element stays inside its movable area (section 8). |
 | 2026-12-21 | Phase 3 review: `shownValue` on property descriptors; a text border style starts at 1 pt (section 6). |
+| 2026-12-21 | Phase 3 review: imported page images keep their proportions (section 6). |

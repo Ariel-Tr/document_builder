@@ -21,12 +21,14 @@
 	user-select: none;
 }
 
+// An imported page image keeps its proportions: on an A4 or Letter page it was matched to
+// within 2%, so it is fitted inside rather than stretched.
 .background {
 	position: absolute;
 	inset: 0;
 	inline-size: 100%;
 	block-size: 100%;
-	object-fit: fill;
+	object-fit: contain;
 	pointer-events: none;
 }
 
