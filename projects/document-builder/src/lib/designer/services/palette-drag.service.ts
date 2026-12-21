@@ -6,7 +6,7 @@ import { IPageHit } from '../interfaces/page-hit.interface';
 import { IPaletteDrag } from '../interfaces/palette-drag.interface';
 import { IPalettePress } from '../interfaces/palette-press.interface';
 import { IPoint } from '../interfaces/point.interface';
-import { ElementPlacement } from '../model/element-placement.model';
+import { ElementSpot } from '../model/element-spot.model';
 import { PageGeometry } from '../model/page-geometry.model';
 import { PaletteItem } from '../types/palette-item.type';
 import { DesignerActionsService } from './designer-actions.service';
@@ -162,7 +162,7 @@ export class PaletteDragService {
 		if (hit) {
 			const geometry = PageGeometry.of(hit.page);
 			const pxPerMm = hit.sheet.width / geometry.widthMm;
-			const placed = ElementPlacement.dropped(
+			const placed = ElementSpot.dropped(
 				geometry.toRect(element.box),
 				this.pointOn(hit, x, y),
 				geometry,

@@ -4,7 +4,7 @@ import { PageGeometry } from './page-geometry.model';
 import { SnapEngine } from './snap-engine.model';
 
 /** Where a new element lands on a page. Rects are in millimetres. */
-export class ElementPlacement {
+export class ElementSpot {
 	/**
 	 * Where a clicked palette item goes on a page: at the left margin, `gap` below the
 	 * lowest of `others` (at the top margin on an empty page), at its own size but no wider

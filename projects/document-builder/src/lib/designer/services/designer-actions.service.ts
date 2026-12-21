@@ -34,7 +34,7 @@ import { IInteractionResult } from '../interfaces/interaction-result.interface';
 import { IPoint } from '../interfaces/point.interface';
 import { IRect } from '../interfaces/rect.interface';
 import { IStackSpot } from '../interfaces/stack-spot.interface';
-import { ElementPlacement } from '../model/element-placement.model';
+import { ElementSpot } from '../model/element-spot.model';
 import { FieldLayoutPlanner } from '../model/field-layout-planner.model';
 import { PageGeometry } from '../model/page-geometry.model';
 import { PaletteItem } from '../types/palette-item.type';
@@ -78,7 +78,7 @@ export class DesignerActionsService {
 
 		if (centre) {
 			const geometry = PageGeometry.of(page);
-			const placed = ElementPlacement.dropped(
+			const placed = ElementSpot.dropped(
 				geometry.toRect(element.box),
 				centre,
 				geometry,
@@ -547,7 +547,7 @@ export class DesignerActionsService {
 
 	private static stackedBox(page: DocumentPage, element: DocumentElement): Box | null {
 		const geometry = PageGeometry.of(page);
-		const rect = ElementPlacement.stacked(
+		const rect = ElementSpot.stacked(
 			geometry.toRect(element.box),
 			page.elements.map((other) => geometry.toRect(other.box)),
 			geometry,
