@@ -118,7 +118,8 @@ Refined while building the core (phase 2) and confirmed in review on 2026-12-16:
   panel. `color` is the foreground colour: text, ink, stroke, border or barcode modules. Fills and
   backgrounds are props. A descriptor's optional `visibleWhen` (a property key and the values that
   show it) hides properties that don't apply, such as the image upload when the image comes from
-  data.
+  data. An optional `shownValue` is set when a change shows the property while it still holds its
+  default, in the same undo step: choosing a text border style gives a 0 width a width of 1 pt.
 - **Z-order** is the order of a page's element list (first is at the back). There is no z-index
   field.
 - **Barcodes** are one element type, `barcode`, whose `format` prop names a registered encoder
@@ -400,3 +401,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: the palette drag shows the element where it will land (section 8); one spec per class and shared test setup in `src/lib/testing/` (section 2). |
 | 2026-12-21 | Phase 3 review: host upload limit and file checks for every upload (sections 5 and 7). |
 | 2026-12-21 | Phase 3 review: an element stays inside its movable area (section 8). |
+| 2026-12-21 | Phase 3 review: `shownValue` on property descriptors; a text border style starts at 1 pt (section 6). |

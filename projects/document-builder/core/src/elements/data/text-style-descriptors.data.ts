@@ -104,6 +104,7 @@ export const TEXT_STYLE_DESCRIPTORS: readonly IPropertyDescriptor[] = [
 		max: 24,
 		step: 0.25,
 		defaultValue: 0,
+		shownValue: 1,
 	},
 	{
 		key: 'borderColor',

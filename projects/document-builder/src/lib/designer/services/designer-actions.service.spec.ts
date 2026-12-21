@@ -41,6 +41,30 @@ describe('DesignerActionsService', () => {
 		return element;
 	}
 
+	describe('properties', () => {
+		it('gives a text border a 1 pt width when a style is chosen, in one undo step', () => {
+			const element = textAt({ x: 20, y: 20, width: 40, height: 10 });
+			const before = bed.snapshot();
+
+			bed.actions.updateProps(element, { borderStyle: 'solid' });
+
+			expect(element.props).toMatchObject({ borderStyle: 'solid', borderWidth: 1 });
+
+			bed.editor.undo();
+			expect(bed.snapshot()).toBe(before);
+		});
+
+		it('keeps a border width that was set before', () => {
+			const element = textAt({ x: 20, y: 20, width: 40, height: 10 });
+
+			bed.actions.updateProps(element, { borderStyle: 'solid' });
+			bed.actions.updateProps(element, { borderWidth: 0 });
+			bed.actions.updateProps(element, { borderStyle: 'dashed' });
+
+			expect(element.props).toMatchObject({ borderStyle: 'dashed', borderWidth: 0 });
+		});
+	});
+
 	describe('movable areas', () => {
 		const AREA: IRect = { x: 20, y: 20, width: 100, height: 60 };
 

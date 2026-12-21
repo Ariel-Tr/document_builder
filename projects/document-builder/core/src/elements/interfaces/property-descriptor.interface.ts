@@ -21,4 +21,9 @@ export interface IPropertyDescriptor {
 	readonly nullable?: boolean;
 	/** Shows the property only while another prop has one of the listed values. */
 	readonly visibleWhen?: IPropertyCondition;
+	/**
+	 * Set when a change shows this property while it still holds `defaultValue`, so the
+	 * change is visible: choosing a border style gives a border width of 0 a width of 1 pt.
+	 */
+	readonly shownValue?: PropertyValue;
 }

@@ -80,6 +80,36 @@ export class PropertySchema<P extends ElementProps> {
 		return this.sanitise({ ...current, ...Object.fromEntries(defined) });
 	}
 
+	/**
+	 * `patch` plus the `shownValue` of each property the patch shows while that property
+	 * still holds its default. Properties the patch sets itself are left as they are.
+	 */
+	withShownValues(
+		current: P,
+		patch: Readonly<Record<string, PropertyValue | undefined>>,
+	): Record<string, PropertyValue | undefined> {
+		const next = this.merge(current, patch);
+		const completed: Record<string, PropertyValue | undefined> = { ...patch };
+
+		for (const descriptor of this.descriptors) {
+			const { key, shownValue } = descriptor;
+			const appears =
+				!PropertySchema.isVisible(descriptor, current) &&
+				PropertySchema.isVisible(descriptor, next);
+
+			if (
+				shownValue !== undefined &&
+				appears &&
+				!Object.hasOwn(patch, key) &&
+				current[key] === descriptor.defaultValue
+			) {
+				completed[key] = shownValue;
+			}
+		}
+
+		return completed;
+	}
+
 	private sanitiseValue(descriptor: IPropertyDescriptor, value: unknown): PropertyValue {
 		if (value === null && descriptor.nullable) {
 			return null;

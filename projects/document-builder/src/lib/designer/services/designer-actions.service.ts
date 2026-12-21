@@ -310,12 +310,19 @@ export class DesignerActionsService {
 		this.run([new UpdateElementCommand(element, { common: patch }, gesture)]);
 	}
 
+	/**
+	 * Changes type-specific props. A change that shows a property still at its default
+	 * also sets that property's shown value, in the same undo step (a border style gets
+	 * a 1 pt width).
+	 */
 	updateProps(
 		element: DocumentElement,
 		props: Readonly<Record<string, PropertyValue>>,
 		gesture: string | null = null,
 	): void {
-		this.run([new UpdateElementCommand(element, { props }, gesture)]);
+		const patch = element.schema.withShownValues(element.props, props);
+
+		this.run([new UpdateElementCommand(element, { props: patch }, gesture)]);
 	}
 
 	/** Sets part of an element's position or size, in mm, keeping it inside its bounds. */
