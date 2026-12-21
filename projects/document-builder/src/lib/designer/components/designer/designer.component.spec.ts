@@ -9,6 +9,7 @@ import {
 } from 'document-builder/core';
 import { provideDocumentBuilder } from '../../../config/provide-document-builder';
 import { ElementCatalogService } from '../../../elements/services/element-catalog.service';
+import { BrowserStubs } from '../../../testing/model/browser-stubs.model';
 import { DesignerActionsService } from '../../services/designer-actions.service';
 import { DesignerSelectionService } from '../../services/designer-selection.service';
 import { TemplateEditorService } from '../../services/template-editor.service';
@@ -77,13 +78,7 @@ describe('DesignerComponent', () => {
 	let store: MemoryTemplateStore;
 
 	beforeAll(() => {
-		// jsdom has no layout: the canvas measures itself and new elements scroll into view.
-		globalThis.ResizeObserver ??= class {
-			observe(): void {}
-			unobserve(): void {}
-			disconnect(): void {}
-		};
-		Element.prototype.scrollIntoView ??= function (): void {};
+		BrowserStubs.install();
 	});
 
 	beforeEach(() => {

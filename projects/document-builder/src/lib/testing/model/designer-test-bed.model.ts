@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { Type } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DocumentPage, DocumentTemplate, MemoryTemplateStore } from 'document-builder/core';
 import { provideDocumentBuilder } from '../../config/provide-document-builder';
 import { DesignerActionsService } from '../../designer/services/designer-actions.service';
@@ -40,6 +41,22 @@ export class DesignerTestBed {
 		await bed.editor.open(null);
 
 		return bed;
+	}
+
+	/** Draws `component` with these inputs, inside this designer. */
+	async render<T>(
+		component: Type<T>,
+		inputs: Readonly<Record<string, unknown>> = {},
+	): Promise<ComponentFixture<T>> {
+		const fixture = TestBed.createComponent(component);
+
+		for (const [name, value] of Object.entries(inputs)) {
+			fixture.componentRef.setInput(name, value);
+		}
+
+		await fixture.whenStable();
+
+		return fixture;
 	}
 
 	get editor(): TemplateEditorService {
