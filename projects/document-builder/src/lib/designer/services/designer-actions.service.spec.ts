@@ -1,4 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { DocumentElement } from 'document-builder/core';
+import { ElementCatalogService } from '../../elements/services/element-catalog.service';
 import { DesignerTestBed } from '../../testing/model/designer-test-bed.model';
 import { IRect } from '../interfaces/rect.interface';
 import { PageGeometry } from '../model/page-geometry.model';
@@ -40,6 +42,90 @@ describe('DesignerActionsService', () => {
 
 		return element;
 	}
+
+	describe('adding by click', () => {
+		const MARGIN = 15;
+		const GAP = 3;
+
+		function add(type = 'text'): DocumentElement {
+			const element = bed.actions.addElement(type);
+
+			if (!element) {
+				throw new Error('Expected an element.');
+			}
+
+			return element;
+		}
+
+		function pageOf(element: DocumentElement): number {
+			return bed.template.pageIndex(bed.editor.pageOf(element.id) ?? '');
+		}
+
+		it('stacks each element below the last, at the left margin', () => {
+			const first = add();
+			const second = add('rectangle');
+
+			expectRect(first, { x: MARGIN, y: MARGIN });
+			expectRect(second, { x: MARGIN, y: MARGIN + rectOf(first).height + GAP });
+		});
+
+		it('stacks a data field the same way', () => {
+			const first = add();
+			const field = bed.actions.addField({
+				path: 'client.name',
+				label: 'Name',
+				type: 'text',
+			});
+
+			expect(field?.type).toBe('boundField');
+			expectRect(field ?? first, { y: MARGIN + rectOf(first).height + GAP });
+		});
+
+		it('continues on the next page when the page is full', () => {
+			bed.actions.addPage();
+			bed.selection.activatePage(bed.page(0).id);
+			textAt({ x: 20, y: 250, width: 40, height: 30 });
+
+			const next = add();
+
+			expect(pageOf(next)).toBe(1);
+			expectRect(next, { x: MARGIN, y: MARGIN });
+			expect(bed.selection.activePageId()).toBe(bed.page(1).id);
+		});
+
+		it('adds a page when the last one is full, in one undo step', () => {
+			textAt({ x: 20, y: 250, width: 40, height: 30 });
+			const before = bed.snapshot();
+
+			const next = add();
+
+			expect(bed.template.pages).toHaveLength(2);
+			expect(pageOf(next)).toBe(1);
+			expect(bed.editor.undoLabelKey()).toBe('command.addElement');
+
+			bed.editor.undo();
+			expect(bed.snapshot()).toBe(before);
+		});
+
+		it('uses its default spot when the page limit leaves no room', () => {
+			bed.actions.updateTemplate({ pageLimit: 1 });
+			textAt({ x: 20, y: 250, width: 40, height: 30 });
+
+			const next = add();
+			const defaults = TestBed.inject(ElementCatalogService).registry.create('text');
+
+			expect(bed.template.pages).toHaveLength(1);
+			expect(next.box.toJSON()).toEqual(defaults.box.toJSON());
+		});
+
+		it('leaves watermarks where their type puts them', () => {
+			const watermark = add('watermark');
+			const defaults = TestBed.inject(ElementCatalogService).registry.create('watermark');
+
+			expect(watermark.box.toJSON()).toEqual(defaults.box.toJSON());
+			expect(bed.template.watermarks).toContain(watermark);
+		});
+	});
 
 	describe('properties', () => {
 		it('gives a text border a 1 pt width when a style is chosen, in one undo step', () => {

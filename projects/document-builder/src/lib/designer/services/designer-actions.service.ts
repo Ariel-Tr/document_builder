@@ -3,6 +3,7 @@ import {
 	AddElementCommand,
 	AddPageCommand,
 	AddWatermarkCommand,
+	Box,
 	Command,
 	CompositeCommand,
 	DocumentElement,
@@ -32,6 +33,7 @@ import { IGenerateResult } from '../interfaces/generate-result.interface';
 import { IInteractionResult } from '../interfaces/interaction-result.interface';
 import { IPoint } from '../interfaces/point.interface';
 import { IRect } from '../interfaces/rect.interface';
+import { IStackSpot } from '../interfaces/stack-spot.interface';
 import { ElementPlacement } from '../model/element-placement.model';
 import { FieldLayoutPlanner } from '../model/field-layout-planner.model';
 import { PageGeometry } from '../model/page-geometry.model';
@@ -55,8 +57,9 @@ export class DesignerActionsService {
 	private readonly ids = new RandomIdGenerator();
 
 	/**
-	 * Adds an element. With `centre` (in mm) it's centred there on `pageId`; otherwise it
-	 * takes its default spot on the active page. Watermarks go on the template.
+	 * Adds an element. With `centre` (in mm) it's centred there on `pageId`. Otherwise it
+	 * stacks below the lowest element on the active page, continuing on the next page and
+	 * adding one when the page is full (DESIGN.md §8). Watermarks go on the template.
 	 */
 	addElement(
 		type: string,
@@ -87,13 +90,27 @@ export class DesignerActionsService {
 
 		if (element instanceof WatermarkElement) {
 			this.run([new AddWatermarkCommand(template, element)]);
-		} else {
-			this.run([new AddElementCommand(template, page.id, element)]);
+			this.selectAdded(element, page.id);
+
+			return element;
 		}
 
-		this.selection.set([element.id]);
-		this.selection.activatePage(page.id);
-		this.selection.reveal(element.id);
+		const commands: Command[] = [];
+		let target = page;
+
+		if (!centre) {
+			const spot = this.nextSpot(template, page, element);
+
+			if (spot) {
+				element.updateCommon({ box: spot.box });
+				commands.push(...spot.commands);
+				target = spot.page;
+			}
+		}
+
+		commands.push(new AddElementCommand(template, target.id, element));
+		this.run(commands, 'command.addElement');
+		this.selectAdded(element, target.id);
 
 		return element;
 	}
@@ -358,13 +375,7 @@ export class DesignerActionsService {
 			index = template.pageIndex(afterPageId);
 		}
 
-		const reference = template.pages[index];
-		const page = new DocumentPage({
-			id: this.ids.next(),
-			format: reference.format,
-			orientation: reference.orientation,
-			customSize: reference.customSize,
-		});
+		const page = this.pageLike(template.pages[index]);
 
 		this.run([new AddPageCommand(template, page, index + 1, this.editor.hostPageLimit)]);
 		this.selection.activatePage(page.id);
@@ -431,12 +442,7 @@ export class DesignerActionsService {
 		const commands: Command[] = [];
 
 		for (let offset = 1; offset <= pagesNeeded; offset++) {
-			const page = new DocumentPage({
-				id: this.ids.next(),
-				format: last.format,
-				orientation: last.orientation,
-				customSize: last.customSize,
-			});
+			const page = this.pageLike(last);
 
 			pageIds.push(page.id);
 			commands.push(
@@ -492,6 +498,81 @@ export class DesignerActionsService {
 			default:
 				return { type: 'boundField', props: { path: field.path } };
 		}
+	}
+
+	/**
+	 * Where a clicked item stacks: on `from` or a later page, or on a new page at the end
+	 * when they're full and the page limit allows. `null` when there's no room anywhere.
+	 */
+	private nextSpot(
+		template: DocumentTemplate,
+		from: DocumentPage,
+		element: DocumentElement,
+	): IStackSpot | null {
+		for (const page of template.pages.slice(template.pageIndex(from.id))) {
+			const box = DesignerActionsService.stackedBox(page, element);
+
+			if (box) {
+				return { page, box, commands: [] };
+			}
+		}
+
+		if (!template.canAddPages(1, this.editor.hostPageLimit)) {
+			return null;
+		}
+
+		const page = this.pageLike(template.pages[template.pages.length - 1]);
+		const box = DesignerActionsService.stackedBox(page, element);
+
+		if (!box) {
+			return null;
+		}
+
+		return {
+			page,
+			box,
+			commands: [
+				new AddPageCommand(
+					template,
+					page,
+					template.pages.length,
+					this.editor.hostPageLimit,
+				),
+			],
+		};
+	}
+
+	private static stackedBox(page: DocumentPage, element: DocumentElement): Box | null {
+		const geometry = PageGeometry.of(page);
+		const rect = ElementPlacement.stacked(
+			geometry.toRect(element.box),
+			page.elements.map((other) => geometry.toRect(other.box)),
+			geometry,
+			DESIGNER_DEFAULTS.pageMarginMm,
+			DESIGNER_DEFAULTS.stackGapMm,
+		);
+
+		if (!rect) {
+			return null;
+		}
+
+		return geometry.toBox(rect);
+	}
+
+	/** A new empty page with the same size as `reference`. */
+	private pageLike(reference: DocumentPage): DocumentPage {
+		return new DocumentPage({
+			id: this.ids.next(),
+			format: reference.format,
+			orientation: reference.orientation,
+			customSize: reference.customSize,
+		});
+	}
+
+	private selectAdded(element: DocumentElement, pageId: string): void {
+		this.selection.set([element.id]);
+		this.selection.activatePage(pageId);
+		this.selection.reveal(element.id);
 	}
 
 	/** How many pages can still be added; a large number when there's no limit. */

@@ -15,6 +15,10 @@ export const DESIGNER_DEFAULTS = {
 	dragThresholdPx: 3,
 	/** How far a duplicate lands from the original. */
 	duplicateOffsetMm: 5,
+	/** Clicked palette items stack inside this margin, from the left and top edges. */
+	pageMarginMm: 15,
+	/** Space between a clicked palette item and the element above it. */
+	stackGapMm: 3,
 	/** Zoom steps for zoom in and out, in percent. */
 	zoomLevels: [50, 75, 100, 125, 150, 175, 200],
 	/** CSS pixels per millimetre at 100% zoom. */

@@ -167,8 +167,10 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   left panel with **Elements** and **Data fields** tabs; the pages stacked and scrolling in the
   middle; a right panel with the selected element's properties, or the page and template settings
   when nothing is selected. Below about 1000 px wide the side panels become slide-over drawers.
-- **Adding elements**: click a palette item to add it to the current page at its default spot
-  (keyboard too), or drag it onto a page. While dragging, the element itself follows the pointer
+- **Adding elements**: click a palette item (keyboard too) to stack it on the current page like a
+  block: at the left margin (15 mm), 3 mm below the lowest element, at its default size. When the
+  page is full it continues on the next page, adding one at the end when the page limit allows
+  (one undo step); with no room anywhere it takes its default spot. Or drag it onto a page. While dragging, the element itself follows the pointer
   at the page's zoom, placed where it will land; Escape cancels the drag. Data fields work the same way: a date field adds a Date
   element, an image URL field an Image from data, any other field a Data field element.
 - The properties panel shows position and size (X, Y, width, height) in millimetres; they are
@@ -405,3 +407,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: an element stays inside its movable area (section 8). |
 | 2026-12-21 | Phase 3 review: `shownValue` on property descriptors; a text border style starts at 1 pt (section 6). |
 | 2026-12-21 | Phase 3 review: imported page images keep their proportions (section 6). |
+| 2026-12-21 | Phase 3 review: clicked palette items stack below the lowest element (section 8). |
