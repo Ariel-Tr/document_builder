@@ -182,7 +182,10 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   bring forward and send back, Escape clears the selection, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y
   redoes, Ctrl+S saves. Tab and Shift+Tab move between elements in page order.
 - **Filler-movable areas**: when **Filler can move it** is on, a dashed area with its own handles
-  appears around the element; by default it is the whole page.
+  appears around the element; by default it is the whole page. The element stays inside its area:
+  moving or resizing it (pointer, keyboard, the properties panel, duplicate) stops at the area's
+  edges, and the area can't move or shrink past the element. To go further, move or enlarge the
+  area first. Turning **Filler can move it** back on grows an earlier area to hold the element.
 - **Tab order**: a number in the properties panel, and a **Show tab order** toolbar button that
   shows the order on the page.
 - Undo/redo: every action is a command object with `execute()` / `undo()`
@@ -396,3 +399,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-17 | Phase 3 start: element views, phase 3 config options, missing-store behaviour and `hasUnsavedChanges` (sections 5 and 6); `visibleWhen` and imported page sizes (section 6); designer layout, adding elements, defaults, shortcuts, movable areas, tab order and Generate from data (section 8); no helper files in the Angular code and the generic components (section 15). |
 | 2026-12-21 | Phase 3 review: the palette drag shows the element where it will land (section 8); one spec per class and shared test setup in `src/lib/testing/` (section 2). |
 | 2026-12-21 | Phase 3 review: host upload limit and file checks for every upload (sections 5 and 7). |
+| 2026-12-21 | Phase 3 review: an element stays inside its movable area (section 8). |

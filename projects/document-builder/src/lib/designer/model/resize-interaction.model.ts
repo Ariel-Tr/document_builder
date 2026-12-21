@@ -13,7 +13,8 @@ import { SnapEngine } from './snap-engine.model';
 /**
  * Resizes one item by a handle. The opposite edge or corner stays where it is, also
  * on a rotated item. Shift on a corner keeps the proportions. Unrotated items snap
- * their moving edges to guides or the grid and stay on the page.
+ * their moving edges to guides or the grid. Items stay inside their bounds (the page, or
+ * an element's movable area), and a movable area can't shrink past its element.
  */
 export class ResizeInteraction extends PointerInteraction {
 	private readonly vector: IPoint;
@@ -61,7 +62,12 @@ export class ResizeInteraction extends PointerInteraction {
 		const keepAspect = modifiers.shift && this.vector.x !== 0 && this.vector.y !== 0;
 
 		if (keepAspect) {
-			const scale = Math.max(width / rect.width, height / rect.height);
+			let scale = Math.max(width / rect.width, height / rect.height);
+
+			if (rotation === 0) {
+				scale = this.limitScale(scale);
+			}
+
 			width = rect.width * scale;
 			height = rect.height * scale;
 		}
@@ -76,17 +82,26 @@ export class ResizeInteraction extends PointerInteraction {
 		};
 		const offset = PageGeometry.rotate(centreLocal, rotation);
 		const centre = PageGeometry.center(rect);
-		const next: IRect = {
+		let next: IRect = {
 			x: centre.x + offset.x - width / 2,
 			y: centre.y + offset.y - height / 2,
 			width,
 			height,
 		};
 
+		// A rotated item's unrotated box stays inside its bounds, as a move keeps it.
+		if (rotation !== 0) {
+			next = PageGeometry.fit(next, this.bounds);
+		}
+
 		return { changes: [{ id: this.item.id, box: this.geometry.toBox(next) }], guides: [] };
 	}
 
-	/** An unrotated resize: moving edges snap, and the result stays on the page. */
+	private get bounds(): IRect {
+		return this.item.bounds ?? this.geometry.rect;
+	}
+
+	/** An unrotated resize: moving edges snap, and the result stays inside its bounds. */
 	private straight(width: number, height: number): IInteractionResult {
 		const rect = this.item.rect;
 		const guides: IGuide[] = [];
@@ -111,14 +126,72 @@ export class ResizeInteraction extends PointerInteraction {
 			top = this.snapEdge('y', bottom - height, guides);
 		}
 
-		left = Math.max(0, Math.min(left, right - this.minSize));
-		top = Math.max(0, Math.min(top, bottom - this.minSize));
-		right = Math.min(this.geometry.widthMm, Math.max(right, left + this.minSize));
-		bottom = Math.min(this.geometry.heightMm, Math.max(bottom, top + this.minSize));
+		const bounds = this.bounds;
+		const inner = this.item.contains ?? null;
+		let maxLeft = right - this.minSize;
+		let maxTop = bottom - this.minSize;
+
+		if (inner) {
+			maxLeft = Math.min(maxLeft, inner.x);
+			maxTop = Math.min(maxTop, inner.y);
+		}
+
+		left = Math.max(bounds.x, Math.min(left, maxLeft));
+		top = Math.max(bounds.y, Math.min(top, maxTop));
+
+		let minRight = left + this.minSize;
+		let minBottom = top + this.minSize;
+
+		if (inner) {
+			minRight = Math.max(minRight, inner.x + inner.width);
+			minBottom = Math.max(minBottom, inner.y + inner.height);
+		}
+
+		right = Math.min(bounds.x + bounds.width, Math.max(right, minRight));
+		bottom = Math.min(bounds.y + bounds.height, Math.max(bottom, minBottom));
 
 		const next = { x: left, y: top, width: right - left, height: bottom - top };
 
 		return { changes: [{ id: this.item.id, box: this.geometry.toBox(next) }], guides };
+	}
+
+	/**
+	 * Limits a proportional corner resize of an unrotated item: it stays inside its bounds,
+	 * keeps what it contains, and doesn't get smaller than the minimum size.
+	 */
+	private limitScale(scale: number): number {
+		const rect = this.item.rect;
+		const bounds = this.bounds;
+		const inner = this.item.contains ?? null;
+		let maxWidth = rect.x + rect.width - bounds.x;
+		let maxHeight = rect.y + rect.height - bounds.y;
+		let minWidth = this.minSize;
+		let minHeight = this.minSize;
+
+		if (this.vector.x === 1) {
+			maxWidth = bounds.x + bounds.width - rect.x;
+		}
+
+		if (this.vector.y === 1) {
+			maxHeight = bounds.y + bounds.height - rect.y;
+		}
+
+		if (inner && this.vector.x === 1) {
+			minWidth = Math.max(minWidth, inner.x + inner.width - rect.x);
+		} else if (inner) {
+			minWidth = Math.max(minWidth, rect.x + rect.width - inner.x);
+		}
+
+		if (inner && this.vector.y === 1) {
+			minHeight = Math.max(minHeight, inner.y + inner.height - rect.y);
+		} else if (inner) {
+			minHeight = Math.max(minHeight, rect.y + rect.height - inner.y);
+		}
+
+		const lowest = Math.max(minWidth / rect.width, minHeight / rect.height);
+		const highest = Math.min(maxWidth / rect.width, maxHeight / rect.height);
+
+		return Math.min(Math.max(scale, lowest), Math.max(lowest, highest));
 	}
 
 	private snapEdge(axis: 'x' | 'y', value: number, guides: IGuide[]): number {

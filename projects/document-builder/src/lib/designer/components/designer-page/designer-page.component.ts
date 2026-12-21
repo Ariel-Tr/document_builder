@@ -328,12 +328,7 @@ export class DesignerPageComponent {
 			return null;
 		}
 
-		const box = this.gestureBox(target, start.area);
-		const item: IInteractionItem = {
-			id: target.id,
-			rect: geometry.toRect(box),
-			rotation: this.gestureRotation(target, start.area),
-		};
+		const item = this.interactionItem(target, start.area);
 		const moving = this.movingItems(target, start.area, item);
 		const movingIds = new Set(moving.map((entry) => entry.id));
 		const others = this.elements()
@@ -375,31 +370,35 @@ export class DesignerPageComponent {
 			return [item];
 		}
 
-		const geometry = this.geometry();
-
 		return this.elements()
 			.filter((element) => this.selection.has(element.id))
-			.map((element) => ({
+			.map((element) => this.interactionItem(element, false));
+	}
+
+	/**
+	 * What a gesture changes. An element stays inside its movable area while the filler
+	 * may move it; a movable area stays on the page and keeps its element inside it.
+	 */
+	private interactionItem(element: DocumentElement, area: boolean): IInteractionItem {
+		const geometry = this.geometry();
+		const rect = geometry.toRect(element.box);
+
+		if (area) {
+			return {
 				id: element.id,
-				rect: geometry.toRect(element.box),
-				rotation: element.common.rotation,
-			}));
-	}
-
-	private gestureBox(element: DocumentElement, area: boolean): Box {
-		if (area) {
-			return Box.from(element.common.movableArea ?? Box.PAGE);
+				rect: geometry.toRect(element.common.movableArea ?? Box.PAGE),
+				rotation: 0,
+				bounds: geometry.rect,
+				contains: rect,
+			};
 		}
 
-		return element.box;
-	}
-
-	private gestureRotation(element: DocumentElement, area: boolean): number {
-		if (area) {
-			return 0;
-		}
-
-		return element.common.rotation;
+		return {
+			id: element.id,
+			rect,
+			rotation: element.common.rotation,
+			bounds: geometry.boundsOf(element.common),
+		};
 	}
 
 	/** The pointer's position on the page in millimetres. */

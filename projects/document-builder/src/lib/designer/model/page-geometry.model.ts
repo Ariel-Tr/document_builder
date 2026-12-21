@@ -1,4 +1,4 @@
-import { Box, DocumentPage, IBox } from 'document-builder/core';
+import { Box, DocumentPage, IBox, IElementCommon } from 'document-builder/core';
 import { IPoint } from '../interfaces/point.interface';
 import { IRect } from '../interfaces/rect.interface';
 
@@ -36,17 +36,51 @@ export class PageGeometry {
 		);
 	}
 
+	/** The whole page. */
+	get rect(): IRect {
+		return { x: 0, y: 0, width: this.widthMm, height: this.heightMm };
+	}
+
 	/** `rect` moved inside the page, shrunk first if it is larger than the page. */
 	clamp(rect: IRect): IRect {
-		const width = Math.min(rect.width, this.widthMm);
-		const height = Math.min(rect.height, this.heightMm);
+		return PageGeometry.fit(rect, this.rect);
+	}
+
+	/**
+	 * Where an element has to stay: inside its movable area while the filler may move it
+	 * (DESIGN.md §8), otherwise on the page.
+	 */
+	boundsOf(common: IElementCommon): IRect {
+		if (common.fillerMovable && common.movableArea) {
+			return this.toRect(common.movableArea);
+		}
+
+		return this.rect;
+	}
+
+	/** `rect` moved inside `bounds`, shrunk first if it is larger. */
+	static fit(rect: IRect, bounds: IRect): IRect {
+		const width = Math.min(rect.width, bounds.width);
+		const height = Math.min(rect.height, bounds.height);
 
 		return {
-			x: Math.min(Math.max(rect.x, 0), this.widthMm - width),
-			y: Math.min(Math.max(rect.y, 0), this.heightMm - height),
+			x: Math.min(Math.max(rect.x, bounds.x), bounds.x + bounds.width - width),
+			y: Math.min(Math.max(rect.y, bounds.y), bounds.y + bounds.height - height),
 			width,
 			height,
 		};
+	}
+
+	/** Whether `inner` lies inside `outer`, allowing for the rounding of stored boxes. */
+	static contains(outer: IRect, inner: IRect): boolean {
+		const slack = 0.01;
+
+		return (
+			inner.x >= outer.x - slack &&
+			inner.y >= outer.y - slack &&
+			inner.x + inner.width <= outer.x + outer.width + slack &&
+			inner.y + inner.height <= outer.y + outer.height + slack
+		);
 	}
 
 	static center(rect: IRect): IPoint {

@@ -165,11 +165,11 @@ export class DesignerActionsService {
 			const geometry = this.geometryOf(element);
 			const rect = geometry.toRect(element.box);
 			const offset = DESIGNER_DEFAULTS.duplicateOffsetMm;
+			const moved = { ...rect, x: rect.x + offset, y: rect.y + offset };
 
+			// The copy shares the original's movable area, so it stays inside it too.
 			copy.updateCommon({
-				box: geometry.toBox(
-					geometry.clamp({ ...rect, x: rect.x + offset, y: rect.y + offset }),
-				),
+				box: geometry.toBox(PageGeometry.fit(moved, geometry.boundsOf(element.common))),
 			});
 			copies.push(copy);
 
@@ -208,13 +208,19 @@ export class DesignerActionsService {
 		this.run(commands, 'command.reorderElement');
 	}
 
-	/** Moves the selection by `dx` and `dy` mm; repeated presses merge until `seal()`. */
+	/**
+	 * Moves the selection by `dx` and `dy` mm, each element staying inside its bounds.
+	 * Repeated presses merge until `seal()`.
+	 */
 	nudge(dx: number, dy: number): void {
 		this.run(
 			this.selection.elements().map((element) => {
 				const geometry = this.geometryOf(element);
 				const rect = geometry.toRect(element.box);
-				const moved = geometry.clamp({ ...rect, x: rect.x + dx, y: rect.y + dy });
+				const moved = PageGeometry.fit(
+					{ ...rect, x: rect.x + dx, y: rect.y + dy },
+					geometry.boundsOf(element.common),
+				);
 
 				return new UpdateElementCommand(
 					element,
@@ -233,10 +239,17 @@ export class DesignerActionsService {
 			this.selection.elements().map((element) => {
 				const geometry = this.geometryOf(element);
 				const rect = geometry.toRect(element.box);
+				const bounds = geometry.boundsOf(element.common);
 				const resized = {
 					...rect,
-					width: Math.min(geometry.widthMm - rect.x, Math.max(min, rect.width + dx)),
-					height: Math.min(geometry.heightMm - rect.y, Math.max(min, rect.height + dy)),
+					width: Math.min(
+						bounds.x + bounds.width - rect.x,
+						Math.max(min, rect.width + dx),
+					),
+					height: Math.min(
+						bounds.y + bounds.height - rect.y,
+						Math.max(min, rect.height + dy),
+					),
 				};
 
 				return new UpdateElementCommand(
@@ -271,12 +284,30 @@ export class DesignerActionsService {
 		this.run(commands);
 	}
 
+	/**
+	 * Changes common state. Letting the filler move an element grows its movable area to
+	 * hold the element, when the area was set before and no longer does.
+	 */
 	updateCommon(
 		element: DocumentElement,
 		common: Partial<IElementCommon>,
 		gesture: string | null = null,
 	): void {
-		this.run([new UpdateElementCommand(element, { common }, gesture)]);
+		let patch = common;
+		const area = element.common.movableArea;
+
+		if (common.fillerMovable === true && area !== null) {
+			const geometry = this.geometryOf(element);
+			const rect = geometry.toRect(element.box);
+			const areaRect = geometry.toRect(area);
+
+			if (!PageGeometry.contains(areaRect, rect)) {
+				const grown = PageGeometry.union([areaRect, rect]);
+				patch = { ...common, movableArea: geometry.toBox(grown) };
+			}
+		}
+
+		this.run([new UpdateElementCommand(element, { common: patch }, gesture)]);
 	}
 
 	updateProps(
@@ -287,14 +318,17 @@ export class DesignerActionsService {
 		this.run([new UpdateElementCommand(element, { props }, gesture)]);
 	}
 
-	/** Sets part of an element's position or size, in mm. */
+	/** Sets part of an element's position or size, in mm, keeping it inside its bounds. */
 	updateRect(
 		element: DocumentElement,
 		rect: Partial<IRect>,
 		gesture: string | null = null,
 	): void {
 		const geometry = this.geometryOf(element);
-		const next = geometry.clamp({ ...geometry.toRect(element.box), ...rect });
+		const next = PageGeometry.fit(
+			{ ...geometry.toRect(element.box), ...rect },
+			geometry.boundsOf(element.common),
+		);
 
 		this.updateCommon(element, { box: geometry.toBox(next) }, gesture);
 	}
