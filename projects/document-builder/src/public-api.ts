@@ -7,6 +7,7 @@ export * from './lib/config/provide-document-builder';
 export * from './lib/config/interfaces/document-builder-config.interface';
 export * from './lib/config/data/document-builder-config.data';
 export * from './lib/config/interfaces/element-registration.interface';
+export * from './lib/config/interfaces/upload-config.interface';
 
 export * from './lib/theme/types/theme-mode.type';
 export * from './lib/theme/services/theme.service';

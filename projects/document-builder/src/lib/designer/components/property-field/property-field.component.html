@@ -50,13 +50,21 @@
 							[fieldId]="fieldId()"
 							[value]="number()"
 							[min]="field.min ?? null"
-							[max]="field.max ?? null"
+							[max]="max()"
 							[step]="field.step ?? null"
 							[unit]="unit()"
 							[nullable]="field.nullable ?? false"
 							(valueChange)="onNumber($event)"
 							(editEnd)="editEnd.emit()"
 						/>
+						@if (overHostLimit()) {
+							<p class="note">
+								{{
+									'designer.asset.hostLimit'
+										| docTranslate: { size: uploads.maxSizeMb }
+								}}
+							</p>
+						}
 					}
 				}
 				@case ('color') {
@@ -132,11 +140,19 @@
 							#file
 							type="file"
 							hidden
-							accept="image/png,image/jpeg,image/webp"
+							[accept]="imageAccept"
 							[id]="fieldId()"
 							(change)="onFile($event)"
 						/>
-						@if (!assets.available) {
+						@if (assets.available) {
+							<p class="note">
+								{{
+									'designer.asset.types'
+										| docTranslate
+											: { types: imageTypes, size: uploads.maxSizeMb }
+								}}
+							</p>
+						} @else {
 							<p class="note">{{ 'designer.asset.needsStore' | docTranslate }}</p>
 						}
 						@if (uploading()) {
@@ -148,6 +164,9 @@
 							<p class="note" role="alert">
 								{{ 'designer.asset.failed' | docTranslate }}
 							</p>
+						}
+						@for (message of rejected(); track $index) {
+							<p class="note" role="alert">{{ message }}</p>
 						}
 					</div>
 				}

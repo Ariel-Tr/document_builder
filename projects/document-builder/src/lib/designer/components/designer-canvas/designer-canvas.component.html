@@ -86,11 +86,10 @@
 			</div>
 			<p class="note row">
 				<ng-icon name="docInfo" aria-hidden="true" />
-				@if (imports.acceptsPdf) {
-					{{ 'designer.import.typesPdf' | docTranslate }}
-				} @else {
-					{{ 'designer.import.typesImages' | docTranslate }}
-				}
+				{{
+					'designer.import.types'
+						| docTranslate: { types: imports.typeLabels, size: imports.maxSizeMb }
+				}}
 				{{ 'designer.import.note' | docTranslate }}
 			</p>
 			@if (!imports.available) {
@@ -104,6 +103,9 @@
 			}
 			@if (imports.error(); as error) {
 				<p class="error" role="alert">{{ error | docTranslate }}</p>
+			}
+			@for (message of imports.rejected(); track $index) {
+				<p class="error" role="alert">{{ message }}</p>
 			}
 		</div>
 	</div>

@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { IPropertyDescriptor, PropertyValue } from 'document-builder/core';
 import { AssetUrlService } from '../../../assets/services/asset-url.service';
+import { UploadPolicyService } from '../../../assets/services/upload-policy.service';
+import { FileKind } from '../../../assets/types/file-kind.type';
 import { ElementCatalogService } from '../../../elements/services/element-catalog.service';
 import { TranslatePipe } from '../../../i18n/pipes/translate.pipe';
 import { ColorFieldComponent } from '../../../shared/components/color-field/color-field.component';
@@ -27,6 +29,11 @@ export class PropertyFieldComponent {
 	private readonly editor = inject(TemplateEditorService);
 
 	protected readonly assets = inject(AssetUrlService);
+	protected readonly uploads = inject(UploadPolicyService);
+	/** Formats an image property accepts. */
+	protected readonly imageKinds: readonly FileKind[] = ['png', 'jpeg', 'webp'];
+	protected readonly imageAccept = this.uploads.accept(this.imageKinds);
+	protected readonly imageTypes = this.uploads.labels(this.imageKinds);
 
 	readonly descriptor = input.required<IPropertyDescriptor>();
 	readonly value = input.required<PropertyValue>();
@@ -39,6 +46,8 @@ export class PropertyFieldComponent {
 
 	protected readonly uploading = signal(false);
 	protected readonly uploadFailed = signal(false);
+	/** Messages for a file the last upload refused. */
+	protected readonly rejected = signal<readonly string[]>([]);
 
 	protected readonly unit = computed(() => PROPERTY_UNITS[this.descriptor().key] ?? null);
 
@@ -67,6 +76,31 @@ export class PropertyFieldComponent {
 		}
 
 		return value;
+	});
+
+	/**
+	 * The upper limit of a number. A filler upload's size limit can't exceed the host's
+	 * upload limit.
+	 */
+	protected readonly max = computed(() => {
+		const descriptor = this.descriptor();
+
+		if (descriptor.key === 'maxSizeKb') {
+			return Math.min(descriptor.max ?? this.uploads.maxSizeKb, this.uploads.maxSizeKb);
+		}
+
+		return descriptor.max ?? null;
+	});
+
+	/** A filler upload limit above the host's: the host's lower limit applies. */
+	protected readonly overHostLimit = computed(() => {
+		const value = this.value();
+
+		return (
+			this.descriptor().key === 'maxSizeKb' &&
+			typeof value === 'number' &&
+			value > this.uploads.maxSizeKb
+		);
 	});
 
 	protected readonly checked = computed(() => this.value() === true);
@@ -183,9 +217,19 @@ export class PropertyFieldComponent {
 		input.value = '';
 		this.uploading.set(true);
 		this.uploadFailed.set(false);
+		this.rejected.set([]);
 
 		try {
-			const asset = await this.assets.upload(file);
+			const check = await this.uploads.check([file], this.imageKinds);
+			const [verified] = check.accepted;
+
+			if (!verified) {
+				this.rejected.set(this.uploads.describe(check.rejections, this.imageKinds));
+
+				return;
+			}
+
+			const asset = await this.assets.upload(verified.file);
 			this.commit(asset.id);
 		} catch {
 			this.uploadFailed.set(true);

@@ -6,7 +6,10 @@ import {
 	DocumentPage,
 	RandomIdGenerator,
 } from 'document-builder/core';
+import { IVerifiedFile } from '../../assets/interfaces/verified-file.interface';
 import { AssetUrlService } from '../../assets/services/asset-url.service';
+import { UploadPolicyService } from '../../assets/services/upload-policy.service';
+import { FileKind } from '../../assets/types/file-kind.type';
 import { DOCUMENT_BUILDER_CONFIG } from '../../config/data/document-builder-config.data';
 import { DESIGNER_DEFAULTS } from '../data/designer-defaults.data';
 import { ImportedPageSize } from '../model/imported-page-size.model';
@@ -15,39 +18,37 @@ import { TemplateEditorService } from './template-editor.service';
 
 /**
  * Imports pages as locked backgrounds: PNG and JPG images, and PDF pages when the host
- * provides a page rasterizer. All pages of one import are one undo step.
+ * provides a page rasterizer. Files are checked first (format and size); refused ones
+ * are listed in `rejected`. All pages of one import are one undo step.
  */
 @Injectable()
 export class PageImportService {
-	private static readonly IMAGE_TYPES = ['image/png', 'image/jpeg'];
-	private static readonly PDF_TYPE = 'application/pdf';
-
 	private readonly rasterizer =
 		inject(DOCUMENT_BUILDER_CONFIG, { optional: true })?.pageRasterizer ?? null;
 	private readonly assets = inject(AssetUrlService);
+	private readonly uploads = inject(UploadPolicyService);
 	private readonly editor = inject(TemplateEditorService);
 	private readonly selection = inject(DesignerSelectionService);
 	private readonly ids = new RandomIdGenerator();
 	private readonly importingState = signal(false);
 	private readonly errorState = signal<string | null>(null);
+	private readonly rejectedState = signal<readonly string[]>([]);
 
 	readonly importing = this.importingState.asReadonly();
 	/** Translation key of the last import problem, or `null`. */
 	readonly error = this.errorState.asReadonly();
+	/** Messages naming the files the last import refused (wrong format or too large). */
+	readonly rejected = this.rejectedState.asReadonly();
 	/** Importing needs an asset store for the page images. */
 	readonly available = this.assets.available;
 	readonly acceptsPdf = this.rasterizer !== null;
-
+	/** The formats that can be imported: PDF only with a rasterizer. */
+	readonly kinds: readonly FileKind[] = PageImportService.kindsFor(this.acceptsPdf);
 	/** Value for the file input's `accept` attribute. */
-	get accept(): string {
-		const types = [...PageImportService.IMAGE_TYPES];
-
-		if (this.acceptsPdf) {
-			types.push(PageImportService.PDF_TYPE);
-		}
-
-		return types.join(',');
-	}
+	readonly accept = this.uploads.accept(this.kinds);
+	/** The formats as text, such as `PNG or JPG`. */
+	readonly typeLabels = this.uploads.labels(this.kinds);
+	readonly maxSizeMb = this.uploads.maxSizeMb;
 
 	async import(files: readonly File[], afterPageId: string | null): Promise<void> {
 		const template = this.editor.template();
@@ -58,9 +59,13 @@ export class PageImportService {
 
 		this.importingState.set(true);
 		this.errorState.set(null);
+		this.rejectedState.set([]);
 
 		try {
-			const pages = await this.pagesFrom(files, this.room());
+			const check = await this.uploads.check(files, this.kinds);
+			this.rejectedState.set(this.uploads.describe(check.rejections, this.kinds));
+
+			const pages = await this.pagesFrom(check.accepted, this.room());
 
 			if (pages.length === 0) {
 				return;
@@ -90,13 +95,17 @@ export class PageImportService {
 
 	clearError(): void {
 		this.errorState.set(null);
+		this.rejectedState.set([]);
 	}
 
-	/** Pages for `files`, at most `room` of them. Sets `error` for skipped files. */
-	private async pagesFrom(files: readonly File[], room: number): Promise<DocumentPage[]> {
+	/** Pages for `files`, at most `room` of them. Sets `error` when the limit cuts it short. */
+	private async pagesFrom(
+		files: readonly IVerifiedFile[],
+		room: number,
+	): Promise<DocumentPage[]> {
 		const pages: DocumentPage[] = [];
 
-		for (const file of files) {
+		for (const { file, kind } of files) {
 			const left = room - pages.length;
 
 			if (left <= 0) {
@@ -104,12 +113,10 @@ export class PageImportService {
 				break;
 			}
 
-			if (PageImportService.IMAGE_TYPES.includes(file.type)) {
-				pages.push(await this.imagePage(file));
-			} else if (file.type === PageImportService.PDF_TYPE && this.rasterizer) {
+			if (kind === 'pdf') {
 				pages.push(...(await this.pdfPages(file, left)));
 			} else {
-				this.errorState.set('designer.import.unsupported');
+				pages.push(await this.imagePage(file));
 			}
 		}
 
@@ -150,6 +157,14 @@ export class PageImportService {
 		}
 
 		return pages;
+	}
+
+	private static kindsFor(acceptsPdf: boolean): readonly FileKind[] {
+		if (acceptsPdf) {
+			return ['pdf', 'png', 'jpeg'];
+		}
+
+		return ['png', 'jpeg'];
 	}
 
 	/** How many pages the limits still allow. */

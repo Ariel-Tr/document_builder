@@ -57,9 +57,15 @@ docs/                        this record and the feature context files
 ## 5. Host integration
 
 - `provideDocumentBuilder({ templateStore, assetStore, documentStore, pdfRenderer, pageRasterizer,
-  deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit })`.
+  deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit, uploads })`.
   Phase 1 implements `theme`, `locale` and `translations`; phase 3 adds `templateStore`,
-  `assetStore`, `pageRasterizer`, `elements` and `pageLimit`; later phases add the rest.
+  `assetStore`, `pageRasterizer`, `elements`, `pageLimit` and `uploads`; later phases add the rest.
+- **Uploads**: `uploads: { maxSizeMb }` sets the largest file the plugin uploads (designer images,
+  image watermarks, imported pages), 10 MB by default. An image the filler uploads may have a lower
+  limit of its own (`maxSizeKb`), never a higher one. Every upload is checked first: its content
+  must start with the signature of an accepted format, and its MIME type and extension, when it has
+  them, must name the same format, so a renamed file is refused. Refused files are listed by name,
+  grouped by reason (wrong format, too large).
 - A host adds an element type with `elements: [{ definition, view }]`: the core definition and the
   Angular component that draws it.
 - Without a template store the designer shows an error that explains the missing setup. Without an
@@ -148,7 +154,8 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 | Watermark | Text or image; colour, opacity, rotation, size; one centred or tiled; every page or chosen pages; visible in designer, filler and PDF. Conditional watermarks later. |
 
 Defaults: text 11 pt sans; watermark 72 pt bold at 315° and 12% opacity; barcode QR at error
-correction level M on white; image uploads up to 5 MB; signature device confirmation Preferred.
+correction level M on white; filler image uploads up to 5 MB (capped by the host's upload limit);
+signature device confirmation Preferred.
 Default boxes are in each element's definition in `core/src/elements/data/`.
 
 ## 8. Designer
@@ -388,3 +395,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-16 | Drafts save automatically and through a **Save draft** button (section 9). |
 | 2026-12-17 | Phase 3 start: element views, phase 3 config options, missing-store behaviour and `hasUnsavedChanges` (sections 5 and 6); `visibleWhen` and imported page sizes (section 6); designer layout, adding elements, defaults, shortcuts, movable areas, tab order and Generate from data (section 8); no helper files in the Angular code and the generic components (section 15). |
 | 2026-12-21 | Phase 3 review: the palette drag shows the element where it will land (section 8); one spec per class and shared test setup in `src/lib/testing/` (section 2). |
+| 2026-12-21 | Phase 3 review: host upload limit and file checks for every upload (sections 5 and 7). |
