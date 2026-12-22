@@ -48,7 +48,9 @@ Read frame by frame from the shot's video (4.4 seconds, looping):
 - `ThemeReveal` runs the switch inside `document.startViewTransition()`. The update renders at once
   (`ApplicationRef.tick()`), so the new page is captured in the new mode. It then animates a
   `clip-path` circle on one page snapshot: the new one growing for light, the old one shrinking for
-  dark.
+  dark. The animation holds its last frame until the transition ends, then is cancelled; without
+  the hold, the light page flashed for a frame after shrinking to dark, and without the cancel, the
+  held frame landed on the next switch's snapshot.
 - `src/styles.scss` turns off the default cross-fade while `data-theme-reveal` is on the page root,
   puts the old snapshot on top when shrinking, and keeps the button (its own
   `view-transition-name`) on top of both, live, so its icon turns during the reveal.
@@ -68,6 +70,7 @@ Read frame by frame from the shot's video (4.4 seconds, looping):
 | `src/styles.scss` | View transition styles for the reveal |
 | `src/app/testing/model/media-query-stub.model.ts` | `matchMedia` stand-in for jsdom |
 | `src/app/testing/model/view-transition-stub.model.ts` | `startViewTransition` stand-in for jsdom |
+| `src/app/testing/model/animation-stub.model.ts` | `Animation` stand-in for jsdom |
 
 Paths in this table are relative to `projects/demo/`.
 
@@ -75,7 +78,7 @@ Paths in this table are relative to `projects/demo/`.
 
 ```sh
 nvm use
-npm test          # demo: 4 spec files, 18 tests
+npm test          # demo: 4 spec files, 19 tests
 npm run build
 npm start         # click the button at the top right of the header
 ```
@@ -84,12 +87,18 @@ Checked in headless Chrome with animations slowed down: the circle grows from th
 and shrinks back into it to dark, the icon turns during the reveal, reduced motion switches at
 once, and the console stays clean.
 
+Checked again frame by frame after the flash fix: over 10 light and dark round trips, a point far
+from the button goes dark once and stays dark (it flashed light in 5 of 5 runs before), the switch
+to light shows no blank canvas, and no animations are left behind.
+
 ## Change log
 
 | Date | Commit | Change |
 |---|---|---|
 | 2026-12-22 | `69475c8` | Theme dropdown replaced by the animated light/dark toggle; `DESIGN.md` sections 13 and 15 |
 | 2026-12-22 | docs commit | This file and the features index |
+| 2026-12-22 | `9f203e3` | Fix: the light page no longer flashes after the switch to dark; `AnimationStub` for the specs |
+| 2026-12-22 | docs commit | This file: the flash fix |
 
 ## Open questions
 
