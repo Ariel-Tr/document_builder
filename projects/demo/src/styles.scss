@@ -5,3 +5,23 @@ html,
 body {
 	margin: 0;
 }
+
+// The theme toggle's reveal (src/app/modules/theme). Instead of cross-fading, one snapshot of the
+// page is clipped to a circle above the other, and the toggle stays on top of both, live.
+:root[data-theme-reveal]::view-transition-old(root),
+:root[data-theme-reveal]::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+:root[data-theme-reveal='shrink']::view-transition-old(root) {
+	z-index: 1;
+}
+
+:root[data-theme-reveal]::view-transition-old(demo-theme-toggle) {
+	display: none;
+}
+
+:root[data-theme-reveal]::view-transition-new(demo-theme-toggle) {
+	animation: none;
+}

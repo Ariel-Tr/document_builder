@@ -1,0 +1,73 @@
+// The button sits in the header, so it shares the header's surface. Its look and motion follow
+// the reference in issue #11: a press fills it with a circle, and the sun turns into the moon.
+.theme-toggle {
+	display: grid;
+	place-items: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	padding: 0;
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-border);
+	border-radius: var(--doc-radius);
+	// Kept above both page snapshots while the theme reveal runs (see src/styles.scss).
+	view-transition-name: demo-theme-toggle;
+
+	&::before {
+		content: '';
+		grid-area: 1 / 1;
+		inline-size: 75%;
+		aspect-ratio: 1;
+		background-color: var(--doc-surface-alt);
+		border-radius: 50%;
+		scale: 0;
+	}
+
+	&:hover {
+		border-color: var(--doc-accent);
+	}
+
+	&:active::before {
+		scale: 1;
+	}
+}
+
+// The icon shows the mode a click switches to: the moon in light mode, the sun in dark mode.
+.sun,
+.moon {
+	grid-area: 1 / 1;
+}
+
+.sun {
+	opacity: 0;
+	rotate: 90deg;
+	scale: 0.5;
+}
+
+.dark {
+	.sun {
+		opacity: 1;
+		rotate: 0deg;
+		scale: 1;
+	}
+
+	.moon {
+		opacity: 0;
+		rotate: -90deg;
+		scale: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.theme-toggle::before {
+		transition: scale 0.15s ease;
+	}
+
+	.sun,
+	.moon {
+		transition:
+			opacity 0.4s ease,
+			rotate 0.4s ease,
+			scale 0.4s ease;
+	}
+}

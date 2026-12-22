@@ -15,17 +15,7 @@
 		</nav>
 	</div>
 
-	<label class="row">
-		<ng-icon [name]="themeIcon()" size="1.25rem" />
-		Theme
-		<select (change)="onThemeChange($event)">
-			@for (option of themeOptions; track option.value) {
-				<option [value]="option.value" [selected]="option.value === theme.mode()">
-					{{ option.label }}
-				</option>
-			}
-		</select>
-	</label>
+	<demo-theme-toggle />
 </header>
 
 <main class="demo-main">
