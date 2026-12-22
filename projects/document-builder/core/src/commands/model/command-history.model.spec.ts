@@ -1,5 +1,8 @@
+import { ElementRegistry } from '../../elements/model/element-registry.model';
+import { SequentialIdGenerator } from '../../shared/model/sequential-id-generator.model';
 import { CommandHistory } from './command-history.model';
 import { Command } from './command.model';
+import { UpdateElementCommand } from './update-element-command.model';
 
 class AppendCommand extends Command {
 	readonly labelKey = 'command.append';
@@ -92,5 +95,52 @@ describe('CommandHistory', () => {
 
 		expect(listener).toHaveBeenCalledTimes(4);
 		expect(history.canUndo).toBe(true);
+	});
+
+	describe('gestures', () => {
+		const element = ElementRegistry.withBuiltIns(new SequentialIdGenerator('id')).create(
+			'rectangle',
+		);
+
+		function update(opacity: number, gesture: string | null): UpdateElementCommand {
+			return new UpdateElementCommand(element, { common: { opacity } }, gesture);
+		}
+
+		beforeEach(() => {
+			element.updateCommon({ opacity: 1 });
+		});
+
+		it('merges the steps of one gesture into one undo step', () => {
+			const history = new CommandHistory();
+
+			history.execute(update(0.8, 'drag'));
+			history.execute(update(0.6, 'drag'));
+			history.execute(update(0.4, 'drag'));
+			history.undo();
+
+			expect(element.common.opacity).toBe(1);
+			expect(history.canUndo).toBe(false);
+
+			history.redo();
+
+			expect(element.common.opacity).toBe(0.4);
+		});
+
+		it('keeps sealed steps, other gestures and steps without a gesture apart', () => {
+			const history = new CommandHistory();
+
+			history.execute(update(0.8, 'drag'));
+			history.seal();
+			history.execute(update(0.6, 'drag'));
+			history.execute(update(0.4, 'other'));
+			history.execute(update(0.2, null));
+
+			history.undo();
+			expect(element.common.opacity).toBe(0.4);
+			history.undo();
+			expect(element.common.opacity).toBe(0.6);
+			history.undo();
+			expect(element.common.opacity).toBe(0.8);
+		});
 	});
 });
