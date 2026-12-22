@@ -1,3 +1,4 @@
+import { AnimationStub } from '../../../testing/model/animation-stub.model';
 import { MediaQueryStub } from '../../../testing/model/media-query-stub.model';
 import { ViewTransitionStub } from '../../../testing/model/view-transition-stub.model';
 import { ThemeReveal } from './theme-reveal.model';
@@ -5,11 +6,13 @@ import { ThemeReveal } from './theme-reveal.model';
 describe('ThemeReveal', () => {
 	let media: (query: string) => MediaQueryStub;
 	let origin: HTMLButtonElement;
+	let animation: AnimationStub;
 	let animate: ReturnType<typeof vi.fn<Element['animate']>>;
 
 	beforeEach(() => {
 		media = MediaQueryStub.install();
-		animate = vi.fn<Element['animate']>();
+		animation = new AnimationStub();
+		animate = vi.fn<Element['animate']>(() => animation);
 		document.documentElement.animate = animate;
 		origin = document.createElement('button');
 		// The toggle's centre is at (120, 30).
@@ -74,6 +77,7 @@ describe('ThemeReveal', () => {
 				duration: ThemeReveal.DURATION_MS,
 				easing: 'ease-in',
 				direction: 'normal',
+				fill: 'forwards',
 				pseudoElement: '::view-transition-new(root)',
 			},
 		);
@@ -94,6 +98,33 @@ describe('ThemeReveal', () => {
 				pseudoElement: '::view-transition-old(root)',
 			}),
 		);
+	});
+
+	// Without the held frame, the old light page flashed for a frame after shrinking to dark.
+	it('holds the last frame until the transition ends, then lets it go', async () => {
+		let end: () => void = () => undefined;
+		ViewTransitionStub.install(
+			undefined,
+			() =>
+				new Promise<void>((resolve) => {
+					end = () => resolve();
+				}),
+		);
+		const cancel = vi.spyOn(animation, 'cancel');
+
+		const running = run('dark');
+
+		await vi.waitFor(() => expect(animate).toHaveBeenCalled());
+		expect(animate).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ fill: 'forwards' }),
+		);
+		expect(cancel).not.toHaveBeenCalled();
+
+		end();
+		await running;
+
+		expect(cancel).toHaveBeenCalledOnce();
 	});
 
 	it('clears its page marker when the animation ends', async () => {

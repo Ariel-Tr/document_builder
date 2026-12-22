@@ -43,7 +43,7 @@ export class ThemeReveal {
 
 		try {
 			await transition.ready;
-			root.animate(
+			const animation = root.animate(
 				{
 					clipPath: [
 						`circle(0px at ${x}px ${y}px)`,
@@ -56,10 +56,15 @@ export class ThemeReveal {
 					duration: ThemeReveal.DURATION_MS,
 					easing: 'ease-in',
 					direction: step.direction,
+					// Hold the last frame until the transition ends. Without it the clip comes off a
+					// frame early, and when shrinking, the whole old (light) page flashes on top.
+					fill: 'forwards',
 					pseudoElement: step.pseudoElement,
 				},
 			);
 			await transition.finished;
+			// Let the held frame go. Left in place, it would land on the next transition's snapshot.
+			animation.cancel();
 		} catch (error) {
 			// The browser skipped the animation, for example in a hidden tab. The mode still changed.
 			if (!(error instanceof DOMException)) {

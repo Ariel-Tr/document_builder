@@ -1,6 +1,7 @@
 /**
  * Stands in for a view transition, because jsdom has no `document.startViewTransition`. The update
- * runs at once, as if the browser had already captured the old page.
+ * runs at once, as if the browser had already captured the old page, and the transition ends
+ * straight after it unless a test holds it open.
  */
 export class ViewTransitionStub implements ViewTransition {
 	readonly types = new Set<string>();
@@ -10,16 +11,21 @@ export class ViewTransitionStub implements ViewTransition {
 	private constructor(
 		update: ViewTransitionUpdateCallback | undefined,
 		readonly ready: Promise<void>,
+		end: () => Promise<void>,
 	) {
 		this.updateCallbackDone = Promise.resolve(update?.()).then(() => undefined);
-		this.finished = this.updateCallbackDone;
+		this.finished = this.updateCallbackDone.then(end);
 	}
 
 	/**
 	 * Gives the test document a `startViewTransition`. Each transition is ready when the promise
-	 * `ready` returns settles. Returns the transitions as they start.
+	 * `ready` returns settles, and finishes when the one `end` returns settles. Returns the
+	 * transitions as they start.
 	 */
-	static install(ready: () => Promise<void> = () => Promise.resolve()): ViewTransitionStub[] {
+	static install(
+		ready: () => Promise<void> = () => Promise.resolve(),
+		end: () => Promise<void> = () => Promise.resolve(),
+	): ViewTransitionStub[] {
 		const started: ViewTransitionStub[] = [];
 
 		document.startViewTransition = (options) => {
@@ -29,7 +35,7 @@ export class ViewTransitionStub implements ViewTransition {
 				update = options;
 			}
 
-			const transition = new ViewTransitionStub(update, ready());
+			const transition = new ViewTransitionStub(update, ready(), end);
 
 			started.push(transition);
 
