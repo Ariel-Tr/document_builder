@@ -18,8 +18,9 @@ changing the plugin.
   Node 22 for other projects.
 - The Angular CLI runs from the workspace (`npx ng` or `npm run …`), never the global CLI 18.
 - Unit tests: Vitest through `@angular/build:unit-test`. Every class (model, service, component
-  with behaviour) has its own spec next to it, so a failing test points at one unit. Shared test
-  setup lives in `src/lib/testing/`, which the library build leaves out.
+  with behaviour) has its own spec next to it, so a failing test points at one unit. Abstract base
+  classes are tested through their subclasses, and error classes without behaviour need none.
+  Shared test setup lives in `src/lib/testing/`, which the library build leaves out.
 - File names use the 2016 Angular style (`*.component.ts`, `*.service.ts`), with class names that
   keep the type suffix (`AppComponent`, `ThemeService`).
 - Formatting: Prettier and EditorConfig with **tabs** (shown 4 wide), single quotes,
@@ -341,7 +342,8 @@ Project choices:
   adapted from Lucide (ISC). This file is the one exception to one-declaration-per-file, because
   the icon rule keeps every icon in it.
 - **URL query params**: plugin filters and search sync to the URL only when the host sets
-  `urlSync: true`; the demo's template list always syncs.
+  `urlSync: true`; the demo's template list always syncs, and its Designer page keeps the open
+  template in `?template=<id>`.
 - **Styles**: the plugin's main stylesheet is `styles/document-builder.scss`; mixins live in
   `styles/*.mixins.scss`, one concern per file, loaded with namespaced `@use`. Every global rule is
   scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
@@ -410,3 +412,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: imported page images keep their proportions (section 6). |
 | 2026-12-21 | Phase 3 review: clicked palette items stack below the lowest element (section 8). |
 | 2026-12-21 | Phase 3 review: optional `currency` on field definitions (section 6). |
+| 2026-12-22 | Phase 3 review: the demo's Designer page keeps the open template in the URL; abstract base classes and error classes in the one-spec rule (sections 2 and 15). |

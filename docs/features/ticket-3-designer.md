@@ -50,18 +50,25 @@ Acceptance criteria:
 | `src/lib/elements/components/` | One view component per built-in element type |
 | `src/lib/elements/services/element-catalog.service.ts` | Element registry, barcode encoders, serializer, views |
 | `src/lib/assets/services/asset-url.service.ts` | Uploads and asset URLs through the host's asset store |
+| `src/lib/assets/services/upload-policy.service.ts` | The host's upload size limit, file checks and refusal messages |
+| `src/lib/assets/model/file-verifier.model.ts` | Checks a file's type, extension, content and size |
+| `src/lib/config/interfaces/upload-config.interface.ts` | `uploads: { maxSizeMb }` in `provideDocumentBuilder()` |
 | `src/lib/shared/components/` | Icon button, number field, colour field, toggle, dialog, loading indicator |
 | `src/lib/designer/components/designer/designer.component.ts` | `<doc-designer>`: services, shortcuts, panels, drawers |
 | `src/lib/designer/components/designer-page/` | One page: element frames, watermarks, movable areas, guides, gestures |
 | `src/lib/designer/components/designer-element/` | One element's frame, handles and on-page text editing |
 | `src/lib/designer/components/element-properties/` | The selected element's properties, in sections |
 | `src/lib/designer/components/property-field/` | One property row: picks the editor from the descriptor |
+| `src/lib/designer/components/designer-drag-preview/` | The element under the pointer while it is dragged from the palette |
+| `src/lib/designer/services/palette-drag.service.ts` | Palette drags: document-wide listeners, drop, Escape and cancel |
+| `src/lib/designer/model/element-spot.model.ts` | `ElementSpot`: where a dropped or clicked element goes |
 | `src/lib/designer/model/` | Geometry, snapping, pointer interactions, shortcuts, field layout |
 | `src/lib/designer/services/template-editor.service.ts` | Open template, command history, save, versions, restore |
 | `src/lib/designer/services/designer-actions.service.ts` | Every designer action, each one a command |
 | `src/lib/designer/services/page-import.service.ts` | Image and PDF page import |
 | `src/lib/designer/components/designer/designer.component.spec.ts` | Acceptance tests: design, save, reload, restore; undo for every action |
-| `projects/demo/src/app/modules/designer/` | Demo Designer page with in-memory stores |
+| `src/lib/testing/` | Shared test setup: `DesignerTestBed`, `ElementViewHarness`, `BrowserStubs`, test files and stores |
+| `projects/demo/src/app/modules/designer/` | Demo Designer page with in-memory stores; the open template is `?template=<id>` |
 
 Library paths in this table are relative to `projects/document-builder/`.
 
@@ -69,7 +76,7 @@ Library paths in this table are relative to `projects/document-builder/`.
 
 ```sh
 nvm use
-npm test          # 222 library tests, 4 demo tests
+npm test          # 523 library tests in 112 spec files, 8 demo tests
 npm start         # demo on http://localhost:4200, then open Designer
 ```
 
@@ -86,44 +93,71 @@ npm start         # demo on http://localhost:4200, then open Designer
 | 2026-12-17 | `711ca24` | `<doc-designer>`, its services and model, English text, acceptance tests |
 | 2026-12-17 | `0ec7ed5` | Demo Designer page with in-memory stores and a template picker |
 | 2026-12-17 | `b406b20` | Imported pages keep their size; orientation hidden for custom sizes |
-| 2026-12-17 | docs commit | Key files, scope ticked, open questions for review |
+| 2026-12-17 | `d82bfea` | Key files, scope ticked, open questions for review |
+| 2026-12-21 | `efd596a` | Palette drags end wherever the pointer is released, show the element where it will land, and cancel with Escape |
+| 2026-12-21 | `cfaa1bf` | Host upload limit (`uploads.maxSizeMb`, default 10 MB) and type, extension and content checks for every upload |
+| 2026-12-21 | `ec7d7e9` | Elements stay inside their movable area; the area can't shrink past its element |
+| 2026-12-21 | `0e7714a` | Choosing a text border style at width 0 sets the width to 1 pt in the same step |
+| 2026-12-21 | `e1abf23` | Imported page images keep their own proportions |
+| 2026-12-21 | `f348de7` | Click-added elements stack 3 mm below the lowest one at the 15 mm margin, continuing on the next page |
+| 2026-12-21 | `cee076d` | Core: optional ISO 4217 `currency` on `IFieldDefinition` |
+| 2026-12-21 | `a59de43` | Demo: the open template is kept in the URL |
+| 2026-12-21 | `b1ff44f` | The designer's placement class is renamed `ElementSpot` |
+| 2026-12-21 | `be8f6af` | Specs for every designer service and model |
+| 2026-12-21 | `8904cc9` | Specs for every element view, `ElementCss`, `ElementCatalogService`, `ElementBoxDirective`, `AssetUrlService` |
+| 2026-12-21 | `36960b2` | Specs for the library, toolbar, versions dialog and shared components |
+| 2026-12-21 | `71c84bb` | Specs for the page, element, canvas, panels and drag preview |
+| 2026-12-22 | `70aced8` | Core: one spec per template command |
+| 2026-12-22 | `59f66dd` | Core: one spec per built-in element |
+| 2026-12-22 | `2b1c61d` | Core: specs for the stores, ID and date helpers, QR parts and `provideDocumentBuilder` |
+| 2026-12-22 | docs commit | Review answers, new open questions, key files |
 
 ## Open questions
 
-For review (2026-12-17). Each has a recommendation; "yes" keeps it as built.
+For review (2026-12-22). Each has a recommendation; "yes" keeps it as built.
 
-1. **Tab order semantics.** The filler visits numbered elements first (lowest number first), then
-   the rest in reading order (top to bottom, left to right). Only fillable elements are in the
-   sequence. Keep?
-2. **Designer uploads have no size cap.** `maxSizeKb` applies to the filler's uploads only. Keep?
-3. **Barcode options tied to the built-in formats.** Error correction shows only for QR and
-   **Show text** only for Code 128, so a host's own barcode format shows neither. Keep for v1?
-4. **Movable area and element.** The designer doesn't keep the element inside its own movable area,
-   so the two can be placed apart. Keep, or keep the element inside its area?
-5. **Watermarks are picked from the settings panel**, not by clicking the page, so clicks reach the
-   elements under them. Keep?
-6. **Text border width starts at 0**, so choosing **Solid** shows no border until a width is set.
-   Recommendation: when a border style is chosen and the width is 0, set it to 1 pt in the same
-   undo step.
-7. **Imported images of other proportions** become custom pages 210 mm wide, even wide ones (a
-   2:1 image gives 210 × 105 mm). Recommendation: keep; A4 and Letter shapes in either orientation
-   are already recognised.
-8. **Click-added elements** land at their type's default spot, so several land on top of each other.
-   Recommendation: offset each new one by 5 mm while its spot is taken.
-9. **Number fields** are native `type="number"` inputs, so decimals follow the browser's language
-   (for example `1,5`), not the plugin locale. Keep?
-10. **Arrow-key nudges**: each press is its own undo step; holding the key is one. Keep?
-11. **Currency fields** from **Generate from data** have no currency code, because the schema has
-    none, so they show plain numbers until one is chosen. Recommendation: add an optional
-    `currency` to `IFieldDefinition`.
-12. **Public API**: the designer, `ElementViewDirective`, `ElementBoxDirective`,
-    `ElementCatalogService`, `AssetUrlService` and `IElementRegistration` are exported. The generic
-    components and built-in views stay internal. Keep?
-13. **Demo template picker** doesn't sync to the URL. It picks the open template rather than
-    filtering a list; the template list with search comes with the demo in ticket 6. Keep?
+1. **Stacking when every page is full.** A clicked element goes below the lowest element, then on
+   the next page, then on a new page. When the page limit stops a new page, it lands at its type's
+   default spot on the active page, which can overlap. Keep?
+2. **The drag fix wasn't checked in a browser.** The Chrome extension wasn't connected, so the cause
+   ("label stuck to pointer") wasn't reproduced. The fix listens for the release anywhere in the
+   document, cancels on a missed release, Escape or a window blur, and a regression test releases
+   on another element. Please check a palette drag in the demo.
+3. **Rotated elements in a bounded area.** Resizing or moving keeps the unrotated box inside the
+   page or the movable area, so the corners of a rotated element can still reach past the edge.
+   Keep?
+4. **Files without a MIME type or extension.** A file is accepted when its content matches an
+   allowed format and its MIME type and extension, when present, agree. Keep?
+5. **Demo history.** Back and Forward change `?template=` and open that template without asking
+   about unsaved changes. Recommendation: keep for now; the demo is finished in ticket 6.
 
-Not checked yet: PDF import. The demo has no `PageRasterizer` and `PageImportService` has no unit
-test; image import was checked in the browser.
+Not checked yet: PDF import in the browser. The demo has no `PageRasterizer`; the
+`PageImportService` spec covers PDF pages with a test rasterizer.
+
+Answered at review (2026-12-21); the changes are recorded in `DESIGN.md`:
+
+1. Tab order: keep.
+2. Uploads: the host sets a size limit with `uploads: { maxSizeMb }` (default 10 MB); a filler
+   image's `maxSizeKb` can only be lower. Every upload is checked by MIME type, extension and
+   content, and refused files are listed by name, grouped by reason.
+3. Barcode options: keep.
+4. Movable areas: moving or resizing an element stops at its area's edges, and the area can't
+   shrink past its element.
+5. Watermarks from the settings panel: keep.
+6. Text border: choosing a style at width 0 sets 1 pt in the same undo step.
+7. Imported page images are never stretched; images close to A4 or Letter are fitted inside at
+   their own proportions.
+8. Click-added elements stack 3 mm below the lowest element at the 15 mm left margin, at their
+   default size, continuing on the next page and adding one when the limit allows.
+9. Number fields: keep.
+10. Arrow-key undo steps: keep.
+11. `IFieldDefinition` gets an optional ISO 4217 `currency`.
+12. Public API: keep.
+13. The demo keeps the open template in the URL.
+
+Also at review: palette drags never released and didn't show the element. They now end wherever the
+pointer is released and show the real element, at the zoom, where it will land. Every functional
+unit has its own spec, so a later change points at the unit it broke.
 
 Answered before building (2026-12-17), all as recommended and recorded in `DESIGN.md`:
 
