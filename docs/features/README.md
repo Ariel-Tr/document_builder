@@ -12,5 +12,6 @@ commit on that feature's branch, and update the status here.
 | [#4](https://github.com/Ariel-Tr/document_builder/issues/4) | [Filler](ticket-4-filler.md) | `feature/ticket-4-filler` | Not started |
 | [#5](https://github.com/Ariel-Tr/document_builder/issues/5) | [Export](ticket-5-export.md) | `feature/ticket-5-export` | Not started |
 | [#6](https://github.com/Ariel-Tr/document_builder/issues/6) | [Demo and docs](ticket-6-demo-and-docs.md) | `feature/ticket-6-demo-and-docs` | Not started |
+| [#11](https://github.com/Ariel-Tr/document_builder/issues/11) | [Theme toggle](ticket-11-theme-toggle.md) | `styling/ticket-11-theme-toggle` | In review |
 
 Statuses: Not started, In progress, In review, Done.
