@@ -1,5 +1,5 @@
 import { GestureKind } from '../types/gesture-kind.type';
-import { ResizeHandle } from '../types/resize-handle.type';
+import { ResizeHandle } from '../../shared/types/resize-handle.type';
 
 /** A pointer-down that may start a gesture on an element or its movable area. */
 export interface IGestureStart {

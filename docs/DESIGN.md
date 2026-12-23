@@ -390,8 +390,9 @@ Project choices:
   scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
   the plugin stylesheet the way a host would.
 - **No helper files**, in the core or the Angular code: shared logic lives in class methods, such
-  as the designer's snapping and geometry in `src/lib/designer/model/`. The pointer interactions
-  the filler shares (moving and resizing) live in `src/lib/shared/model/`.
+  as the page geometry, snapping, and move and resize interactions in `src/lib/shared/model/`,
+  which the designer and the filler share. Rotation is designer-only and stays in
+  `src/lib/designer/model/`.
 - **Generic components** in `src/lib/shared/components/`: icon button, number field, colour field,
   toggle switch, dialog (native `<dialog>`), bottom sheet (native `<dialog>`, for phones) and
   loading indicator. `select`, `input` and `textarea`

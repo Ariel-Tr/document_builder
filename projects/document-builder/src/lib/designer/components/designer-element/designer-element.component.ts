@@ -23,12 +23,12 @@ import { ElementBoxDirective } from '../../../elements/directives/element-box.di
 import { ElementCss } from '../../../elements/model/element-css.model';
 import { ElementCatalogService } from '../../../elements/services/element-catalog.service';
 import { TranslationService } from '../../../i18n/services/translation.service';
-import { RESIZE_HANDLES } from '../../data/resize-handles.data';
+import { RESIZE_HANDLES } from '../../../shared/data/resize-handles.data';
 import { IGestureStart } from '../../interfaces/gesture-start.interface';
 import { DesignerActionsService } from '../../services/designer-actions.service';
 import { DesignerSelectionService } from '../../services/designer-selection.service';
 import { GestureKind } from '../../types/gesture-kind.type';
-import { ResizeHandle } from '../../types/resize-handle.type';
+import { ResizeHandle } from '../../../shared/types/resize-handle.type';
 
 /**
  * One element on a designer page: its view, its selection outline and handles, and

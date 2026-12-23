@@ -1,6 +1,6 @@
 import { TextElement } from 'document-builder/core';
 import { DesignerTestBed } from '../../testing/model/designer-test-bed.model';
-import { PageGeometry } from '../model/page-geometry.model';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 import { PaletteItem } from '../types/palette-item.type';
 
 /** The page sheet is drawn at 2 px per mm, from (100, 50). */

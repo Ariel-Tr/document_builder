@@ -1,7 +1,7 @@
 import { IFieldDefinition } from 'document-builder/core';
 import { FIELD_LAYOUT } from '../data/field-layout.data';
 import { IFieldPlacement } from '../interfaces/field-placement.interface';
-import { PageGeometry } from './page-geometry.model';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 
 /**
  * Lays out Generate from data: one row per field, a label on the left and the value on
