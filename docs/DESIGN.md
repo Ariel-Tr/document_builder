@@ -273,6 +273,10 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   and `dark` force a mode.
 - Mode: follows the OS by default; the host can force it with `theme: 'system' | 'light' | 'dark'`
   or `ThemeService.setMode()`. The plugin has no toggle; the demo does.
+- The demo's toggle is one light/dark button in its header. It starts in the OS mode and follows it
+  until clicked; a click forces the other mode, and its icon shows the mode a click switches to.
+  The light theme grows out of the button in a circle and shrinks back into it for dark (View
+  Transitions API). With reduced motion, or without browser support, the mode changes at once.
 - The document page is always white (`--doc-page`), and the PDF always prints light.
 - `light-dark()` only accepts colours, so spacing, radius and font tokens are single values.
 
@@ -332,7 +336,8 @@ Project choices:
   `interfaces/` (`IName`, `*.interface.ts`), `types/` (`*.type.ts`), `model/` (`*.model.ts`),
   `data/` (UPPER_SNAKE consts, `*.data.ts`), `enums/` (`*.enum.ts`). In the library the area folders
   are `src/lib/<area>/`, `src/lib/shared/` for shared code and `core/src/` for the core. In the demo
-  they are `src/app/modules/<area>/`.
+  they are `src/app/modules/<area>/`, and stand-ins shared by demo specs are in
+  `src/app/testing/`.
 - **No barrel files.** Internal code imports by direct file path. The only re-export files are the
   package entry points (`src/public-api.ts`, `core/src/public-api.ts`), which the package format
   requires.
@@ -413,3 +418,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: clicked palette items stack below the lowest element (section 8). |
 | 2026-12-21 | Phase 3 review: optional `currency` on field definitions (section 6). |
 | 2026-12-22 | Phase 3 review: the demo's Designer page keeps the open template in the URL; abstract base classes and error classes in the one-spec rule (sections 2 and 15). |
+| 2026-12-22 | Demo theme toggle (#11): one light/dark button with a circle reveal (section 13); shared demo test stand-ins in `src/app/testing/` (section 15). |

@@ -1,0 +1,12 @@
+<button
+	#button
+	type="button"
+	class="theme-toggle"
+	[class.dark]="shown() === 'dark'"
+	[attr.aria-label]="label()"
+	[title]="label()"
+	(click)="toggle()"
+>
+	<ng-icon name="docSun" class="sun" size="1.25rem" />
+	<ng-icon name="docMoon" class="moon" size="1.25rem" />
+</button>

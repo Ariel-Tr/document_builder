@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideDocumentBuilder, ThemeService } from 'document-builder';
 import { AppComponent } from './app.component';
+import { MediaQueryStub } from './testing/model/media-query-stub.model';
 
 describe('AppComponent', () => {
 	beforeEach(() => {
+		MediaQueryStub.install();
 		TestBed.configureTestingModule({
 			imports: [AppComponent],
 			providers: [provideRouter([]), provideDocumentBuilder()],
@@ -24,10 +26,8 @@ describe('AppComponent', () => {
 		const fixture = TestBed.createComponent(AppComponent);
 		await fixture.whenStable();
 		const host: HTMLElement = fixture.nativeElement;
-		const select: HTMLSelectElement = host.querySelector('select')!;
 
-		select.value = 'dark';
-		select.dispatchEvent(new Event('change'));
+		host.querySelector<HTMLButtonElement>('header demo-theme-toggle button')?.click();
 		await fixture.whenStable();
 
 		expect(TestBed.inject(ThemeService).mode()).toBe('dark');
