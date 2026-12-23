@@ -78,7 +78,7 @@ Paths in this table are relative to `projects/demo/`.
 
 ```sh
 nvm use
-npm test          # demo: 4 spec files, 19 tests
+npm test          # demo: 5 spec files, 23 tests
 npm run build
 npm start         # click the button at the top right of the header
 ```
@@ -95,18 +95,21 @@ to light shows no blank canvas, and no animations are left behind.
 
 | Date | Commit | Change |
 |---|---|---|
-| 2026-12-22 | `69475c8` | Theme dropdown replaced by the animated light/dark toggle; `DESIGN.md` sections 13 and 15 |
+| 2026-12-22 | `96716fb` | Theme dropdown replaced by the animated light/dark toggle; `DESIGN.md` sections 13 and 15 |
 | 2026-12-22 | docs commit | This file and the features index |
-| 2026-12-22 | `9f203e3` | Fix: the light page no longer flashes after the switch to dark; `AnimationStub` for the specs |
+| 2026-12-22 | `e08ed56` | Fix: the light page no longer flashes after the switch to dark; `AnimationStub` for the specs |
 | 2026-12-22 | docs commit | This file: the flash fix |
+| 2026-12-23 | docs commit | Rebased onto `develop` after #10: the toggle sits right of the page links; commit hashes above updated |
 
 ## Open questions
 
-1. The branch is off `develop`, but the designer PR (#10) also changes the demo header (it adds
-   the page links). Whichever merges second needs a small merge in `app.component.*`,
-   `DESIGN.md` and `docs/features/README.md`. Fine to rebase this one after #10?
-2. The forced mode isn't remembered: a reload goes back to the OS mode, as the dropdown did.
+1. The forced mode isn't remembered: a reload goes back to the OS mode, as the dropdown did.
    Should the demo keep the choice in `localStorage`?
-3. Timing: the reveal takes 0.4 seconds and the icon turn 0.4 seconds, a little slower than the
+2. Timing: the reveal takes 0.4 seconds and the icon turn 0.4 seconds, a little slower than the
    shot's 0.3 seconds, because the circle has further to go on a wide screen. Keep, or match the
    shot?
+
+Answered (2026-12-23):
+
+1. Merge order: rebase this branch onto `develop` after #10. Done; the header keeps #10's page
+   links with the toggle on the right.
