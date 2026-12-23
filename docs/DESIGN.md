@@ -282,6 +282,12 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
   upgrade older templates as they load.
 - The demo implements both stores in browser storage (base64 for assets).
+- **Personal and public templates** (ticket 13, after phase 4): public templates are read-only and
+  come from the plugin (starter templates) and from the host. `<doc-template-library>` lists
+  Personal and Public templates in tabs, with search, and opens one in the designer or the filler.
+  The first saved change to a public template stores a personal copy (new ID, same name, noting the
+  public template and version it came from); filling one as it is needs no copy. How the host
+  supplies its public templates is decided when the ticket starts.
 
 ## 12. Export
 
@@ -452,3 +458,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-22 | Phase 3 review: the demo's Designer page keeps the open template in the URL; abstract base classes and error classes in the one-spec rule (sections 2 and 15). |
 | 2026-12-22 | Demo theme toggle (#11): one light/dark button with a circle reveal (section 13); shared demo test stand-ins in `src/app/testing/` (section 15). |
 | 2026-12-23 | Phase 4 start: filler config, outputs and missing-store behaviour (section 5); filling on desktop and phones, required fields, movable elements, version pinning, drafts and Complete (section 9); the signing pad and failed confirmations (section 10); the bottom sheet and shared pointer interactions (section 15). |
+| 2026-12-23 | Personal and public templates planned for ticket 13 (section 11). |
