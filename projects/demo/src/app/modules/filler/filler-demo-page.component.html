@@ -24,6 +24,9 @@
 			}
 		</select>
 	</label>
+	@if (registered()) {
+		<button type="button" class="secondary" (click)="forgetDevice()">Forget this device</button>
+	}
 	@if (message(); as message) {
 		<span class="muted" role="status">{{ message }}</span>
 	}

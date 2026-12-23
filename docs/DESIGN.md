@@ -67,7 +67,8 @@ docs/                        this record and the feature context files
   limit of its own (`maxSizeKb`), never a higher one. Every upload is checked first: its content
   must start with the signature of an accepted format, and its MIME type and extension, when it has
   them, must name the same format, so a renamed file is refused. Refused files are listed by name,
-  grouped by reason (wrong format, too large).
+  grouped by reason (wrong format, too large). A limit is shown in MB, or in KB when it isn't a
+  whole number of MB.
 - A host adds an element type with `elements: [{ definition, view }]`: the core definition and the
   Angular component that draws it.
 - Without a template store the designer and the filler show an error that explains the missing
@@ -79,7 +80,9 @@ docs/                        this record and the feature context files
 - Components: `<doc-designer [schema] [templateId] (saved)>` and
   `<doc-filler [templateId] [data] [documentId] [document] (completed) (draftSaved)>`.
   `[documentId]` resumes a draft from the host's document store; `[document]` resumes a draft the
-  host passes in directly. The filler also exposes a `hasUnsavedChanges` signal.
+  host passes in directly. The filler also exposes a `hasUnsavedChanges` signal. When
+  `[documentId]` names the document already open, as a host may after `(draftSaved)`, the filler
+  keeps it open as it is. The save that Complete makes emits `(completed)`, not `(draftSaved)`.
 - Services for loading, rendering and exporting without any UI.
 - Services expose `loading` and `error` signals; components show their own themed loading
   indicator. No loader or other code is reused from other projects.
@@ -216,8 +219,9 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   designer-set area.
 - Bound values are read-only unless the designer marks them editable.
 - **Desktop**: everything is filled on the page. An editable field is typed into in its own box
-  and text style; a date uses the browser's own date input; a filler image opens the file chooser;
-  a signature opens the signing pad in a dialog.
+  and text style; a date uses the browser's own date input, up to 9999-12-31 (a date the document
+  refuses, such as a five-digit year, clears the field); a filler image opens the file chooser; a
+  signature opens the signing pad in a dialog.
 - **Mobile** (below 640 px wide): tapping a fillable element opens a bottom sheet with its input;
   signatures use a full-screen pad that turns to landscape where the browser allows it and
   otherwise shows a "turn your phone sideways" hint; pinch zoom works on the pages only
@@ -226,7 +230,9 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   next one; unfilled required elements have an accent outline. **Complete** is enabled once none
   are left.
 - **Filler-movable elements** move and resize (no rotation) by pointer or keyboard: arrows move
-  1 mm, Shift+arrows 5 mm, and Alt+arrows resize by the same steps, so nothing needs a drag.
+  1 mm, Shift+arrows 5 mm, and Alt+arrows resize by the same steps, so nothing needs a drag. While
+  moved, they snap to the page and to other elements' edges and centres, with guides; there is no
+  grid.
 - **Template version**: a new document is pinned to the template's latest version; a draft opens
   the version it is pinned to.
 - **Drafts**: when the host provides a document store, the filler saves the draft automatically as
@@ -234,7 +240,8 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   `[document]`. The automatic save runs 1 second after the last change, and the first one runs on
   the first change, so opening a template never stores an empty draft. The toolbar shows Saving…,
   Saved, or Couldn't save with Retry; **Save draft** saves at once. A resumed draft keeps the data
-  it was started with; `[data]` only feeds new documents.
+  it was started with; `[data]` only feeds new documents. New `[data]` starts the document again
+  only while nothing has been filled in or saved, so a host refresh can't wipe someone's work.
 - **Complete** asks for confirmation first, because the document can't be changed afterwards. The
   completed document is saved to the document store when there is one, sent to the host through
   `(completed)`, and shown read-only with its completion date. A `[documentId]` that points to a
@@ -249,7 +256,7 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 
 - Our own signature pad (pointer events with stroke smoothing) with **Clear**, **Undo** (last
   stroke), **Cancel** and **Sign**. A signature is stored as a PNG with a transparent background,
-  in the element's ink colour and thickness, through the asset store. Signing again replaces the
+  in the element's ink colour and thickness, drawn at 12 px per mm, through the asset store. Signing again replaces the
   signature and drops its device confirmation.
 - Optional device confirmation through a `DeviceConfirmationProvider` (WebAuthn). Per element:
   **Off**, **Preferred** (default: confirm if the device can, otherwise sign and record it as
@@ -258,10 +265,13 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - When the device can confirm but the signer cancels or the check fails, the signature isn't
   accepted: the pad stays open with a message, to try again or cancel (Preferred and Required
   alike). Without a provider, Preferred signs and records the signature as unconfirmed, and
-  Required is blocked with a message that explains the missing setup.
+  Required is blocked with a message that explains the missing setup. Only a record with the status
+  `confirmed` accepts the signature; anything else from the provider counts as a failed check.
 - Real proof needs the host's server to issue and verify the challenge. The demo provider runs in
   the browser only, as a gate: it registers the device the first time and then asks for its
-  fingerprint, face or PIN. It lives in the demo, not the plugin.
+  fingerprint, face or PIN. It lives in the demo, not the plugin. A cancel and a credential that
+  no longer exists fail the same way, so the demo's Filler page has **Forget this device**, which
+  clears the stored credential so the next signature registers again.
 - Signatures are visual only. **Legally binding e-signatures** (audit trail, timestamps,
   certificates) are on the roadmap. This is noted in the README roadmap and on the signature class,
   not in the UI.
@@ -460,3 +470,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-22 | Demo theme toggle (#11): one light/dark button with a circle reveal (section 13); shared demo test stand-ins in `src/app/testing/` (section 15). |
 | 2026-12-23 | Phase 4 start: filler config, outputs and missing-store behaviour (section 5); filling on desktop and phones, required fields, movable elements, version pinning, drafts and Complete (section 9); the signing pad and failed confirmations (section 10); the bottom sheet and shared pointer interactions (section 15). |
 | 2026-12-23 | Personal and public templates planned for ticket 13 (section 11). |
+| 2026-12-23 | Phase 4 review: upload limits in KB, the open document and `(draftSaved)` (section 5); refused dates, snapping while moving and new `[data]` (section 9); the signature image size, what counts as confirmed and the demo's Forget this device (section 10). |

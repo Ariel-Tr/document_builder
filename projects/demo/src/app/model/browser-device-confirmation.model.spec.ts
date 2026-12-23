@@ -28,6 +28,7 @@ describe('BrowserDeviceConfirmation', () => {
 			storage: {
 				getItem: (key) => stored.get(key) ?? null,
 				setItem: (key, value) => stored.set(key, value),
+				removeItem: (key) => stored.delete(key),
 			},
 			random: (length) => new Uint8Array(length),
 		};
@@ -92,6 +93,34 @@ describe('BrowserDeviceConfirmation', () => {
 			clientDataJSON: 'BQ',
 			signature: '__4',
 		});
+	});
+
+	it('knows whether this device is registered', async () => {
+		const { provider, stored } = setup(access({}));
+
+		expect(provider.isRegistered()).toBe(false);
+
+		stored.set(DEMO_CREDENTIAL_KEY, 'AQID');
+
+		expect(provider.isRegistered()).toBe(true);
+	});
+
+	it('registers again after forgetting this device', async () => {
+		const create = vi.fn(async (_options?: CredentialCreationOptions) => credential({}));
+		const get = vi.fn(async (_options?: CredentialRequestOptions) => credential({}));
+		const { provider, stored } = setup(access({ create, get }));
+
+		stored.set(DEMO_CREDENTIAL_KEY, 'OLD');
+		provider.forget();
+
+		expect(provider.isRegistered()).toBe(false);
+
+		const record = await provider.confirm(request);
+
+		expect(get).not.toHaveBeenCalled();
+		expect(create).toHaveBeenCalledOnce();
+		expect(record.proof).toMatchObject({ registered: true });
+		expect(stored.get(DEMO_CREDENTIAL_KEY)).toBe('AQID');
 	});
 
 	it('fails when the signer cancels', async () => {

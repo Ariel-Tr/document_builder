@@ -7,7 +7,7 @@ export interface IWebAuthnEnvironment {
 	/** Whether the device has a fingerprint, face or PIN unlock WebAuthn can use. */
 	platformAvailable(): Promise<boolean>;
 	/** Where the registered credential's ID is kept between visits. */
-	readonly storage: Pick<Storage, 'getItem' | 'setItem'>;
+	readonly storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 	/** Random bytes, for challenges and the user handle. */
 	random(length: number): Uint8Array<ArrayBuffer>;
 }

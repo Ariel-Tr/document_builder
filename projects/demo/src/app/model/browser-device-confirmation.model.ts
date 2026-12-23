@@ -44,6 +44,20 @@ export class BrowserDeviceConfirmation implements IDeviceConfirmationProvider {
 		return this.environment.platformAvailable();
 	}
 
+	/** Whether this device has registered a credential for the demo. */
+	isRegistered(): boolean {
+		return this.environment.storage.getItem(DEMO_CREDENTIAL_KEY) !== null;
+	}
+
+	/**
+	 * Forgets this device's credential, so the next signature registers it again. A cancel
+	 * and a credential that no longer exists fail the same way, so the demo can't tell
+	 * when to do this itself. The passkey stays in the device's settings.
+	 */
+	forget(): void {
+		this.environment.storage.removeItem(DEMO_CREDENTIAL_KEY);
+	}
+
 	async confirm(request: IDeviceConfirmationRequest): Promise<IDeviceConfirmationRecord> {
 		const credentials = this.environment.credentials;
 

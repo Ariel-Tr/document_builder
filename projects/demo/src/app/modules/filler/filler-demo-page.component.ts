@@ -8,6 +8,7 @@ import {
 	IDocumentSummary,
 	ITemplateSummary,
 } from 'document-builder/core';
+import { DEMO_DEVICE_CONFIRMATION } from '../../data/demo-device-confirmation.data';
 import { DEMO_DOCUMENT_STORE } from '../../data/demo-document-store.data';
 import { DEMO_TEMPLATE_STORE } from '../../data/demo-template-store.data';
 import { DOCUMENT_QUERY_PARAM } from '../../data/document-query-param.data';
@@ -40,6 +41,8 @@ export class FillerDemoPageComponent {
 	protected readonly templates = signal<readonly ITemplateSummary[]>([]);
 	protected readonly documents = signal<readonly IDocumentSummary[]>([]);
 	protected readonly message = signal<string | null>(null);
+	/** Whether this device has registered for the demo's device check. */
+	protected readonly registered = signal(DEMO_DEVICE_CONFIRMATION.isRegistered());
 
 	private readonly filler = viewChild(FillerComponent);
 
@@ -95,6 +98,15 @@ export class FillerDemoPageComponent {
 		await this.keep(document.id);
 	}
 
+	protected forgetDevice(): void {
+		DEMO_DEVICE_CONFIRMATION.forget();
+		this.registered.set(false);
+		this.message.set(
+			'This device is forgotten, so the next signature registers it again. ' +
+				'Its old passkey stays in your device settings.',
+		);
+	}
+
 	/** Puts a saved document in the URL, which the filler keeps open as it is. */
 	private async keep(documentId: string): Promise<void> {
 		if (this.documentId() !== documentId) {
@@ -120,5 +132,7 @@ export class FillerDemoPageComponent {
 	private async refresh(): Promise<void> {
 		this.templates.set(await DEMO_TEMPLATE_STORE.list());
 		this.documents.set(await DEMO_DOCUMENT_STORE.list());
+		// The first signature registers the device; it's saved with the draft that follows.
+		this.registered.set(DEMO_DEVICE_CONFIRMATION.isRegistered());
 	}
 }

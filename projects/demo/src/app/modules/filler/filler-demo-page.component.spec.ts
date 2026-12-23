@@ -12,6 +12,7 @@ import {
 	TemplateRepository,
 	TemplateSerializer,
 } from 'document-builder/core';
+import { DEMO_CREDENTIAL_KEY } from '../../data/demo-credential-key.data';
 import { DEMO_DOCUMENT_STORE } from '../../data/demo-document-store.data';
 import { DEMO_TEMPLATE_STORE } from '../../data/demo-template-store.data';
 import { FillerDemoPageComponent } from './filler-demo-page.component';
@@ -63,6 +64,10 @@ describe('FillerDemoPageComponent', () => {
 		});
 	});
 
+	afterEach(() => {
+		localStorage.removeItem(DEMO_CREDENTIAL_KEY);
+	});
+
 	async function open(url: string): Promise<HTMLElement> {
 		harness = await RouterTestingHarness.create(url);
 		await settle();
@@ -84,6 +89,12 @@ describe('FillerDemoPageComponent', () => {
 
 	function query(): URLSearchParams {
 		return new URLSearchParams(TestBed.inject(Router).url.split('?')[1] ?? '');
+	}
+
+	function forgetButton(page: HTMLElement): HTMLButtonElement | undefined {
+		return [...page.querySelectorAll('button')].find(
+			(button) => button.textContent?.trim() === 'Forget this device',
+		);
 	}
 
 	function selects(page: HTMLElement): HTMLSelectElement[] {
@@ -155,5 +166,25 @@ describe('FillerDemoPageComponent', () => {
 
 		expect(page.querySelector('doc-filler-toolbar')).toBeTruthy();
 		expect(page.textContent).toContain('draft, saved');
+	});
+
+	it('offers nothing to forget before this device registers', async () => {
+		const page = await open('/filler');
+
+		expect(forgetButton(page)).toBeUndefined();
+	});
+
+	it('forgets a registered device, so the next signature registers it again', async () => {
+		localStorage.setItem(DEMO_CREDENTIAL_KEY, 'AQID');
+		const page = await open('/filler');
+
+		forgetButton(page)?.click();
+		await settle();
+
+		expect(localStorage.getItem(DEMO_CREDENTIAL_KEY)).toBeNull();
+		expect(forgetButton(page)).toBeUndefined();
+		expect(page.querySelector('[role=status]')?.textContent).toContain(
+			'This device is forgotten',
+		);
 	});
 });
