@@ -11,6 +11,7 @@
 		@case ('date') {
 			<input
 				type="date"
+				max="9999-12-31"
 				[value]="date()"
 				[attr.aria-label]="heading()"
 				(change)="onDate($event)"

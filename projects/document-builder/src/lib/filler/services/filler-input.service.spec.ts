@@ -64,4 +64,13 @@ describe('FillerInputService', () => {
 		bed.inputs.setDate(date(bed), '');
 		expect(bed.session.input('date')).toBeNull();
 	});
+
+	it('clears a date the document refuses, such as a five-digit year', async () => {
+		const bed = await setup();
+
+		bed.inputs.setDate(date(bed), '2026-12-23');
+		bed.inputs.setDate(date(bed), '11520-02-07');
+
+		expect(bed.session.input('date')).toBeNull();
+	});
 });

@@ -189,17 +189,36 @@ export class FillerComponent {
 		}
 	}
 
-	/** Opens the request, unless only `[data]` changed after the filler started work. */
+	/**
+	 * Opens the request, unless it names the document already open, or only `[data]`
+	 * changed after the filler started work.
+	 */
 	private request(request: IFillerRequest): void {
 		const previous = this.lastRequest;
 
 		this.lastRequest = request;
+
+		if (this.isOpen(request)) {
+			return;
+		}
 
 		if (previous && FillerComponent.onlyDataChanged(previous, request) && !this.canRestart()) {
 			return;
 		}
 
 		void this.session.open(request);
+	}
+
+	/**
+	 * The host named the open document, as it may after `(draftSaved)`. Opening it again
+	 * would drop changes made since that save.
+	 */
+	private isOpen(request: IFillerRequest): boolean {
+		return (
+			request.document === null &&
+			request.documentId !== null &&
+			request.documentId === this.session.document()?.id
+		);
 	}
 
 	/** New data restarts a new document only while nothing was filled in or saved. */

@@ -141,6 +141,9 @@
 	border-radius: calc(4px / var(--doc-zoom, 1));
 	cursor: move;
 	touch-action: none;
+	// The icon's svg is inline, so it sits on the text baseline. Without text the line
+	// box shrinks to the icon, which would otherwise be pushed down and clipped.
+	font-size: 0;
 	--ng-icon__size: calc(16px / var(--doc-zoom, 1));
 
 	&:focus-visible {

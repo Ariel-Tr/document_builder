@@ -258,6 +258,22 @@ describe('FillerComponent', () => {
 		expect(dateInput('first').value).toBe('2026-12-23');
 	});
 
+	it('keeps the open document when the host names it after a save', async () => {
+		await render();
+		await setDate('first', '2026-12-23');
+		button('Save draft').click();
+		await vi.waitFor(() => expect(saved).toHaveLength(1));
+		await setDate('second', '2026-12-24');
+		const load = vi.spyOn(documents, 'load');
+
+		fixture.componentRef.setInput('documentId', saved[0].id);
+		await settle();
+
+		expect(load).not.toHaveBeenCalled();
+		expect(dateInput('second').value).toBe('2026-12-24');
+		expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
+	});
+
 	it('resumes a draft the host passes in', async () => {
 		await render();
 		await setDate('first', '2026-12-23');

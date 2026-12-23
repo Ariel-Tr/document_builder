@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BoundFieldElement, DateElement } from 'document-builder/core';
+import { BoundFieldElement, DateElement, DocumentInputError } from 'document-builder/core';
 import { FillerSessionService } from './filler-session.service';
 
 /**
@@ -39,12 +39,25 @@ export class FillerInputService {
 		return '';
 	}
 
-	/** An empty `value` clears the date. */
+	/**
+	 * An empty `value` clears the date. So does one the document refuses, such as a
+	 * five-digit year, which some browsers' date inputs accept.
+	 */
 	setDate(element: DateElement, value: string): void {
 		if (value === '') {
 			this.session.clearInput(element.id);
-		} else {
+
+			return;
+		}
+
+		try {
 			this.session.setInput(element, { kind: 'date', value });
+		} catch (error) {
+			if (!(error instanceof DocumentInputError)) {
+				throw error;
+			}
+
+			this.session.clearInput(element.id);
 		}
 	}
 }

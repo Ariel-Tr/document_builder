@@ -67,7 +67,8 @@ Acceptance criteria:
 | 2026-12-23 | `5930f32` | Start answers recorded in `DESIGN.md` sections 5, 9, 10 and 15 |
 | 2026-12-23 | `3cc3ff1` | Page geometry, snapping, and the move and resize interactions moved to `src/lib/shared/` for the filler; `DESIGN.md` section 15 |
 | 2026-12-23 | `597d2f9` | Shared parts for the filler: `doc-bottom-sheet` (the dialog and the sheet share a `ModalDirective` base), `PageZoom`, handle styles in `styles/handle.mixins.scss`, the `docMove` icon; `documentStore` and `deviceConfirmation` in the config |
-| 2026-12-23 | filler commit | `<doc-filler>`: filling on the page and in bottom sheets, the signing pad and dialog with device confirmation, movable elements, drafts with autosave, the required counter and Complete; uploads can be checked against a lower limit (filler images); `IPageSize` replaced by the core's `IPageDimensions`; `FillerTestBed` and canvas, `matchMedia` and signature stubs in `src/lib/testing/` |
+| 2026-12-23 | `2982c7b` | `<doc-filler>`: filling on the page and in bottom sheets, the signing pad and dialog with device confirmation, movable elements, drafts with autosave, the required counter and Complete; uploads can be checked against a lower limit (filler images); `IPageSize` replaced by the core's `IPageDimensions`; `FillerTestBed` and canvas, `matchMedia` and signature stubs in `src/lib/testing/` |
+| 2026-12-23 | fix commit | Fixes from the browser check: `[documentId]` naming the open document doesn't reload it; a date the document refuses (a five-digit year) clears the field, and date inputs stop at 9999-12-31; the move grip shows its whole icon |
 
 ## Open questions
 
