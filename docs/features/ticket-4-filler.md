@@ -50,7 +50,8 @@ None yet.
 |---|---|---|
 | 2026-12-23 | `4414716` | Phase started: scope copied from the issue; ticket 3 marked done with its last open questions answered |
 | 2026-12-23 | `5930f32` | Start answers recorded in `DESIGN.md` sections 5, 9, 10 and 15 |
-| 2026-12-23 | refactor commit | Page geometry, snapping, and the move and resize interactions moved to `src/lib/shared/` for the filler; `DESIGN.md` section 15 |
+| 2026-12-23 | `3cc3ff1` | Page geometry, snapping, and the move and resize interactions moved to `src/lib/shared/` for the filler; `DESIGN.md` section 15 |
+| 2026-12-23 | feat commit | Shared parts for the filler: `doc-bottom-sheet` (the dialog and the sheet share a `ModalDirective` base), `PageZoom`, handle styles in `styles/handle.mixins.scss`, the `docMove` icon; `documentStore` and `deviceConfirmation` in the config |
 
 ## Open questions
 

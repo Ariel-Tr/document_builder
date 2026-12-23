@@ -80,6 +80,8 @@ export const docCoins = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20
 
 export const docToggle = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16.67" height="10" x="1.67" y="5" rx="5"/><circle cx="6.67" cy="10" r="1.67"/></svg>`;
 
+export const docMove = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.67v16.66M1.67 10h16.66M7.5 4.17 10 1.67l2.5 2.5M12.5 15.83 10 18.33l-2.5-2.5M4.17 7.5 1.67 10l2.5 2.5M15.83 7.5l2.5 2.5-2.5 2.5"/></svg>`;
+
 export const customIcons = {
 	docSun,
 	docMoon,
@@ -120,6 +122,7 @@ export const customIcons = {
 	docHash,
 	docCoins,
 	docToggle,
+	docMove,
 };
 
 export type CustomIconName = keyof typeof customIcons;

@@ -1,0 +1,50 @@
+// Full width at the bottom of the screen, above the home indicator on phones.
+dialog {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	max-block-size: 85dvh;
+	margin: auto 0 0;
+	padding: 0;
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-border);
+	border-block-end: none;
+	border-radius: var(--doc-radius) var(--doc-radius) 0 0;
+
+	// A veil in the background colour: dark in dark mode, light in light mode.
+	&::backdrop {
+		background-color: color-mix(in srgb, var(--doc-bg) 80%, transparent);
+	}
+}
+
+.panel {
+	gap: var(--doc-space-3);
+	padding: var(--doc-space-2) var(--doc-space-5)
+		max(var(--doc-space-5), env(safe-area-inset-bottom));
+}
+
+.grabber {
+	align-self: center;
+	inline-size: 2.5rem;
+	block-size: 0.25rem;
+	border-radius: 999px;
+	background-color: var(--doc-border);
+}
+
+.body {
+	gap: var(--doc-space-3);
+	overflow: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	dialog[open] {
+		animation: slide-up 0.2s ease-out;
+	}
+
+	@keyframes slide-up {
+		from {
+			transform: translateY(100%);
+		}
+	}
+}
