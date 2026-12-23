@@ -97,4 +97,89 @@ describe('PropertySchema', () => {
 				]),
 		).toThrow('described twice');
 	});
+
+	it('shows a property only while its condition holds', () => {
+		const conditional = new PropertySchema<ElementProps>([
+			{
+				key: 'source',
+				labelKey: 'source',
+				group: 'content',
+				editor: 'select',
+				options: ['static', 'data'],
+				defaultValue: 'static',
+			},
+			{
+				key: 'path',
+				labelKey: 'path',
+				group: 'binding',
+				editor: 'binding',
+				defaultValue: '',
+				visibleWhen: { key: 'source', values: ['data'] },
+			},
+		]);
+
+		const keys = (props: ElementProps): string[] =>
+			conditional.visible(props).map((descriptor) => descriptor.key);
+
+		expect(keys(conditional.defaults())).toEqual(['source']);
+		expect(keys({ source: 'data', path: '' })).toEqual(['source', 'path']);
+	});
+
+	it('gives a property its shown value when a change shows it at its default', () => {
+		const bordered = new PropertySchema<ElementProps>([
+			{
+				key: 'style',
+				labelKey: 'style',
+				group: 'appearance',
+				editor: 'select',
+				options: ['none', 'solid', 'dashed'],
+				defaultValue: 'none',
+			},
+			{
+				key: 'width',
+				labelKey: 'width',
+				group: 'appearance',
+				editor: 'number',
+				defaultValue: 0,
+				shownValue: 1,
+				visibleWhen: { key: 'style', values: ['solid', 'dashed'] },
+			},
+		]);
+		const none = bordered.defaults();
+		const solid = bordered.merge(none, { style: 'solid' });
+
+		expect(bordered.withShownValues(none, { style: 'solid' })).toEqual({
+			style: 'solid',
+			width: 1,
+		});
+		// The patch sets the width itself.
+		expect(bordered.withShownValues(none, { style: 'solid', width: 3 })).toEqual({
+			style: 'solid',
+			width: 3,
+		});
+		// Already shown: a width of 0 was chosen on purpose.
+		expect(bordered.withShownValues(solid, { style: 'dashed' })).toEqual({ style: 'dashed' });
+		// Not at its default: the earlier width stays.
+		expect(bordered.withShownValues({ style: 'none', width: 2 }, { style: 'solid' })).toEqual({
+			style: 'solid',
+		});
+		// Still hidden.
+		expect(bordered.withShownValues(none, { style: 'none' })).toEqual({ style: 'none' });
+	});
+
+	it('refuses a condition on a property it does not describe', () => {
+		expect(
+			() =>
+				new PropertySchema([
+					{
+						key: 'a',
+						labelKey: 'a',
+						group: 'text',
+						editor: 'text',
+						defaultValue: '',
+						visibleWhen: { key: 'missing', values: [true] },
+					},
+				]),
+		).toThrow("isn't described");
+	});
 });

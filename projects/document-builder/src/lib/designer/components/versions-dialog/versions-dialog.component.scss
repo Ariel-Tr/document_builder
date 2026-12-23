@@ -1,0 +1,40 @@
+.versions {
+	align-items: stretch;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	min-inline-size: min(28rem, 80vw);
+}
+
+.version {
+	gap: var(--doc-space-4);
+	padding-block: var(--doc-space-2);
+	border-block-end: 1px solid var(--doc-border);
+}
+
+.details {
+	align-items: flex-start;
+	gap: 2px;
+}
+
+.name {
+	font-weight: 600;
+}
+
+.latest {
+	margin-inline-start: var(--doc-space-2);
+	font-size: 0.75rem;
+	font-weight: 400;
+	color: var(--doc-text-muted);
+}
+
+.meta,
+.muted {
+	font-size: 0.8125rem;
+	color: var(--doc-text-muted);
+}
+
+.error {
+	font-weight: 600;
+}

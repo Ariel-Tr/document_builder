@@ -17,7 +17,10 @@ changing the plugin.
 - Node 24 LTS, pinned in `.nvmrc`. Run `nvm use` in this repo; the machine's nvm default stays on
   Node 22 for other projects.
 - The Angular CLI runs from the workspace (`npx ng` or `npm run …`), never the global CLI 18.
-- Unit tests: Vitest through `@angular/build:unit-test`.
+- Unit tests: Vitest through `@angular/build:unit-test`. Every class (model, service, component
+  with behaviour) has its own spec next to it, so a failing test points at one unit. Abstract base
+  classes are tested through their subclasses, and error classes without behaviour need none.
+  Shared test setup lives in `src/lib/testing/`, which the library build leaves out.
 - File names use the 2016 Angular style (`*.component.ts`, `*.service.ts`), with class names that
   keep the type suffix (`AppComponent`, `ThemeService`).
 - Formatting: Prettier and EditorConfig with **tabs** (shown 4 wide), single quotes,
@@ -55,8 +58,21 @@ docs/                        this record and the feature context files
 ## 5. Host integration
 
 - `provideDocumentBuilder({ templateStore, assetStore, documentStore, pdfRenderer, pageRasterizer,
-  deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit })`.
-  Phase 1 implements `theme`, `locale` and `translations`; later phases add the rest.
+  deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit, uploads })`.
+  Phase 1 implements `theme`, `locale` and `translations`; phase 3 adds `templateStore`,
+  `assetStore`, `pageRasterizer`, `elements`, `pageLimit` and `uploads`; later phases add the rest.
+- **Uploads**: `uploads: { maxSizeMb }` sets the largest file the plugin uploads (designer images,
+  image watermarks, imported pages), 10 MB by default. An image the filler uploads may have a lower
+  limit of its own (`maxSizeKb`), never a higher one. Every upload is checked first: its content
+  must start with the signature of an accepted format, and its MIME type and extension, when it has
+  them, must name the same format, so a renamed file is refused. Refused files are listed by name,
+  grouped by reason (wrong format, too large).
+- A host adds an element type with `elements: [{ definition, view }]`: the core definition and the
+  Angular component that draws it.
+- Without a template store the designer shows an error that explains the missing setup. Without an
+  asset store, image upload, image watermarks and page import are switched off with a short note.
+- The designer marks unsaved changes in its toolbar and exposes a `hasUnsavedChanges` signal.
+  Warning before leaving the page is the host's job.
 - Components: `<doc-designer [schema] [templateId] (saved)>` and
   `<doc-filler [templateId] [data] [documentId] [document] (completed)>`. `[documentId]` resumes a
   draft from the host's document store; `[document]` resumes a draft the host passes in directly.
@@ -78,14 +94,23 @@ docs/                        this record and the feature context files
 - **Page import**: images (PNG, JPG) in v1. PDF import is switched on when the host provides a
   `PageRasterizer`. An imported page becomes a locked background. The designer shows a visible note
   that imported text becomes part of an image and can't be selected or searched in the PDF.
+  An imported image becomes a custom page 210 mm wide (A4 width) with its height from the image's
+  proportions; when the proportions are within 2% of A4 or Letter, the page uses that format. An
+  imported image is never stretched: on an A4 or Letter page it is fitted inside at its own
+  proportions (a margin of at most 2%), in the designer, the filler and the PDF. An imported PDF
+  page takes the size the rasterizer reports.
 - **Data schema**: the host passes a list of field definitions (path, label, type, optional
-  example). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
+  example, and for currency fields an optional ISO 4217 `currency` code that Data field elements
+  made from the field format in). Types: text, number, currency, date, boolean, image URL. A JSON Schema converter may
   come later.
 - **Binding**: nested data addressed by dot path (`client.address.city`). An element binds to one
   path; text elements can also contain `{{path}}` tokens. Repeating arrays come later.
 - **OOP core**: abstract `DocumentElement` base class; an `ElementRegistry` maps type names to
   classes. Each element type supplies its own properties, rendering, property-panel config and
   serialisation. Built-in and host-defined types register the same way.
+- **Element views**: each element type has an Angular component that draws it, registered next to
+  its core definition. The designer, the filler and the print HTML (phase 5) all draw elements with
+  the same components, so they look the same everywhere.
 - **Barcodes**: `BarcodeEncoder` base class with registered formats; our own `QrEncoder` and
   `Code128Encoder`, rendered as SVG.
 
@@ -95,7 +120,10 @@ Refined while building the core (phase 2) and confirmed in review on 2026-12-16:
   `required`, `fillerMovable`, `movableArea`, `tabOrder`) plus type-specific props described by a
   `PropertySchema`. The schema gives defaults, repairs invalid values and drives the properties
   panel. `color` is the foreground colour: text, ink, stroke, border or barcode modules. Fills and
-  backgrounds are props.
+  backgrounds are props. A descriptor's optional `visibleWhen` (a property key and the values that
+  show it) hides properties that don't apply, such as the image upload when the image comes from
+  data. An optional `shownValue` is set when a change shows the property while it still holds its
+  default, in the same undo step: choosing a text border style gives a 0 width a width of 1 pt.
 - **Z-order** is the order of a page's element list (first is at the back). There is no z-index
   field.
 - **Barcodes** are one element type, `barcode`, whose `format` prop names a registered encoder
@@ -131,20 +159,50 @@ Every element: position, size, rotation, z-order, colour, opacity, label, `requi
 | Watermark | Text or image; colour, opacity, rotation, size; one centred or tiled; every page or chosen pages; visible in designer, filler and PDF. Conditional watermarks later. |
 
 Defaults: text 11 pt sans; watermark 72 pt bold at 315° and 12% opacity; barcode QR at error
-correction level M on white; image uploads up to 5 MB; signature device confirmation Preferred.
+correction level M on white; filler image uploads up to 5 MB (capped by the host's upload limit);
+signature device confirmation Preferred.
 Default boxes are in each element's definition in `core/src/elements/data/`.
 
 ## 8. Designer
 
+- **Layout**: a toolbar across the top (undo/redo, zoom, snap, show tab order, versions, save); a
+  left panel with **Elements** and **Data fields** tabs; the pages stacked and scrolling in the
+  middle; a right panel with the selected element's properties, or the page and template settings
+  when nothing is selected. Below about 1000 px wide the side panels become slide-over drawers.
+- **Adding elements**: click a palette item (keyboard too) to stack it on the current page like a
+  block: at the left margin (15 mm), 3 mm below the lowest element, at its default size. When the
+  page is full it continues on the next page, adding one at the end when the page limit allows
+  (one undo step); with no room anywhere it takes its default spot. Or drag it onto a page. While dragging, the element itself follows the pointer
+  at the page's zoom, placed where it will land; Escape cancels the drag. Data fields work the same way: a date field adds a Date
+  element, an image URL field an Image from data, any other field a Data field element.
+- The properties panel shows position and size (X, Y, width, height) in millimetres; they are
+  stored as percentages.
 - Our own pointer engine: `MoveInteraction`, `ResizeInteraction`, `RotateInteraction` (no
   drag-and-drop package). Elements render as HTML, not canvas, because the PDF is printed from HTML.
 - Snap to grid (toggle), alignment guides to other elements' edges and centres, arrow-key nudge
   (Shift for larger steps), Shift-click multi-select and group move, bring forward / send back,
   duplicate, delete. Align/distribute and grouping later.
+- **Defaults**: a 5 mm grid, snap off (turning it on shows the grid); alignment guides snap within
+  4 screen pixels; arrows nudge 1 mm and Shift+arrows 5 mm; Alt+arrows resize by the same steps;
+  Shift while rotating snaps to 15°.
+- **Shortcuts** (Cmd on Mac): Delete or Backspace deletes, Ctrl+D duplicates, Ctrl+] and Ctrl+[
+  bring forward and send back, Escape clears the selection, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y
+  redoes, Ctrl+S saves. Tab and Shift+Tab move between elements in page order.
+- **Filler-movable areas**: when **Filler can move it** is on, a dashed area with its own handles
+  appears around the element; by default it is the whole page. The element stays inside its area:
+  moving or resizing it (pointer, keyboard, the properties panel, duplicate) stops at the area's
+  edges, and the area can't move or shrink past the element. To go further, move or enlarge the
+  area first. Turning **Filler can move it** back on grows an earlier area to hold the element.
+- **Tab order**: a number in the properties panel, and a **Show tab order** toolbar button that
+  shows the order on the page.
 - Undo/redo: every action is a command object with `execute()` / `undo()`
   (Ctrl+Z / Ctrl+Shift+Z).
 - Zoom: fit width, fit page, 50–200%.
 - Field picker from the host schema.
+- **Generate from data**: for each schema field not already on the template, place a label (Text)
+  and a value element side by side, starting below the lowest element on the last page and adding
+  pages as needed. When the page limit stops it, a note names the fields that didn't fit. The whole
+  run is one undo step.
 - Template versions list with restore (restore saves a new version).
 - Keyboard-operable; full screen-reader support later.
 
@@ -284,12 +342,17 @@ Project choices:
   adapted from Lucide (ISC). This file is the one exception to one-declaration-per-file, because
   the icon rule keeps every icon in it.
 - **URL query params**: plugin filters and search sync to the URL only when the host sets
-  `urlSync: true`; the demo's template list always syncs.
+  `urlSync: true`; the demo's template list always syncs, and its Designer page keeps the open
+  template in `?template=<id>`.
 - **Styles**: the plugin's main stylesheet is `styles/document-builder.scss`; mixins live in
   `styles/*.mixins.scss`, one concern per file, loaded with namespaced `@use`. Every global rule is
   scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
   the plugin stylesheet the way a host would.
-- **Helpers** in `src/lib/helpers/*.helper.ts`; generic components in `src/lib/shared/components/`.
+- **No helper files**, in the core or the Angular code: shared logic lives in class methods, such
+  as the designer's snapping, geometry and pointer interactions in `src/lib/designer/model/`.
+- **Generic components** in `src/lib/shared/components/`: icon button, number field, colour field,
+  toggle switch, dialog (native `<dialog>`) and loading indicator. `select`, `input` and `textarea`
+  stay native and take the main stylesheet's styles.
 
 ## 16. Dependencies
 
@@ -341,3 +404,12 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-16 | Phase 2 review: every refinement confirmed. Added the confirmed defaults (section 7), image URL rule (section 6) and `IAssetStore.read()` (section 11). No helper files in the core. |
 | 2026-12-16 | Phase 2 review: drafts can be resumed. Added `IDocumentStore`, `documentStore` config and the filler's `[documentId]` and `[document]` inputs (sections 5 and 11). When drafts are saved is decided in phase 4. |
 | 2026-12-16 | Drafts save automatically and through a **Save draft** button (section 9). |
+| 2026-12-17 | Phase 3 start: element views, phase 3 config options, missing-store behaviour and `hasUnsavedChanges` (sections 5 and 6); `visibleWhen` and imported page sizes (section 6); designer layout, adding elements, defaults, shortcuts, movable areas, tab order and Generate from data (section 8); no helper files in the Angular code and the generic components (section 15). |
+| 2026-12-21 | Phase 3 review: the palette drag shows the element where it will land (section 8); one spec per class and shared test setup in `src/lib/testing/` (section 2). |
+| 2026-12-21 | Phase 3 review: host upload limit and file checks for every upload (sections 5 and 7). |
+| 2026-12-21 | Phase 3 review: an element stays inside its movable area (section 8). |
+| 2026-12-21 | Phase 3 review: `shownValue` on property descriptors; a text border style starts at 1 pt (section 6). |
+| 2026-12-21 | Phase 3 review: imported page images keep their proportions (section 6). |
+| 2026-12-21 | Phase 3 review: clicked palette items stack below the lowest element (section 8). |
+| 2026-12-21 | Phase 3 review: optional `currency` on field definitions (section 6). |
+| 2026-12-22 | Phase 3 review: the demo's Designer page keeps the open template in the URL; abstract base classes and error classes in the one-spec rule (sections 2 and 15). |

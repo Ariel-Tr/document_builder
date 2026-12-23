@@ -1,0 +1,45 @@
+@if (selection.single(); as element) {
+	<doc-element-properties [element]="element" />
+} @else if (selection.elements().length > 1) {
+	<header class="head row space-between">
+		<h3>
+			{{ 'designer.selection.count' | docTranslate: { count: selection.elements().length } }}
+		</h3>
+		<div class="row actions">
+			<button
+				doc-icon-button
+				icon="docCopy"
+				[label]="'designer.actions.duplicate' | docTranslate"
+				(click)="actions.duplicateSelection()"
+			></button>
+			<button
+				doc-icon-button
+				icon="docBringForward"
+				[label]="'designer.actions.forward' | docTranslate"
+				(click)="actions.reorder(1)"
+			></button>
+			<button
+				doc-icon-button
+				icon="docSendBackward"
+				[label]="'designer.actions.backward' | docTranslate"
+				(click)="actions.reorder(-1)"
+			></button>
+			<button
+				doc-icon-button
+				icon="docTrash"
+				[label]="'designer.actions.delete' | docTranslate"
+				(click)="actions.deleteSelection()"
+			></button>
+			<button
+				doc-icon-button
+				icon="docClose"
+				tooltip="end"
+				[label]="'designer.actions.deselect' | docTranslate"
+				(click)="selection.clear()"
+			></button>
+		</div>
+	</header>
+	<p class="note">{{ 'designer.selection.hint' | docTranslate }}</p>
+} @else {
+	<doc-document-settings />
+}

@@ -1,0 +1,108 @@
+// The designer fills the box the host gives it. Panels become drawers when the
+// designer itself is narrow, whatever the window size (a container query).
+:host {
+	container: designer / inline-size;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	min-block-size: 32rem;
+	overflow: hidden;
+}
+
+.workspace {
+	position: relative;
+	display: grid;
+	flex: 1;
+	grid-template-columns: 16rem minmax(0, 1fr) 19rem;
+	min-block-size: 0;
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+	overflow: auto;
+	background-color: var(--doc-surface);
+
+	&.left {
+		border-inline-end: 1px solid var(--doc-border);
+	}
+
+	&.right {
+		border-inline-start: 1px solid var(--doc-border);
+	}
+}
+
+doc-designer-canvas {
+	min-block-size: 0;
+
+	&:focus {
+		outline: none;
+	}
+}
+
+.banner {
+	margin: 0;
+	padding: var(--doc-space-2) var(--doc-space-4);
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--doc-text);
+	background-color: var(--doc-surface-alt);
+	border-block-end: 1px solid var(--doc-border);
+}
+
+.state {
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+	padding: var(--doc-space-6);
+	text-align: center;
+}
+
+@container designer (max-width: 1000px) {
+	.workspace {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.panel {
+		position: absolute;
+		inset-block: 0;
+		z-index: 5;
+		inline-size: min(20rem, 85%);
+		visibility: hidden;
+
+		&.left {
+			inset-inline-start: -21rem;
+		}
+
+		&.right {
+			inset-inline-end: -21rem;
+		}
+
+		&.open {
+			visibility: visible;
+
+			&.left {
+				inset-inline-start: 0;
+			}
+
+			&.right {
+				inset-inline-end: 0;
+			}
+		}
+	}
+
+	doc-designer-canvas {
+		grid-column: 1;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.panel {
+		transition:
+			inset-inline-start 0.2s ease,
+			inset-inline-end 0.2s ease,
+			visibility 0.2s;
+	}
+}

@@ -1,0 +1,32 @@
+<input
+	type="color"
+	class="swatch"
+	[class.empty]="value() === null"
+	[value]="swatch()"
+	[attr.aria-label]="label()"
+	[disabled]="disabled()"
+	(input)="onSwatchInput($event)"
+	(change)="editEnd.emit()"
+/>
+<input
+	type="text"
+	class="hex mono"
+	spellcheck="false"
+	autocomplete="off"
+	[attr.id]="fieldId()"
+	[attr.aria-label]="label()"
+	[value]="value() ?? ''"
+	[placeholder]="'common.none' | docTranslate"
+	[disabled]="disabled()"
+	(change)="onHexChange($event)"
+/>
+@if (nullable() && value() !== null) {
+	<button
+		doc-icon-button
+		icon="docClose"
+		tooltip="end"
+		[label]="'common.noColor' | docTranslate"
+		[disabled]="disabled()"
+		(click)="clear()"
+	></button>
+}

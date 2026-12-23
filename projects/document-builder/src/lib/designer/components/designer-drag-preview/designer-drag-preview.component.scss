@@ -1,0 +1,22 @@
+// Drawn at the element's real size in mm and scaled to the zoom, like a page.
+.preview {
+	position: fixed;
+	z-index: 20;
+	box-sizing: border-box;
+	color-scheme: light;
+	background-color: var(--doc-page);
+	outline: calc(1px / var(--doc-zoom)) dashed var(--doc-accent);
+	opacity: 0.8;
+	transform-origin: 0 0;
+	pointer-events: none;
+
+	// Away from a page, letting go adds nothing.
+	&.away {
+		opacity: 0.45;
+	}
+}
+
+.view {
+	inline-size: 100%;
+	block-size: 100%;
+}

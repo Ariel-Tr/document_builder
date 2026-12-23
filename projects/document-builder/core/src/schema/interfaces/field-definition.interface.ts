@@ -9,4 +9,9 @@ export interface IFieldDefinition {
 	readonly type: FieldType;
 	/** A sample value for previews in the designer. */
 	readonly example?: string | number | boolean;
+	/**
+	 * ISO 4217 code such as `EUR`, for `currency` fields. A Data field element made from
+	 * the field formats its value in this currency.
+	 */
+	readonly currency?: string;
 }

@@ -1,0 +1,14 @@
+<div class="signature" [style.color]="common().color">
+	<div class="ink">
+		@if (imageUrl(); as url) {
+			<img [src]="url" alt="" />
+		}
+	</div>
+	<div class="line"></div>
+	<div class="caption">
+		<span>{{ caption() }}</span>
+		@if (dateText(); as date) {
+			<span>{{ date }}</span>
+		}
+	</div>
+</div>

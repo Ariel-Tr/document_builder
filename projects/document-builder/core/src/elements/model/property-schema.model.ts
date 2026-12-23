@@ -22,11 +22,42 @@ export class PropertySchema<P extends ElementProps> {
 			byKey.set(descriptor.key, descriptor);
 		}
 
+		for (const descriptor of descriptors) {
+			const condition = descriptor.visibleWhen;
+
+			if (condition && !byKey.has(condition.key)) {
+				throw new Error(
+					`Property "${descriptor.key}" depends on "${condition.key}", which isn't described.`,
+				);
+			}
+		}
+
 		this.byKey = byKey;
+	}
+
+	/** Whether the panel shows `descriptor` for an element whose props are `props`. */
+	static isVisible(
+		descriptor: IPropertyDescriptor,
+		props: Readonly<Record<string, unknown>>,
+	): boolean {
+		const condition = descriptor.visibleWhen;
+
+		if (!condition) {
+			return true;
+		}
+
+		const value = props[condition.key];
+
+		return condition.values.some((allowed) => allowed === value);
 	}
 
 	descriptor(key: string): IPropertyDescriptor | undefined {
 		return this.byKey.get(key);
+	}
+
+	/** The descriptors the panel shows for `props`, in order. */
+	visible(props: P): readonly IPropertyDescriptor[] {
+		return this.descriptors.filter((descriptor) => PropertySchema.isVisible(descriptor, props));
 	}
 
 	defaults(): P {
@@ -47,6 +78,36 @@ export class PropertySchema<P extends ElementProps> {
 		const defined = Object.entries(patch).filter(([, value]) => value !== undefined);
 
 		return this.sanitise({ ...current, ...Object.fromEntries(defined) });
+	}
+
+	/**
+	 * `patch` plus the `shownValue` of each property the patch shows while that property
+	 * still holds its default. Properties the patch sets itself are left as they are.
+	 */
+	withShownValues(
+		current: P,
+		patch: Readonly<Record<string, PropertyValue | undefined>>,
+	): Record<string, PropertyValue | undefined> {
+		const next = this.merge(current, patch);
+		const completed: Record<string, PropertyValue | undefined> = { ...patch };
+
+		for (const descriptor of this.descriptors) {
+			const { key, shownValue } = descriptor;
+			const appears =
+				!PropertySchema.isVisible(descriptor, current) &&
+				PropertySchema.isVisible(descriptor, next);
+
+			if (
+				shownValue !== undefined &&
+				appears &&
+				!Object.hasOwn(patch, key) &&
+				current[key] === descriptor.defaultValue
+			) {
+				completed[key] = shownValue;
+			}
+		}
+
+		return completed;
 	}
 
 	private sanitiseValue(descriptor: IPropertyDescriptor, value: unknown): PropertyValue {

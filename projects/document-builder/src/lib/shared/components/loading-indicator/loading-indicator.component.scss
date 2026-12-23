@@ -1,0 +1,32 @@
+@use '../../../../../styles/layout.mixins' as layout;
+
+:host {
+	@include layout.row();
+	justify-content: center;
+	padding: var(--doc-space-5);
+	color: var(--doc-text-muted);
+}
+
+.spinner {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	border: 2px solid var(--doc-border);
+	border-block-start-color: var(--doc-accent);
+	border-radius: 50%;
+}
+
+.label {
+	font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.spinner {
+		animation: doc-spin 0.8s linear infinite;
+	}
+}
+
+@keyframes doc-spin {
+	to {
+		rotate: 1turn;
+	}
+}

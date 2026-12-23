@@ -1,0 +1,10 @@
+<div class="frame" [style]="frameStyle()">
+	@if (url(); as url) {
+		<img [src]="url" alt="" [style.object-fit]="objectFit()" />
+	} @else if (mode() === 'design') {
+		<div class="empty">
+			<ng-icon name="docImage" size="1.5rem" aria-hidden="true" />
+			<span>{{ emptyKey() | docTranslate }}</span>
+		</div>
+	}
+</div>

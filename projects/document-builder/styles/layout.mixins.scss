@@ -2,6 +2,11 @@
 	display: flex;
 	align-items: center;
 	gap: $gap;
+
+	// An icon next to long text keeps its size.
+	> ng-icon {
+		flex-shrink: 0;
+	}
 }
 
 @mixin column($gap: var(--doc-space-2)) {

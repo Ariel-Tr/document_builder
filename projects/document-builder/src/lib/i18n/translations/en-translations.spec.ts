@@ -21,6 +21,7 @@ import {
 	UpdateTemplateCommand,
 	WatermarkElement,
 } from 'document-builder/core';
+import { PROPERTY_GROUPS } from '../../designer/data/property-groups.data';
 import EN_TRANSLATIONS from './en.json';
 
 /** Every label key the core hands to the UI. */
@@ -63,12 +64,51 @@ function coreLabelKeys(): string[] {
 	];
 }
 
+/** Option labels are `<labelKey>.<option>`, for every select in the properties panel. */
+function optionLabelKeys(): string[] {
+	return [
+		...BUILT_IN_ELEMENT_DEFINITIONS.flatMap((definition) => definition.schema.descriptors),
+		...COMMON_PROPERTY_DESCRIPTORS,
+	].flatMap((descriptor) =>
+		(descriptor.options ?? []).map((option) => `${descriptor.labelKey}.${option}`),
+	);
+}
+
+/** Keys the designer builds from a prefix and a value. */
+function designerKeys(): string[] {
+	const imageSources =
+		BUILT_IN_ELEMENT_DEFINITIONS.find(
+			(definition) => definition.type === 'image',
+		)?.schema.descriptors.find((descriptor) => descriptor.key === 'source')?.options ?? [];
+
+	return [
+		...PROPERTY_GROUPS.map((group) => `designer.group.${group}`),
+		...imageSources.map((source) => `designer.image.empty.${source}`),
+		...['empty', 'invalid'].map((state) => `designer.barcode.${state}`),
+		...['a4', 'letter', 'custom'].map((format) => `designer.page.format.${format}`),
+		...['portrait', 'landscape'].map((side) => `designer.page.orientation.${side}`),
+		...['x', 'y', 'width', 'height'].map((key) => `designer.rect.${key}`),
+	];
+}
+
 describe('English translations', () => {
 	it('have text for every label the core uses', () => {
 		const dictionary: Readonly<Record<string, string>> = EN_TRANSLATIONS;
 		const missing = coreLabelKeys().filter((key) => !(key in dictionary));
 
 		expect(missing).toEqual([]);
+	});
+
+	it('have text for every select option', () => {
+		const dictionary: Readonly<Record<string, string>> = EN_TRANSLATIONS;
+
+		expect(optionLabelKeys().filter((key) => !(key in dictionary))).toEqual([]);
+	});
+
+	it('have text for the keys the designer builds', () => {
+		const dictionary: Readonly<Record<string, string>> = EN_TRANSLATIONS;
+
+		expect(designerKeys().filter((key) => !(key in dictionary))).toEqual([]);
 	});
 
 	it('have no empty text', () => {

@@ -1,0 +1,17 @@
+<input
+	#box
+	type="number"
+	inputmode="decimal"
+	[attr.id]="fieldId()"
+	[attr.aria-label]="label()"
+	[attr.min]="min()"
+	[attr.max]="max()"
+	[attr.step]="step()"
+	[disabled]="disabled()"
+	(input)="onInput()"
+	(blur)="onBlur()"
+	(keydown.enter)="onBlur()"
+/>
+@if (unit(); as unit) {
+	<span class="unit" aria-hidden="true">{{ unit }}</span>
+}

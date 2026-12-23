@@ -1,0 +1,43 @@
+<doc-dialog
+	[open]="open()"
+	[heading]="'designer.versions.title' | docTranslate"
+	(closed)="closed.emit()"
+>
+	@if (loading() || editor.loading()) {
+		<doc-loading-indicator />
+	} @else {
+		@if (editor.hasUnsavedChanges()) {
+			<p class="muted">{{ 'designer.versions.unsavedWarning' | docTranslate }}</p>
+		}
+		<ol class="versions column">
+			@for (version of versions().slice().reverse(); track version.version) {
+				<li class="version row space-between">
+					<span class="column details">
+						<span class="name">
+							{{
+								'designer.versions.version'
+									| docTranslate: { number: version.version }
+							}}
+							@if (isLatest(version)) {
+								<span class="latest">{{
+									'designer.versions.latest' | docTranslate
+								}}</span>
+							}
+						</span>
+						<span class="meta">{{ version.name }} · {{ savedAt(version) }}</span>
+					</span>
+					@if (!isLatest(version)) {
+						<button type="button" class="secondary" (click)="restore(version)">
+							{{ 'designer.versions.restore' | docTranslate }}
+						</button>
+					}
+				</li>
+			} @empty {
+				<li class="muted">{{ 'designer.versions.none' | docTranslate }}</li>
+			}
+		</ol>
+		@if (editor.error(); as error) {
+			<p class="error" role="alert">{{ error | docTranslate }}</p>
+		}
+	}
+</doc-dialog>

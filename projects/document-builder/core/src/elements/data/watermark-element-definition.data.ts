@@ -22,6 +22,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'text',
 			labelKey: 'property.text',
+			visibleWhen: { key: 'content', values: ['text'] },
 			group: 'content',
 			editor: 'multiline',
 			defaultValue: '',
@@ -29,6 +30,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'assetId',
 			labelKey: 'property.assetId',
+			visibleWhen: { key: 'content', values: ['image'] },
 			group: 'content',
 			editor: 'asset',
 			nullable: true,
@@ -37,6 +39,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'fontFamily',
 			labelKey: 'property.fontFamily',
+			visibleWhen: { key: 'content', values: ['text'] },
 			group: 'text',
 			editor: 'select',
 			options: ['sans', 'serif', 'mono'],
@@ -45,6 +48,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'fontSize',
 			labelKey: 'property.fontSize',
+			visibleWhen: { key: 'content', values: ['text'] },
 			group: 'text',
 			editor: 'number',
 			min: 8,
@@ -55,6 +59,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'fontWeight',
 			labelKey: 'property.fontWeight',
+			visibleWhen: { key: 'content', values: ['text'] },
 			group: 'text',
 			editor: 'select',
 			options: ['normal', 'medium', 'semibold', 'bold'],
@@ -71,6 +76,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'tileGap',
 			labelKey: 'property.tileGap',
+			visibleWhen: { key: 'layout', values: ['tiled'] },
 			group: 'layout',
 			editor: 'number',
 			min: 0,
@@ -89,6 +95,7 @@ export const WATERMARK_ELEMENT_DEFINITION = new ElementDefinition<
 		{
 			key: 'pageIds',
 			labelKey: 'property.pageIds',
+			visibleWhen: { key: 'pageScope', values: ['selected'] },
 			group: 'layout',
 			editor: 'pages',
 			defaultValue: [],

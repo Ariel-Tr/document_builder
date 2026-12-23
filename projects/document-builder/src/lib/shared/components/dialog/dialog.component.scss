@@ -1,0 +1,24 @@
+dialog {
+	max-inline-size: min(36rem, calc(100vw - 2rem));
+	max-block-size: calc(100vh - 2rem);
+	padding: 0;
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-border);
+	border-radius: var(--doc-radius);
+
+	// A veil in the background colour: dark in dark mode, light in light mode.
+	&::backdrop {
+		background-color: color-mix(in srgb, var(--doc-bg) 80%, transparent);
+	}
+}
+
+.panel {
+	gap: var(--doc-space-4);
+	padding: var(--doc-space-4) var(--doc-space-5) var(--doc-space-5);
+}
+
+.body {
+	gap: var(--doc-space-3);
+	overflow: auto;
+}

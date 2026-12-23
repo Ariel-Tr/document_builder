@@ -6,6 +6,8 @@
 export * from './lib/config/provide-document-builder';
 export * from './lib/config/interfaces/document-builder-config.interface';
 export * from './lib/config/data/document-builder-config.data';
+export * from './lib/config/interfaces/element-registration.interface';
+export * from './lib/config/interfaces/upload-config.interface';
 
 export * from './lib/theme/types/theme-mode.type';
 export * from './lib/theme/services/theme.service';
@@ -18,3 +20,12 @@ export * from './lib/i18n/pipes/translate.pipe';
 
 export * from './lib/shared/directives/doc-root.directive';
 export * from './lib/shared/icons/custom-icons';
+
+export * from './lib/assets/services/asset-url.service';
+
+export * from './lib/elements/types/element-view-mode.type';
+export * from './lib/elements/directives/element-view.directive';
+export * from './lib/elements/directives/element-box.directive';
+export * from './lib/elements/services/element-catalog.service';
+
+export * from './lib/designer/components/designer/designer.component';

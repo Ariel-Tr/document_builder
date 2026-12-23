@@ -1,0 +1,50 @@
+@if (!editor.hasStore) {
+	<div class="state column" role="alert">
+		<h2>{{ 'designer.error.setupTitle' | docTranslate }}</h2>
+		<p>{{ 'designer.error.noStore' | docTranslate }}</p>
+	</div>
+} @else if (editor.template()) {
+	<doc-designer-toolbar
+		[leftOpen]="leftOpen()"
+		[rightOpen]="rightOpen()"
+		(save)="save()"
+		(openVersions)="versionsOpen.set(true)"
+		(toggleLeft)="toggleLeft()"
+		(toggleRight)="toggleRight()"
+	/>
+	@if (editor.error(); as error) {
+		<p class="banner" role="alert">{{ error | docTranslate }}</p>
+	}
+	<div class="workspace">
+		<aside
+			class="panel left"
+			[class.open]="leftOpen()"
+			[attr.aria-label]="'designer.library.label' | docTranslate"
+		>
+			<doc-designer-library />
+		</aside>
+		<doc-designer-canvas />
+		<aside
+			class="panel right"
+			[class.open]="rightOpen()"
+			[attr.aria-label]="'designer.toolbar.properties' | docTranslate"
+		>
+			<doc-properties-panel />
+		</aside>
+	</div>
+	<doc-versions-dialog
+		[open]="versionsOpen()"
+		(closed)="versionsOpen.set(false)"
+		(restored)="saved.emit($event)"
+	/>
+	@if (paletteDrag.drag(); as drag) {
+		<doc-designer-drag-preview [drag]="drag" [origin]="origin()" />
+	}
+} @else if (editor.loading()) {
+	<doc-loading-indicator />
+} @else if (editor.error(); as error) {
+	<div class="state column" role="alert">
+		<p>{{ error | docTranslate }}</p>
+		<button type="button" (click)="retry()">{{ 'common.retry' | docTranslate }}</button>
+	</div>
+}
