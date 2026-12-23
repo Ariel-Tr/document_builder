@@ -37,7 +37,7 @@ None yet.
 
 | Date | Commit | Change |
 |---|---|---|
-| 2026-12-23 | docs commit | Issue opened; this file, the features index and `DESIGN.md` section 11 |
+| 2026-12-23 | `5793575` | Issue opened; this file, the features index and `DESIGN.md` section 11 |
 
 ## Open questions
 

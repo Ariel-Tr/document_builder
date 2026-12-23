@@ -73,16 +73,17 @@ Acceptance criteria:
 
 | Date | Commit | Change |
 |---|---|---|
-| 2026-12-23 | `4414716` | Phase started: scope copied from the issue; ticket 3 marked done with its last open questions answered |
-| 2026-12-23 | `5930f32` | Start answers recorded in `DESIGN.md` sections 5, 9, 10 and 15 |
-| 2026-12-23 | `3cc3ff1` | Page geometry, snapping, and the move and resize interactions moved to `src/lib/shared/` for the filler; `DESIGN.md` section 15 |
-| 2026-12-23 | `597d2f9` | Shared parts for the filler: `doc-bottom-sheet` (the dialog and the sheet share a `ModalDirective` base), `PageZoom`, handle styles in `styles/handle.mixins.scss`, the `docMove` icon; `documentStore` and `deviceConfirmation` in the config |
-| 2026-12-23 | `2982c7b` | `<doc-filler>`: filling on the page and in bottom sheets, the signing pad and dialog with device confirmation, movable elements, drafts with autosave, the required counter and Complete; uploads can be checked against a lower limit (filler images); `IPageSize` replaced by the core's `IPageDimensions`; `FillerTestBed` and canvas, `matchMedia` and signature stubs in `src/lib/testing/` |
-| 2026-12-23 | `6f174e6` | Fixes from the browser check: `[documentId]` naming the open document doesn't reload it; a date the document refuses (a five-digit year) clears the field, and date inputs stop at 9999-12-31; the move grip shows its whole icon |
-| 2026-12-23 | `e20562e` | Demo Filler page: `?template=` starts a document with the sample data, `?document=` opens a saved draft or document, and lists of templates and saved documents; an in-memory document store; a WebAuthn device check that registers this device on first use. The sample schema and template query param moved to the demo's `data/` folder |
-| 2026-12-23 | `721058c` | Key files, open questions for review; ticket 4 in review |
-| 2026-12-23 | `3af4e27` | Review answers recorded here and in `DESIGN.md` sections 5, 9 and 10; the demo's **Forget this device** button clears the stored credential, so the next signature registers again |
-| 2026-12-23 | wcag commit | WCAG 2.2 AA audit and fixes: the grip opens a **Move** panel (new generic `doc-popover`) with 24 px buttons for moving and resizing; movable elements join the tab order in reading order; signature and image buttons say when they're signed or chosen, and the signed image is named; phone sheet buttons are described by the value; a refused date says why; focus moves to the completion date after Complete; the toolbar wraps at 320 px; the date placeholder meets 4.5:1 |
+| 2026-12-23 | `9cf5774` | Phase started: scope copied from the issue; ticket 3 marked done with its last open questions answered |
+| 2026-12-23 | `935af12` | Start answers recorded in `DESIGN.md` sections 5, 9, 10 and 15 |
+| 2026-12-23 | `e0a6bc1` | Page geometry, snapping, and the move and resize interactions moved to `src/lib/shared/` for the filler; `DESIGN.md` section 15 |
+| 2026-12-23 | `9528fb3` | Shared parts for the filler: `doc-bottom-sheet` (the dialog and the sheet share a `ModalDirective` base), `PageZoom`, handle styles in `styles/handle.mixins.scss`, the `docMove` icon; `documentStore` and `deviceConfirmation` in the config |
+| 2026-12-23 | `d88a833` | `<doc-filler>`: filling on the page and in bottom sheets, the signing pad and dialog with device confirmation, movable elements, drafts with autosave, the required counter and Complete; uploads can be checked against a lower limit (filler images); `IPageSize` replaced by the core's `IPageDimensions`; `FillerTestBed` and canvas, `matchMedia` and signature stubs in `src/lib/testing/` |
+| 2026-12-23 | `5bcf9c6` | Fixes from the browser check: `[documentId]` naming the open document doesn't reload it; a date the document refuses (a five-digit year) clears the field, and date inputs stop at 9999-12-31; the move grip shows its whole icon |
+| 2026-12-23 | `cde3fd6` | Demo Filler page: `?template=` starts a document with the sample data, `?document=` opens a saved draft or document, and lists of templates and saved documents; an in-memory document store; a WebAuthn device check that registers this device on first use. The sample schema and template query param moved to the demo's `data/` folder |
+| 2026-12-23 | `3ef1e95` | Key files, open questions for review; ticket 4 in review |
+| 2026-12-23 | `8bcb9d0` | Review answers recorded here and in `DESIGN.md` sections 5, 9 and 10; the demo's **Forget this device** button clears the stored credential, so the next signature registers again |
+| 2026-12-23 | `1436fc5` | WCAG 2.2 AA audit and fixes: the grip opens a **Move** panel (new generic `doc-popover`) with 24 px buttons for moving and resizing; movable elements join the tab order in reading order; signature and image buttons say when they're signed or chosen, and the signed image is named; phone sheet buttons are described by the value; a refused date says why; focus moves to the completion date after Complete; the toolbar wraps at 320 px; the date placeholder meets 4.5:1 |
+| 2026-12-23 | docs commit | Rebased onto `develop` after #12: the demo header keeps the Filler link and gets the theme toggle; commit hashes above updated |
 
 ## Open questions
 
@@ -141,8 +142,8 @@ runs because every run reused one tab, which kept emulation and input state from
 with a fresh tab per run, a bare page, the previous commit and this branch all pinch in 4 of 4
 runs. Pinch zoom still needs a check on a real phone.
 
-Both this branch and PR #12 (theme toggle) change `projects/demo/src/app/app.component.html` and
-`docs/features/README.md`; whichever merges second needs a small conflict fix.
+Rebased onto `develop` after PR #12 (theme toggle) merged: the demo header has the Filler link and
+the theme toggle, and `DESIGN.md` and the features index keep both branches' rows.
 
 Answered at the start (2026-12-23), every recommendation taken; recorded in `DESIGN.md`:
 
