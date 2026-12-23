@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Issue | [#3 Phase 3: Designer](https://github.com/Ariel-Tr/document_builder/issues/3) |
-| Branch | `feature/ticket-3-designer` |
-| Status | In review |
+| Branch | `feature/ticket-3-designer` ([PR #10](https://github.com/Ariel-Tr/document_builder/pull/10), merged) |
+| Status | Done |
 
 ## Goal
 
@@ -110,29 +110,25 @@ npm start         # demo on http://localhost:4200, then open Designer
 | 2026-12-22 | `70aced8` | Core: one spec per template command |
 | 2026-12-22 | `59f66dd` | Core: one spec per built-in element |
 | 2026-12-22 | `2b1c61d` | Core: specs for the stores, ID and date helpers, QR parts and `provideDocumentBuilder` |
-| 2026-12-22 | docs commit | Review answers, new open questions, key files |
+| 2026-12-22 | `7afae9e` | Review answers, new open questions, key files |
+| 2026-12-23 | merge `5f45126` | PR #10 merged into `develop`; the last open questions kept as built |
 
 ## Open questions
 
-For review (2026-12-22). Each has a recommendation; "yes" keeps it as built.
+None open. Still to check by hand in a browser: a palette drag in the demo (the drag fix wasn't
+run in a browser during the phase), and PDF import (the demo has no `PageRasterizer`; the
+`PageImportService` spec covers PDF pages with a test rasterizer).
 
-1. **Stacking when every page is full.** A clicked element goes below the lowest element, then on
-   the next page, then on a new page. When the page limit stops a new page, it lands at its type's
-   default spot on the active page, which can overlap. Keep?
-2. **The drag fix wasn't checked in a browser.** The Chrome extension wasn't connected, so the cause
-   ("label stuck to pointer") wasn't reproduced. The fix listens for the release anywhere in the
-   document, cancels on a missed release, Escape or a window blur, and a regression test releases
-   on another element. Please check a palette drag in the demo.
-3. **Rotated elements in a bounded area.** Resizing or moving keeps the unrotated box inside the
-   page or the movable area, so the corners of a rotated element can still reach past the edge.
-   Keep?
-4. **Files without a MIME type or extension.** A file is accepted when its content matches an
-   allowed format and its MIME type and extension, when present, agree. Keep?
-5. **Demo history.** Back and Forward change `?template=` and open that template without asking
-   about unsaved changes. Recommendation: keep for now; the demo is finished in ticket 6.
+Answered at merge (2026-12-23), all kept as built:
 
-Not checked yet: PDF import in the browser. The demo has no `PageRasterizer`; the
-`PageImportService` spec covers PDF pages with a test rasterizer.
+1. Stacking when every page is full: when the page limit stops a new page, a clicked element lands
+   at its type's default spot on the active page, even if that overlaps.
+2. Rotated elements in a bounded area: the unrotated box stays inside the page or movable area, so
+   the corners of a rotated element can reach past the edge.
+3. Files without a MIME type or extension: accepted when the content matches an allowed format and
+   the MIME type and extension, when present, agree.
+4. Demo history: Back and Forward open the template in `?template=` without asking about unsaved
+   changes. The demo is finished in ticket 6.
 
 Answered at review (2026-12-21); the changes are recorded in `DESIGN.md`:
 
