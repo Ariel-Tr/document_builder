@@ -1,0 +1,81 @@
+<div
+	class="sheet-frame"
+	[style.width.mm]="size().widthMm * scale()"
+	[style.height.mm]="size().heightMm * scale()"
+>
+	<div
+		#sheet
+		class="sheet"
+		[attr.data-page-id]="page().id"
+		[style.width.mm]="size().widthMm"
+		[style.height.mm]="size().heightMm"
+		[style.transform]="'scale(' + scale() + ')'"
+		[style.--doc-zoom]="scale()"
+		(pointermove)="onPointerMove($event)"
+		(pointerup)="onPointerUp()"
+		(pointercancel)="onPointerUp()"
+	>
+		@if (background(); as url) {
+			<img class="background" [src]="url" alt="" />
+		}
+		<div class="layer">
+			@for (watermark of below(); track watermark.id) {
+				<ng-container
+					*ngComponentOutlet="
+						viewOf(watermark);
+						inputs: {
+							element: watermark,
+							common: watermark.common,
+							props: watermark.props,
+							context: context(),
+						}
+					"
+				/>
+			}
+		</div>
+		@for (entry of entries(); track entry.element.id) {
+			<doc-filler-element
+				[element]="entry.element"
+				[common]="entry.common"
+				[props]="entry.element.props"
+				[context]="context()"
+				[value]="entry.value"
+				[layer]="entry.layer"
+				[missing]="entry.missing && editable()"
+				[editable]="editable()"
+				(gestureStart)="startGesture($event)"
+				(nudged)="nudge(entry.element, $event)"
+			/>
+		}
+		<div class="layer" [style.z-index]="topLayer()">
+			@for (watermark of above(); track watermark.id) {
+				<ng-container
+					*ngComponentOutlet="
+						viewOf(watermark);
+						inputs: {
+							element: watermark,
+							common: watermark.common,
+							props: watermark.props,
+							context: context(),
+						}
+					"
+				/>
+			}
+		</div>
+		@for (guide of guides(); track $index) {
+			@if (guide.axis === 'x') {
+				<div
+					class="guide vertical"
+					[style.left.mm]="guide.position"
+					[style.z-index]="topLayer()"
+				></div>
+			} @else {
+				<div
+					class="guide horizontal"
+					[style.top.mm]="guide.position"
+					[style.z-index]="topLayer()"
+				></div>
+			}
+		}
+	</div>
+</div>

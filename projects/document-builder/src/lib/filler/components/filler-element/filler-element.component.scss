@@ -1,0 +1,168 @@
+@use '../../../../../styles/handle.mixins' as handle;
+
+// Sizes that should keep their screen size divide by --doc-zoom (set on the page). The page
+// is always white with `color-scheme: light`, so the text tokens resolve to their light
+// values here, and outlines use the accent token.
+:host {
+	display: contents;
+}
+
+.frame {
+	--line: calc(1px / var(--doc-zoom, 1));
+
+	&.movable {
+		outline: var(--line) dashed color-mix(in srgb, var(--doc-accent) 45%, transparent);
+	}
+
+	&.missing {
+		outline: calc(2px / var(--doc-zoom, 1)) solid var(--doc-accent);
+		outline-offset: var(--line);
+	}
+
+	&:focus-within {
+		outline: calc(3px / var(--doc-zoom, 1)) solid var(--doc-accent);
+		outline-offset: calc(2px / var(--doc-zoom, 1));
+	}
+
+	&.body-moves {
+		cursor: move;
+		touch-action: none;
+	}
+}
+
+.view {
+	inline-size: 100%;
+	block-size: 100%;
+	pointer-events: none;
+
+	&.hidden {
+		visibility: hidden;
+	}
+}
+
+// Inputs and buttons cover the element. They stay see-through over the view until they
+// are used, so the page shows the formatted value.
+.control {
+	position: absolute;
+	inset: 0;
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background-color: transparent;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: none;
+	}
+}
+
+.text-control {
+	resize: none;
+	overflow: hidden;
+	cursor: text;
+
+	&:not(:focus) {
+		opacity: 0;
+	}
+
+	&:focus {
+		background-color: var(--doc-page);
+	}
+}
+
+.date-control {
+	font: inherit;
+	font-size: 10pt;
+	color-scheme: light;
+	cursor: text;
+
+	&:not(:focus) {
+		opacity: 0;
+	}
+
+	&:focus {
+		color: var(--doc-text);
+		background-color: var(--doc-page);
+	}
+}
+
+.target {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--doc-text-muted);
+}
+
+.hint {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1mm;
+	font-size: 9pt;
+	color: var(--doc-text-muted);
+	--ng-icon__size: 6mm;
+}
+
+.remove {
+	position: absolute;
+	inset: 1mm 1mm auto auto;
+	background-color: var(--doc-page);
+	color: var(--doc-text);
+}
+
+.note {
+	position: absolute;
+	inset: auto 0 0;
+	margin: 0;
+	padding: 1mm;
+	font-size: 8pt;
+	line-height: 1.3;
+	color: var(--doc-text-muted);
+	background-color: color-mix(in srgb, var(--doc-page) 85%, transparent);
+}
+
+.grip {
+	position: absolute;
+	inset: calc(-30px / var(--doc-zoom, 1)) auto auto 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: calc(24px / var(--doc-zoom, 1));
+	block-size: calc(24px / var(--doc-zoom, 1));
+	padding: 0;
+	color: var(--doc-text);
+	background-color: var(--doc-page);
+	border: calc(1.5px / var(--doc-zoom, 1)) solid var(--doc-accent);
+	border-radius: calc(4px / var(--doc-zoom, 1));
+	cursor: move;
+	touch-action: none;
+	--ng-icon__size: calc(16px / var(--doc-zoom, 1));
+
+	&:focus-visible {
+		outline: calc(2px / var(--doc-zoom, 1)) solid var(--doc-accent);
+		outline-offset: calc(2px / var(--doc-zoom, 1));
+	}
+}
+
+.handle {
+	@include handle.resize-handle();
+	visibility: hidden;
+	touch-action: none;
+}
+
+.frame:hover .handle,
+.frame:focus-within .handle {
+	visibility: visible;
+}
+
+// Touch screens have no hover, so the handles always show there.
+@media (hover: none) {
+	.handle {
+		visibility: visible;
+	}
+}

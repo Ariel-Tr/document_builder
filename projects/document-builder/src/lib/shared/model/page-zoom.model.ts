@@ -1,4 +1,4 @@
-import { IPageSize } from '../interfaces/page-size.interface';
+import { IPageDimensions } from 'document-builder/core';
 import { IViewArea } from '../interfaces/view-area.interface';
 import { ZoomSetting } from '../types/zoom-setting.type';
 
@@ -20,7 +20,7 @@ export class PageZoom {
 	 */
 	static scale(
 		zoom: ZoomSetting,
-		pages: readonly IPageSize[],
+		pages: readonly IPageDimensions[],
 		area: IViewArea,
 		paddingPx: number,
 	): number {

@@ -1,0 +1,88 @@
+<dialog
+	#dialog
+	[class.compact]="compact()"
+	[attr.aria-labelledby]="headingId"
+	(cancel)="onCancel($event)"
+	(click)="onClick($event)"
+>
+	<div class="panel column">
+		<header class="row space-between">
+			<div class="column heading">
+				<h2 [id]="headingId">{{ heading() }}</h2>
+				@if (role(); as role) {
+					<p class="muted">{{ role }}</p>
+				}
+			</div>
+			<button
+				doc-icon-button
+				icon="docClose"
+				tooltip="end"
+				[label]="'common.close' | docTranslate"
+				(click)="closed.emit()"
+			></button>
+		</header>
+		@if (turnHint()) {
+			<p class="hint row" role="status">
+				<ng-icon name="docInfo" aria-hidden="true" />
+				{{ 'filler.signature.turn' | docTranslate }}
+			</p>
+		}
+		@if (element(); as element) {
+			<doc-signature-pad
+				[drawing]="drawing()"
+				[revision]="revision()"
+				[widthMm]="size().widthMm"
+				[heightMm]="size().heightMm"
+				[color]="element.common.color"
+				[inkWidth]="element.props.inkWidth"
+				[label]="'filler.signature.pad' | docTranslate"
+				(drawn)="onDrawn()"
+			/>
+		}
+		@if (blockedKey(); as key) {
+			<p class="message" role="alert">{{ key | docTranslate }}</p>
+		}
+		@switch (plan()?.kind) {
+			@case ('unconfirmed') {
+				<p class="muted small">{{ 'filler.signature.unconfirmedNote' | docTranslate }}</p>
+			}
+			@case ('confirm') {
+				<p class="muted small">{{ 'filler.signature.confirmNote' | docTranslate }}</p>
+			}
+		}
+		@if (message(); as message) {
+			<p class="message" role="alert">{{ message | docTranslate }}</p>
+		}
+		@if (busy()) {
+			<p class="muted small" role="status">{{ 'filler.signature.signing' | docTranslate }}</p>
+		}
+		<div class="actions row space-between">
+			<div class="row">
+				<button
+					type="button"
+					class="ghost"
+					[disabled]="isEmpty() || busy()"
+					(click)="clear()"
+				>
+					{{ 'filler.signature.clear' | docTranslate }}
+				</button>
+				<button
+					type="button"
+					class="ghost"
+					[disabled]="!canUndo() || busy()"
+					(click)="undo()"
+				>
+					{{ 'filler.signature.undo' | docTranslate }}
+				</button>
+			</div>
+			<div class="row">
+				<button type="button" class="secondary" (click)="closed.emit()">
+					{{ 'filler.signature.cancel' | docTranslate }}
+				</button>
+				<button type="button" [disabled]="!canSign()" (click)="sign()">
+					{{ 'filler.signature.sign' | docTranslate }}
+				</button>
+			</div>
+		</div>
+	</div>
+</dialog>

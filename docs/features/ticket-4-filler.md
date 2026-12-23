@@ -15,17 +15,17 @@ Build `<doc-filler>`, where a template is filled with data at runtime.
 Copied from the issue. Items are ticked as they land. The two draft items were added during the
 phase 2 review.
 
-- [ ] Render a pinned template version with host data and `{{tokens}}`
-- [ ] Inputs for editable fields, dates, filler-uploaded images
-- [ ] Our own signature pad (pointer events, stroke smoothing)
-- [ ] Device confirmation through `DeviceConfirmationProvider` (WebAuthn) with Off / Preferred /
+- [x] Render a pinned template version with host data and `{{tokens}}`
+- [x] Inputs for editable fields, dates, filler-uploaded images
+- [x] Our own signature pad (pointer events, stroke smoothing)
+- [x] Device confirmation through `DeviceConfirmationProvider` (WebAuthn) with Off / Preferred /
   Required per element
-- [ ] Filler-movable elements constrained to their designer-set area
-- [ ] Mobile: bottom sheet per input, full-screen signature pad, pinch zoom
-- [ ] Required validation and Complete; completed `FilledDocument` is immutable
-- [ ] Resume drafts: `[documentId]` loads a draft through the host's `IDocumentStore`
+- [x] Filler-movable elements constrained to their designer-set area
+- [x] Mobile: bottom sheet per input, full-screen signature pad, pinch zoom
+- [x] Required validation and Complete; completed `FilledDocument` is immutable
+- [x] Resume drafts: `[documentId]` loads a draft through the host's `IDocumentStore`
   (`DocumentRepository` in the core); `[document]` takes a draft the host passes in directly
-- [ ] Save drafts automatically as the user works and with a **Save draft** button, when the host
+- [x] Save drafts automatically as the user works and with a **Save draft** button, when the host
   provides a document store
 - [ ] WCAG 2.2 AA for the filler
 
@@ -42,7 +42,22 @@ Acceptance criteria:
 
 ## Key files
 
-None yet.
+- `projects/document-builder/src/lib/filler/components/filler/filler.component.ts`: `<doc-filler>`,
+  its inputs and outputs, Complete and the next-required jump
+- `projects/document-builder/src/lib/filler/services/filler-session.service.ts`: opening (draft or
+  new document, version pinning), every change, autosave, save and complete
+- `projects/document-builder/src/lib/filler/services/signing.service.ts`: the signing plan (Off,
+  Preferred, Required), the PNG, device confirmation and recording the signature
+- `projects/document-builder/src/lib/filler/components/filler-element/`: an element's view with its
+  input, file chooser, signing button or sheet button, and the grip and handles of movable elements
+- `projects/document-builder/src/lib/filler/components/filler-page/`: tab order, stacking, and the
+  move and resize gestures
+- `projects/document-builder/src/lib/filler/components/signature-dialog/` and `signature-pad/`: the
+  signing pad (`SignatureDrawing` in `filler/model/`)
+- `projects/document-builder/src/lib/filler/components/filler-input-sheet/`: inputs in a bottom
+  sheet on phones
+- `projects/document-builder/src/lib/testing/model/filler-test-bed.model.ts`: the filler's services
+  with in-memory stores, for specs
 
 ## Change log
 
@@ -51,7 +66,8 @@ None yet.
 | 2026-12-23 | `4414716` | Phase started: scope copied from the issue; ticket 3 marked done with its last open questions answered |
 | 2026-12-23 | `5930f32` | Start answers recorded in `DESIGN.md` sections 5, 9, 10 and 15 |
 | 2026-12-23 | `3cc3ff1` | Page geometry, snapping, and the move and resize interactions moved to `src/lib/shared/` for the filler; `DESIGN.md` section 15 |
-| 2026-12-23 | feat commit | Shared parts for the filler: `doc-bottom-sheet` (the dialog and the sheet share a `ModalDirective` base), `PageZoom`, handle styles in `styles/handle.mixins.scss`, the `docMove` icon; `documentStore` and `deviceConfirmation` in the config |
+| 2026-12-23 | `597d2f9` | Shared parts for the filler: `doc-bottom-sheet` (the dialog and the sheet share a `ModalDirective` base), `PageZoom`, handle styles in `styles/handle.mixins.scss`, the `docMove` icon; `documentStore` and `deviceConfirmation` in the config |
+| 2026-12-23 | filler commit | `<doc-filler>`: filling on the page and in bottom sheets, the signing pad and dialog with device confirmation, movable elements, drafts with autosave, the required counter and Complete; uploads can be checked against a lower limit (filler images); `IPageSize` replaced by the core's `IPageDimensions`; `FillerTestBed` and canvas, `matchMedia` and signature stubs in `src/lib/testing/` |
 
 ## Open questions
 

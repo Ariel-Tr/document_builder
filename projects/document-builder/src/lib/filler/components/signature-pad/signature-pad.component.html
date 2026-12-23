@@ -1,0 +1,10 @@
+<canvas
+	#canvas
+	role="img"
+	[attr.aria-label]="label()"
+	(pointerdown)="onPointerDown($event)"
+	(pointermove)="onPointerMove($event)"
+	(pointerup)="onPointerUp($event)"
+	(pointercancel)="onPointerUp($event)"
+></canvas>
+<span class="line" aria-hidden="true"></span>

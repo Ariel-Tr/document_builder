@@ -1,0 +1,113 @@
+<div
+	class="frame"
+	[docElementBox]="common()"
+	[style.z-index]="layer()"
+	[class.missing]="missing()"
+	[class.movable]="movable()"
+	[class.body-moves]="bodyMoves()"
+	[attr.data-element-id]="element().id"
+	(pointerdown)="onBodyPointerDown($event)"
+>
+	@if (view(); as view) {
+		<div class="view" [class.hidden]="editingText()" [style.opacity]="common().opacity">
+			<ng-container *ngComponentOutlet="view; inputs: viewInputs()" />
+		</div>
+	}
+	@switch (control()) {
+		@case ('text') {
+			<textarea
+				class="control text-control"
+				data-fill-target
+				[style]="textStyle()"
+				[value]="text()"
+				[attr.aria-label]="label()"
+				[attr.aria-required]="required()"
+				(focus)="editingText.set(true)"
+				(blur)="editingText.set(false)"
+				(input)="onText($event)"
+			></textarea>
+		}
+		@case ('date') {
+			<input
+				type="date"
+				class="control date-control"
+				data-fill-target
+				[value]="date()"
+				[attr.aria-label]="label()"
+				[attr.aria-required]="required()"
+				(change)="onDate($event)"
+				(click)="openPicker($event)"
+			/>
+		}
+		@case ('image') {
+			<button
+				type="button"
+				class="control target"
+				data-fill-target
+				[attr.aria-label]="'filler.image.action' | docTranslate: { label: label() }"
+				(click)="file.click()"
+			>
+				@if (!value()) {
+					<span class="hint">
+						<ng-icon name="docUpload" aria-hidden="true" />
+						{{ 'filler.image.add' | docTranslate }}
+					</span>
+				}
+			</button>
+			<input #file type="file" hidden [accept]="images.accept" (change)="onFile($event)" />
+			@if (value()) {
+				<button
+					doc-icon-button
+					class="remove"
+					icon="docTrash"
+					[label]="'filler.image.remove' | docTranslate"
+					(click)="removeImage()"
+				></button>
+			}
+		}
+		@case ('signature') {
+			<button
+				type="button"
+				class="control target"
+				data-fill-target
+				[attr.aria-label]="'filler.signature.action' | docTranslate: { label: label() }"
+				(click)="sign()"
+			></button>
+		}
+		@case ('sheet') {
+			<button
+				type="button"
+				class="control target"
+				data-fill-target
+				[attr.aria-label]="'filler.sheet.action' | docTranslate: { label: label() }"
+				(click)="openSheet()"
+			></button>
+		}
+		@case ('unavailable') {
+			@if (required()) {
+				<p class="note">{{ 'filler.needsStoreRequired' | docTranslate }}</p>
+			} @else {
+				<p class="note">{{ 'filler.needsStore' | docTranslate }}</p>
+			}
+		}
+	}
+	@if (movable()) {
+		<button
+			type="button"
+			class="grip"
+			[attr.aria-label]="'filler.move' | docTranslate: { label: label() }"
+			(pointerdown)="startGesture($event, 'move', null)"
+			(keydown)="onGripKeydown($event)"
+		>
+			<ng-icon name="docMove" aria-hidden="true" />
+		</button>
+		@for (handle of resizeHandles; track handle) {
+			<span
+				class="handle"
+				aria-hidden="true"
+				[attr.data-handle]="handle"
+				(pointerdown)="startGesture($event, 'resize', handle)"
+			></span>
+		}
+	}
+</div>

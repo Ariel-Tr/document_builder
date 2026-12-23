@@ -1,0 +1,21 @@
+<div
+	#scroll
+	class="scroll"
+	(touchstart)="onTouchStart($event)"
+	(touchmove)="onTouchMove($event)"
+	(touchend)="onTouchEnd($event)"
+	(touchcancel)="onTouchEnd($event)"
+>
+	<div class="pages column">
+		@for (page of pages(); track page.id; let index = $index, count = $count) {
+			<section
+				class="column page-block"
+				[attr.aria-label]="
+					'filler.page' | docTranslate: { number: index + 1, count: count }
+				"
+			>
+				<doc-filler-page [page]="page" />
+			</section>
+		}
+	</div>
+</div>

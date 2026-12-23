@@ -1,0 +1,49 @@
+:host {
+	display: block;
+}
+
+.toolbar {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--doc-space-2) var(--doc-space-4);
+	padding: var(--doc-space-1) var(--doc-space-3);
+	background-color: var(--doc-surface);
+	border-block-end: 1px solid var(--doc-border);
+}
+
+.group {
+	gap: var(--doc-space-1);
+	min-inline-size: 0;
+}
+
+.title {
+	margin-inline-start: var(--doc-space-1);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.status {
+	margin-inline-start: var(--doc-space-2);
+	font-size: 0.75rem;
+	white-space: nowrap;
+	color: var(--doc-text-muted);
+}
+
+.small {
+	padding: 0 var(--doc-space-2);
+	font-size: 0.75rem;
+}
+
+.zoom {
+	padding-block: var(--doc-space-1);
+	font-size: 0.875rem;
+}
+
+.end button {
+	padding-block: var(--doc-space-1);
+}
+
+.left ng-icon {
+	color: var(--doc-accent);
+}

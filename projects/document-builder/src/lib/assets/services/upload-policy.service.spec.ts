@@ -36,6 +36,36 @@ describe('UploadPolicyService', () => {
 		expect(check.rejections).toEqual([{ reason: 'size', names: ['big.png'] }]);
 	});
 
+	it('checks against a lower limit, never a higher one', async () => {
+		const policy = create(1);
+		const files = [
+			TestFile.of('png', 'small.png', 'image/png', 500 * 1024),
+			TestFile.of('png', 'medium.png', 'image/png', 600 * 1024),
+			TestFile.of('png', 'large.png', 'image/png', 1024 * 1024 + 1),
+		];
+
+		const lower = await policy.check(files, ['png'], 500 * 1024);
+		const higher = await policy.check(files, ['png'], 5 * 1024 * 1024);
+
+		expect(lower.accepted.map((item) => item.file.name)).toEqual(['small.png']);
+		expect(higher.accepted.map((item) => item.file.name)).toEqual(['small.png', 'medium.png']);
+	});
+
+	it('names the limit that was checked', () => {
+		const policy = create(5);
+		const rejection = [{ reason: 'size' as const, names: ['c.png'] }];
+
+		expect(policy.describe(rejection, ['png'], 500 * 1024)).toEqual([
+			'Larger than 500 KB: c.png.',
+		]);
+		expect(policy.describe(rejection, ['png'], 2 * 1024 * 1024)).toEqual([
+			'Larger than 2 MB: c.png.',
+		]);
+		expect(policy.describe(rejection, ['png'], 50 * 1024 * 1024)).toEqual([
+			'Larger than 5 MB: c.png.',
+		]);
+	});
+
 	it('lists MIME types and extensions for a file input', () => {
 		expect(create().accept(['png', 'pdf'])).toBe('image/png,.png,application/pdf,.pdf');
 	});

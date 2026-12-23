@@ -1,0 +1,73 @@
+// A centred panel on desktop; the whole screen on a phone.
+dialog {
+	box-sizing: border-box;
+	inline-size: min(44rem, calc(100vw - 2rem));
+	max-inline-size: none;
+	max-block-size: calc(100dvh - 2rem);
+	padding: 0;
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-border);
+	border-radius: var(--doc-radius);
+
+	// A veil in the background colour: dark in dark mode, light in light mode.
+	&::backdrop {
+		background-color: color-mix(in srgb, var(--doc-bg) 80%, transparent);
+	}
+
+	&.compact {
+		inline-size: 100vw;
+		block-size: 100dvh;
+		max-block-size: none;
+		margin: 0;
+		border: none;
+		border-radius: 0;
+
+		.panel {
+			block-size: 100%;
+			padding: max(var(--doc-space-3), env(safe-area-inset-top))
+				max(var(--doc-space-3), env(safe-area-inset-right))
+				max(var(--doc-space-3), env(safe-area-inset-bottom))
+				max(var(--doc-space-3), env(safe-area-inset-left));
+		}
+
+		doc-signature-pad {
+			--pad-max-block: calc(100dvh - 11rem);
+		}
+	}
+}
+
+.panel {
+	box-sizing: border-box;
+	gap: var(--doc-space-3);
+	padding: var(--doc-space-4) var(--doc-space-5) var(--doc-space-5);
+}
+
+.heading {
+	gap: 0;
+	min-inline-size: 0;
+}
+
+.hint {
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--doc-text);
+}
+
+.small {
+	margin: 0;
+	font-size: 0.8125rem;
+}
+
+.message {
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--doc-text);
+}
+
+.actions {
+	flex-wrap: wrap;
+	gap: var(--doc-space-2);
+	margin-block-start: auto;
+}

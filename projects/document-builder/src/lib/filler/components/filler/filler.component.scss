@@ -1,0 +1,35 @@
+// The filler fills the box the host gives it.
+:host {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	block-size: 100%;
+	min-block-size: 24rem;
+	overflow: hidden;
+}
+
+doc-filler-canvas {
+	flex: 1;
+}
+
+.banner {
+	margin: 0;
+	padding: var(--doc-space-2) var(--doc-space-4);
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--doc-text);
+	background-color: var(--doc-surface-alt);
+	border-block-end: 1px solid var(--doc-border);
+}
+
+.state {
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+	padding: var(--doc-space-6);
+	text-align: center;
+}
+
+.actions {
+	justify-content: flex-end;
+}

@@ -23,9 +23,16 @@ export class UploadPolicyService {
 	readonly maxSizeKb = this.maxSizeMb * 1024;
 	readonly maxBytes = this.maxSizeKb * 1024;
 
-	/** Checks `files` against the accepted `kinds` and the size limit. */
-	check(files: readonly File[], kinds: readonly FileKind[]): Promise<IFileCheck> {
-		return new FileVerifier(kinds, this.maxBytes).check(files);
+	/**
+	 * Checks `files` against the accepted `kinds` and a size limit: the host's, or a
+	 * lower one such as a filler image's own limit.
+	 */
+	check(
+		files: readonly File[],
+		kinds: readonly FileKind[],
+		maxBytes: number = this.maxBytes,
+	): Promise<IFileCheck> {
+		return new FileVerifier(kinds, Math.min(maxBytes, this.maxBytes)).check(files);
 	}
 
 	/** Value for a file input's `accept` attribute: MIME types and extensions. */
@@ -53,15 +60,19 @@ export class UploadPolicyService {
 		});
 	}
 
-	/** One translated message per reason, naming the refused files. */
-	describe(rejections: readonly IFileRejection[], kinds: readonly FileKind[]): string[] {
+	/** One translated message per reason, naming the refused files and the limit checked. */
+	describe(
+		rejections: readonly IFileRejection[],
+		kinds: readonly FileKind[],
+		maxBytes: number = this.maxBytes,
+	): string[] {
 		return rejections.map((rejection) => {
 			const files = rejection.names.join(', ');
 
 			if (rejection.reason === 'size') {
 				return this.translation.translate('common.upload.tooLarge', {
 					files,
-					size: this.maxSizeMb,
+					size: UploadPolicyService.sizeText(Math.min(maxBytes, this.maxBytes)),
 				});
 			}
 
@@ -70,5 +81,16 @@ export class UploadPolicyService {
 				types: this.labels(kinds),
 			});
 		});
+	}
+
+	/** A limit as whole megabytes when it is one, otherwise as kilobytes: `10 MB`, `500 KB`. */
+	private static sizeText(bytes: number): string {
+		const megabytes = bytes / (1024 * 1024);
+
+		if (Number.isInteger(megabytes)) {
+			return `${megabytes} MB`;
+		}
+
+		return `${Math.floor(bytes / 1024)} KB`;
 	}
 }

@@ -1,0 +1,43 @@
+<doc-bottom-sheet [open]="element() !== null" [heading]="heading()" (closed)="closed.emit()">
+	@switch (kind()) {
+		@case ('text') {
+			<textarea
+				rows="3"
+				[value]="text()"
+				[attr.aria-label]="heading()"
+				(input)="onText($event)"
+			></textarea>
+		}
+		@case ('date') {
+			<input
+				type="date"
+				[value]="date()"
+				[attr.aria-label]="heading()"
+				(change)="onDate($event)"
+			/>
+		}
+		@case ('image') {
+			<div class="row wrap">
+				<button type="button" class="secondary row" (click)="file.click()">
+					<ng-icon name="docUpload" aria-hidden="true" />
+					{{ 'filler.image.add' | docTranslate }}
+				</button>
+				@if (hasImage()) {
+					<button type="button" class="ghost row" (click)="removeImage()">
+						<ng-icon name="docTrash" aria-hidden="true" />
+						{{ 'filler.image.remove' | docTranslate }}
+					</button>
+				}
+			</div>
+			<input #file type="file" hidden [accept]="images.accept" (change)="onFile($event)" />
+			@for (notice of overlay.notices(); track $index) {
+				<p class="notice" role="alert">{{ notice }}</p>
+			}
+		}
+	}
+	<div sheet-actions class="row actions">
+		<button type="button" (click)="closed.emit()">
+			{{ 'filler.sheet.done' | docTranslate }}
+		</button>
+	</div>
+</doc-bottom-sheet>
