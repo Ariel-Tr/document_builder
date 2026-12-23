@@ -15,4 +15,11 @@ export const routes: Routes = [
 				(m) => m.DesignerDemoPageComponent,
 			),
 	},
+	{
+		path: 'filler',
+		loadComponent: () =>
+			import('./modules/filler/filler-demo-page.component').then(
+				(m) => m.FillerDemoPageComponent,
+			),
+	},
 ];

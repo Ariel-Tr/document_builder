@@ -5,8 +5,8 @@ import { DesignerComponent } from 'document-builder';
 import { ITemplateSummary, ITemplateVersionInfo } from 'document-builder/core';
 import { map } from 'rxjs';
 import { DEMO_TEMPLATE_STORE } from '../../data/demo-template-store.data';
-import { SAMPLE_SCHEMA } from './data/sample-schema.data';
-import { TEMPLATE_QUERY_PARAM } from './data/template-query-param.data';
+import { SAMPLE_SCHEMA } from '../../data/sample-schema.data';
+import { TEMPLATE_QUERY_PARAM } from '../../data/template-query-param.data';
 
 /**
  * Shows `<doc-designer>` the way a host app would use it, with in-memory stores. The open

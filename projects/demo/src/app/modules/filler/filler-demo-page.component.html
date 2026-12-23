@@ -1,0 +1,48 @@
+<div class="host-bar row wrap">
+	<label class="row">
+		New document from
+		<select [disabled]="hasUnsavedChanges()" (change)="onTemplate($event)">
+			<option value="" disabled [selected]="templateId() === null">Choose a template</option>
+			@for (template of templates(); track template.id) {
+				<option [value]="template.id" [selected]="template.id === templateId()">
+					{{ template.name || 'Untitled template' }} (v{{ template.latestVersion }})
+				</option>
+			}
+		</select>
+	</label>
+	<label class="row">
+		Saved documents
+		<select
+			[disabled]="hasUnsavedChanges() || documents().length === 0"
+			(change)="onDocument($event)"
+		>
+			<option value="" disabled [selected]="documentId() === null">Choose a document</option>
+			@for (document of documents(); track document.id) {
+				<option [value]="document.id" [selected]="document.id === documentId()">
+					{{ documentLabel(document) }}
+				</option>
+			}
+		</select>
+	</label>
+	@if (message(); as message) {
+		<span class="muted" role="status">{{ message }}</span>
+	}
+</div>
+@if (hasRequest()) {
+	<doc-filler
+		[templateId]="templateId()"
+		[documentId]="documentId()"
+		[data]="data"
+		(draftSaved)="onDraftSaved($event)"
+		(completed)="onCompleted($event)"
+	/>
+} @else {
+	<div class="empty column">
+		@if (templates().length === 0) {
+			<p>Save a template on the Designer page first, then fill it in here.</p>
+			<a routerLink="/designer">Open the Designer</a>
+		} @else {
+			<p>Choose a template to start a new document, or open a saved one.</p>
+		}
+	</div>
+}
