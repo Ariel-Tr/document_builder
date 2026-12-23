@@ -1,4 +1,4 @@
-import { Component, computed, inject, output } from '@angular/core';
+import { Component, computed, ElementRef, inject, output, viewChild } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { TranslatePipe } from '../../../i18n/pipes/translate.pipe';
 import { TranslationService } from '../../../i18n/services/translation.service';
@@ -29,6 +29,8 @@ export class FillerToolbarComponent {
 
 	readonly nextRequired = output<void>();
 	readonly complete = output<void>();
+
+	private readonly completedStatus = viewChild<ElementRef<HTMLElement>>('completedStatus');
 
 	protected readonly title = computed(() => {
 		const name = this.session.template()?.name.trim() ?? '';
@@ -101,5 +103,10 @@ export class FillerToolbarComponent {
 
 	protected retry(): void {
 		void this.session.save();
+	}
+
+	/** Moves focus to the completion date, which takes the place of Complete. */
+	focusCompleted(): void {
+		this.completedStatus()?.nativeElement.focus();
 	}
 }

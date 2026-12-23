@@ -2,7 +2,7 @@
 	<div class="group row">
 		<h2 class="title">{{ title() }}</h2>
 		@if (session.isCompleted()) {
-			<span class="status">{{ completedOn() }}</span>
+			<span #completedStatus class="status" tabindex="-1">{{ completedOn() }}</span>
 		} @else {
 			<span class="status" role="status">
 				@switch (session.saveStatus()) {
@@ -61,7 +61,7 @@
 	</div>
 
 	@if (!session.isCompleted()) {
-		<div class="group row end">
+		<div class="group row wrap end">
 			@if (left() > 0) {
 				<button type="button" class="secondary left row" (click)="nextRequired.emit()">
 					<ng-icon name="docWarning" aria-hidden="true" />

@@ -93,6 +93,20 @@ describe('FillerElementComponent', () => {
 		expect(bed.session.input('el')).toEqual({ kind: 'date', value: '2026-12-23' });
 	});
 
+	it('keeps a refused date out of the input and says why', async () => {
+		await render('date', { props: { source: 'filler' } });
+		const input = find<HTMLInputElement>('input[type="date"]');
+
+		input.value = '11520-02-07';
+		input.dispatchEvent(new Event('change'));
+
+		expect(bed.session.input('el')).toBeNull();
+		expect(input.value).toBe('');
+		expect(bed.overlay.notices()).toEqual([
+			"That date can't be used. Check that the year has four digits.",
+		]);
+	});
+
 	it('uploads a filler image and can remove it again', async () => {
 		await render('image', { props: { source: 'filler' } });
 		const file = find<HTMLInputElement>('input[type="file"]');
@@ -103,6 +117,8 @@ describe('FillerElementComponent', () => {
 		file.dispatchEvent(new Event('change'));
 		await vi.waitFor(() => expect(bed.session.input('el')).not.toBeNull());
 		await redraw();
+
+		expect(find('.target').getAttribute('aria-label')).toBe('Image: image chosen. Change it');
 
 		find<HTMLButtonElement>('.remove').click();
 
@@ -131,10 +147,36 @@ describe('FillerElementComponent', () => {
 		expect(bed.overlay.signing()?.id).toBe('el');
 	});
 
+	it('says in its name whether a signature is signed', async () => {
+		await render('signature', { label: 'Client signature' });
+
+		expect(find('.target').getAttribute('aria-label')).toBe('Client signature: sign');
+
+		bed.session.setInput(element, {
+			kind: 'signature',
+			assetId: 'asset-1',
+			signedAt: '2026-12-23T10:00:00Z',
+		});
+		await redraw();
+
+		expect(find('.target').getAttribute('aria-label')).toBe(
+			'Client signature: signed. Sign again',
+		);
+	});
+
+	it('names an empty image by the words it shows', async () => {
+		await render('image', { label: 'Photo', props: { source: 'filler' } });
+
+		expect(find('.target').textContent?.trim()).toBe('Choose image');
+		expect(find('.target').getAttribute('aria-label')).toBe('Photo: choose image');
+	});
+
 	it('opens the bottom sheet on a phone, except for signatures', async () => {
 		await render('date', { props: { source: 'filler' } }, { compact: true });
 
 		expect(host.querySelector('input[type="date"]')).toBeNull();
+
+		expect(find('.target').getAttribute('aria-describedby')).toBe(find('.view').id);
 
 		find<HTMLButtonElement>('.target').click();
 
@@ -199,6 +241,51 @@ describe('FillerElementComponent', () => {
 			);
 
 			expect(gestures).toEqual([]);
+		});
+
+		it('opens the move and size panel from the grip, and closes it again', async () => {
+			const grip = find<HTMLButtonElement>('.grip');
+
+			grip.dispatchEvent(
+				new PointerEvent('pointerdown', {
+					bubbles: true,
+					button: 0,
+					clientX: 5,
+					clientY: 5,
+				}),
+			);
+			grip.dispatchEvent(
+				new MouseEvent('click', { bubbles: true, detail: 1, clientX: 6, clientY: 5 }),
+			);
+			await fixture.whenStable();
+
+			expect(bed.overlay.adjusting()).toEqual({ element, anchor: grip, label: 'Note' });
+			expect(grip.getAttribute('aria-haspopup')).toBe('dialog');
+			expect(grip.getAttribute('aria-expanded')).toBe('true');
+
+			grip.click();
+			await fixture.whenStable();
+
+			expect(bed.overlay.adjusting()).toBeNull();
+			expect(grip.getAttribute('aria-expanded')).toBe('false');
+		});
+
+		it("doesn't open the panel at the end of a drag", () => {
+			const grip = find<HTMLButtonElement>('.grip');
+
+			grip.dispatchEvent(
+				new PointerEvent('pointerdown', {
+					bubbles: true,
+					button: 0,
+					clientX: 5,
+					clientY: 5,
+				}),
+			);
+			grip.dispatchEvent(
+				new MouseEvent('click', { bubbles: true, detail: 1, clientX: 40, clientY: 5 }),
+			);
+
+			expect(bed.overlay.adjusting()).toBeNull();
 		});
 
 		it('moves by 1 mm with the arrows, 5 mm with Shift, and resizes with Alt', () => {

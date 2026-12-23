@@ -9,7 +9,12 @@
 	(pointerdown)="onBodyPointerDown($event)"
 >
 	@if (view(); as view) {
-		<div class="view" [class.hidden]="editingText()" [style.opacity]="common().opacity">
+		<div
+			class="view"
+			[id]="viewId"
+			[class.hidden]="editingText()"
+			[style.opacity]="common().opacity"
+		>
 			<ng-container *ngComponentOutlet="view; inputs: viewInputs()" />
 		</div>
 	}
@@ -45,7 +50,7 @@
 				type="button"
 				class="control target"
 				data-fill-target
-				[attr.aria-label]="'filler.image.action' | docTranslate: { label: label() }"
+				[attr.aria-label]="targetLabel()"
 				(click)="file.click()"
 			>
 				@if (!value()) {
@@ -71,7 +76,7 @@
 				type="button"
 				class="control target"
 				data-fill-target
-				[attr.aria-label]="'filler.signature.action' | docTranslate: { label: label() }"
+				[attr.aria-label]="targetLabel()"
 				(click)="sign()"
 			></button>
 		}
@@ -80,7 +85,8 @@
 				type="button"
 				class="control target"
 				data-fill-target
-				[attr.aria-label]="'filler.sheet.action' | docTranslate: { label: label() }"
+				[attr.aria-label]="targetLabel()"
+				[attr.aria-describedby]="viewId"
 				(click)="openSheet()"
 			></button>
 		}
@@ -94,10 +100,14 @@
 	}
 	@if (movable()) {
 		<button
+			#grip
 			type="button"
 			class="grip"
+			aria-haspopup="dialog"
+			[attr.aria-expanded]="adjusting()"
 			[attr.aria-label]="'filler.move' | docTranslate: { label: label() }"
-			(pointerdown)="startGesture($event, 'move', null)"
+			(pointerdown)="onGripPointerDown($event)"
+			(click)="toggleAdjust($event, grip)"
 			(keydown)="onGripKeydown($event)"
 		>
 			<ng-icon name="docMove" aria-hidden="true" />

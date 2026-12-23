@@ -73,4 +73,19 @@ describe('FillerInputService', () => {
 
 		expect(bed.session.input('date')).toBeNull();
 	});
+
+	it('says why a date was refused, until a date is set', async () => {
+		const bed = await setup();
+
+		bed.inputs.setDate(date(bed), '11520-02-07');
+		bed.inputs.setDate(date(bed), '11520-02-08');
+
+		expect(bed.overlay.notices()).toEqual([
+			"That date can't be used. Check that the year has four digits.",
+		]);
+
+		bed.inputs.setDate(date(bed), '2026-12-23');
+
+		expect(bed.overlay.notices()).toEqual([]);
+	});
 });

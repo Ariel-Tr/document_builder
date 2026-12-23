@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { BoundFieldElement, DateElement, DocumentInputError } from 'document-builder/core';
+import { TranslationService } from '../../i18n/services/translation.service';
+import { FillerOverlayService } from './filler-overlay.service';
 import { FillerSessionService } from './filler-session.service';
 
 /**
@@ -9,6 +11,8 @@ import { FillerSessionService } from './filler-session.service';
 @Injectable()
 export class FillerInputService {
 	private readonly session = inject(FillerSessionService);
+	private readonly overlay = inject(FillerOverlayService);
+	private readonly translation = inject(TranslationService);
 
 	/** The text an editable field's input shows: the filler's text, or the data value. */
 	text(element: BoundFieldElement): string {
@@ -41,9 +45,14 @@ export class FillerInputService {
 
 	/**
 	 * An empty `value` clears the date. So does one the document refuses, such as a
-	 * five-digit year, which some browsers' date inputs accept.
+	 * five-digit year, which some browsers' date inputs accept; a notice says why until a
+	 * date is set or cleared.
 	 */
 	setDate(element: DateElement, value: string): void {
+		const refused = this.translation.translate('filler.date.invalid');
+
+		this.overlay.notices.update((notices) => notices.filter((notice) => notice !== refused));
+
 		if (value === '') {
 			this.session.clearInput(element.id);
 
@@ -58,6 +67,7 @@ export class FillerInputService {
 			}
 
 			this.session.clearInput(element.id);
+			this.overlay.notices.update((notices) => [...notices, refused]);
 		}
 	}
 }

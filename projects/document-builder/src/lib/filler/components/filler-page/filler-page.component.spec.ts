@@ -79,13 +79,14 @@ describe('FillerPageComponent', () => {
 		);
 	}
 
-	it('puts the inputs in tab order and keeps the designed stacking', async () => {
+	it('puts inputs and movable elements in tab order and keeps the designed stacking', async () => {
 		await render();
 		const ids = [...host.querySelectorAll<HTMLElement>('[data-element-id]')].map(
 			(item) => item.dataset['elementId'],
 		);
 
-		expect(ids).toEqual(['first', 'later', 'top']);
+		// Numbered first, then reading order: the movable note sits above the later date.
+		expect(ids).toEqual(['first', 'top', 'later']);
 		expect(frame('top').style.zIndex).toBe('1');
 		expect(frame('first').style.zIndex).toBe('3');
 	});

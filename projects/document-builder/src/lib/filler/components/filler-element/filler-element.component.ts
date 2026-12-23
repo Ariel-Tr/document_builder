@@ -19,6 +19,7 @@ import { TranslatePipe } from '../../../i18n/pipes/translate.pipe';
 import { TranslationService } from '../../../i18n/services/translation.service';
 import { IconButtonComponent } from '../../../shared/components/icon-button/icon-button.component';
 import { RESIZE_HANDLES } from '../../../shared/data/resize-handles.data';
+import { IPoint } from '../../../shared/interfaces/point.interface';
 import { iconProvider } from '../../../shared/icons/custom-icons';
 import { ResizeHandle } from '../../../shared/types/resize-handle.type';
 import { ARROW_DIRECTIONS } from '../../data/arrow-directions.data';
@@ -47,6 +48,8 @@ import { FillerGestureKind } from '../../types/filler-gesture-kind.type';
 	styleUrl: './filler-element.component.scss',
 })
 export class FillerElementComponent {
+	private static nextId = 0;
+
 	private readonly catalog = inject(ElementCatalogService);
 	private readonly translation = inject(TranslationService);
 	private readonly viewport = inject(FillerViewportService);
@@ -71,6 +74,8 @@ export class FillerElementComponent {
 	readonly nudged = output<INudge>();
 
 	protected readonly resizeHandles = RESIZE_HANDLES;
+	/** Names the view, which shows the value, so the phone's fill-in button can point to it. */
+	protected readonly viewId = `doc-filler-view-${FillerElementComponent.nextId++}`;
 	/** Whether the on-page text input has focus, so it shows instead of the view. */
 	protected readonly editingText = signal(false);
 
@@ -123,6 +128,34 @@ export class FillerElementComponent {
 		return this.translation.translate(`element.${this.element().type}`);
 	});
 
+	/** The name of the button over the element, which says whether it's filled. */
+	protected readonly targetLabel = computed(() => {
+		const control = this.control();
+		const filled = this.value() !== null;
+		const isImage = this.element() instanceof ImageElement;
+		let key = 'filler.sheet.action';
+
+		if (control === 'signature' && filled) {
+			key = 'filler.signature.again';
+		} else if (control === 'signature') {
+			key = 'filler.signature.action';
+		} else if (isImage && filled) {
+			key = 'filler.image.change';
+		} else if (isImage) {
+			key = 'filler.image.action';
+		}
+
+		return this.translation.translate(key, { label: this.label() });
+	});
+
+	/** Whether this element's move and size panel is open. */
+	protected readonly adjusting = computed(
+		() => this.overlay.adjusting()?.element.id === this.element().id,
+	);
+
+	/** Where the last press on the grip started, to tell a click from a drag. */
+	private gripDown: IPoint | null = null;
+
 	protected readonly textStyle = computed(() => {
 		this.props();
 		const element = this.element();
@@ -171,6 +204,8 @@ export class FillerElementComponent {
 
 		if (target instanceof HTMLInputElement && element instanceof DateElement) {
 			this.inputs.setDate(element, target.value);
+			// A refused date isn't kept, so the input shows what the document has.
+			target.value = this.inputs.date(element);
 		}
 	}
 
@@ -242,6 +277,37 @@ export class FillerElementComponent {
 
 		event.stopPropagation();
 		this.gestureStart.emit({ event, elementId: this.element().id, kind, handle });
+	}
+
+	protected onGripPointerDown(event: PointerEvent): void {
+		this.gripDown = { x: event.clientX, y: event.clientY };
+		this.startGesture(event, 'move', null);
+	}
+
+	/**
+	 * A click on the grip that wasn't a drag, or Enter or Space on it, opens the move and
+	 * size panel, or closes it when it's open.
+	 */
+	protected toggleAdjust(event: MouseEvent, grip: HTMLElement): void {
+		const down = this.gripDown;
+
+		this.gripDown = null;
+
+		if (down && event.detail > 0) {
+			const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+
+			if (moved >= FILLER_DEFAULTS.dragThresholdPx) {
+				return;
+			}
+		}
+
+		if (this.adjusting()) {
+			this.overlay.adjusting.set(null);
+
+			return;
+		}
+
+		this.overlay.adjusting.set({ element: this.element(), anchor: grip, label: this.label() });
 	}
 
 	/** Arrow keys on the grip move the element; with Alt they resize it; Shift takes bigger steps. */

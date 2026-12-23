@@ -134,6 +134,10 @@ describe('FillerToolbarComponent', () => {
 		expect(host.textContent).toContain('Completed');
 		expect(host.textContent).not.toContain('Save draft');
 		expect(host.querySelectorAll('.end')).toHaveLength(0);
+
+		fixture.componentInstance.focusCompleted();
+
+		expect(document.activeElement?.textContent).toContain('Completed');
 	});
 
 	it('zooms, and shows a pinched zoom between the levels', async () => {

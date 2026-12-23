@@ -1,14 +1,17 @@
 import {
+	afterNextRender,
 	Component,
 	computed,
 	DestroyRef,
 	effect,
 	ElementRef,
 	inject,
+	Injector,
 	input,
 	output,
 	signal,
 	untracked,
+	viewChild,
 } from '@angular/core';
 import {
 	FilledDocument,
@@ -29,6 +32,7 @@ import { FillerOverlayService } from '../../services/filler-overlay.service';
 import { FillerSessionService } from '../../services/filler-session.service';
 import { FillerViewportService } from '../../services/filler-viewport.service';
 import { SigningService } from '../../services/signing.service';
+import { FillerAdjustPanelComponent } from '../filler-adjust-panel/filler-adjust-panel.component';
 import { FillerCanvasComponent } from '../filler-canvas/filler-canvas.component';
 import { FillerInputSheetComponent } from '../filler-input-sheet/filler-input-sheet.component';
 import { FillerToolbarComponent } from '../filler-toolbar/filler-toolbar.component';
@@ -49,6 +53,7 @@ import { SignatureDialogComponent } from '../signature-dialog/signature-dialog.c
 	selector: 'doc-filler',
 	imports: [
 		DialogComponent,
+		FillerAdjustPanelComponent,
 		FillerCanvasComponent,
 		FillerInputSheetComponent,
 		FillerToolbarComponent,
@@ -75,6 +80,8 @@ export class FillerComponent {
 	protected readonly session = inject(FillerSessionService);
 	protected readonly viewport = inject(FillerViewportService);
 	protected readonly overlay = inject(FillerOverlayService);
+	private readonly injector = inject(Injector);
+	private readonly toolbar = viewChild(FillerToolbarComponent);
 
 	/** The template a new document is filled from. */
 	readonly templateId = input<string | null>(null);
@@ -149,6 +156,9 @@ export class FillerComponent {
 		this.confirmOpen.set(false);
 
 		if (document) {
+			this.overlay.adjusting.set(null);
+			// Complete is gone, so focus goes to the completion date that took its place.
+			afterNextRender(() => this.toolbar()?.focusCompleted(), { injector: this.injector });
 			this.completed.emit(document);
 		}
 	}

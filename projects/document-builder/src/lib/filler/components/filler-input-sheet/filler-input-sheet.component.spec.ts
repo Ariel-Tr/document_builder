@@ -73,6 +73,20 @@ describe('FillerInputSheetComponent', () => {
 		expect(bed.session.input('date')).toEqual({ kind: 'date', value: '2026-12-23' });
 	});
 
+	it('keeps a refused date out of the input and says why', async () => {
+		await open('date');
+		const input = find<HTMLInputElement>('input[type="date"]');
+
+		input.value = '11520-02-07';
+		input.dispatchEvent(new Event('change'));
+		await fixture.whenStable();
+
+		expect(input.value).toBe('');
+		expect(host.querySelector('[role=alert]')?.textContent).toBe(
+			"That date can't be used. Check that the year has four digits.",
+		);
+	});
+
 	it('adds and removes an image, and shows refused files', async () => {
 		await open('photo');
 		const file = find<HTMLInputElement>('input[type="file"]');

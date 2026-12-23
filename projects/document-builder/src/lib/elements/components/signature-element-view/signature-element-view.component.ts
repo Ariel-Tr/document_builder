@@ -21,6 +21,11 @@ export class SignatureElementViewComponent extends ElementViewDirective<
 	private readonly assets = inject(AssetUrlService);
 	private readonly translation = inject(TranslationService);
 
+	/** The signed image's text alternative, so a screen reader hears that it's signed. */
+	protected readonly signedText = computed(() =>
+		this.translation.translate('element.signature.signed'),
+	);
+
 	protected readonly imageUrl = computed(() => {
 		const value = this.value();
 

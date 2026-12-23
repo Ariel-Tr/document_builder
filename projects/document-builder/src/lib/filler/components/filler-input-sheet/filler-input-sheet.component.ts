@@ -96,6 +96,8 @@ export class FillerInputSheetComponent {
 
 		if (target instanceof HTMLInputElement && element instanceof DateElement) {
 			this.inputs.setDate(element, target.value);
+			// A refused date isn't kept, so the input shows what the document has.
+			target.value = this.inputs.date(element);
 		}
 	}
 

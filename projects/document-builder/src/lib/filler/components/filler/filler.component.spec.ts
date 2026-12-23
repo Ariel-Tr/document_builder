@@ -231,6 +231,11 @@ describe('FillerComponent', () => {
 		expect(saved).toEqual([]);
 		expect(host.textContent).toContain('Completed');
 		expect(host.querySelector('input[type="date"]')).toBeNull();
+		// Complete is gone, so focus moves to the completion date.
+		await vi.waitFor(() =>
+			expect(document.activeElement?.closest('doc-filler-toolbar')).not.toBeNull(),
+		);
+		expect(document.activeElement?.textContent).toContain('Completed');
 	});
 
 	it('starts again with new data until something is filled in', async () => {

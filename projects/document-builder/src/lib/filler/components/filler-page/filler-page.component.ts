@@ -84,15 +84,20 @@ export class FillerPageComponent {
 	/** Above every element, so watermarks set to "above" cover the page content. */
 	protected readonly topLayer = computed(() => this.page().elements.length + 1);
 
-	/** The page's elements in tab order: the fillable ones first, then the rest. */
+	/**
+	 * The page's elements in tab order: the ones the filler can fill in or move, then the
+	 * rest, which take no focus.
+	 */
 	protected readonly entries = computed<readonly IFillerEntry[]>(() => {
 		this.session.revision();
 		const elements = this.page().elements;
 		const missing = new Set(this.session.problems().map((problem) => problem.elementId));
-		const fillable = TabOrder.sequence(elements);
-		const rest = TabOrder.readingOrder(elements.filter((element) => !element.isFillable()));
+		const operable = (element: DocumentElement): boolean =>
+			element.isFillable() || element.common.fillerMovable;
+		const sequence = TabOrder.sequence(elements, operable);
+		const rest = TabOrder.readingOrder(elements.filter((element) => !operable(element)));
 
-		return [...fillable, ...rest].map((element) => ({
+		return [...sequence, ...rest].map((element) => ({
 			element,
 			common: { ...element.common, box: this.session.boxFor(element) },
 			value: this.session.input(element.id),
@@ -159,24 +164,9 @@ export class FillerPageComponent {
 
 	/** Moves the element by the step, or resizes it with Alt; it stays in its movable area. */
 	protected nudge(element: DocumentElement, nudge: INudge): void {
-		if (!this.editable() || !element.common.fillerMovable) {
-			return;
+		if (this.editable()) {
+			this.session.nudge(element, nudge);
 		}
-
-		const geometry = this.geometry();
-		const rect = geometry.toRect(this.session.boxFor(element));
-		const min = FILLER_DEFAULTS.minSizeMm;
-		let next = { ...rect, x: rect.x + nudge.dxMm, y: rect.y + nudge.dyMm };
-
-		if (nudge.resize) {
-			next = {
-				...rect,
-				width: Math.max(min, rect.width + nudge.dxMm),
-				height: Math.max(min, rect.height + nudge.dyMm),
-			};
-		}
-
-		this.session.moveElement(element, geometry.toBox(next).toJSON());
 	}
 
 	private createInteraction(gesture: IActiveFillerGesture): PointerInteraction {

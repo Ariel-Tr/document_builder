@@ -1,0 +1,52 @@
+// Arrow buttons in a cross: up on top, left and right in the middle, down below.
+.pad {
+	display: grid;
+	grid-template-areas:
+		'. up .'
+		'left . right'
+		'. down .';
+	justify-content: center;
+	gap: var(--doc-space-1);
+}
+
+.up {
+	grid-area: up;
+}
+
+.left {
+	grid-area: left;
+}
+
+.right {
+	grid-area: right;
+}
+
+.down {
+	grid-area: down;
+}
+
+.size {
+	gap: var(--doc-space-2);
+}
+
+.name {
+	flex: 1;
+	font-size: 0.875rem;
+	color: var(--doc-text-soft);
+}
+
+.value {
+	min-inline-size: 4.5rem;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.small {
+	max-inline-size: 16rem;
+	margin: 0;
+	font-size: 0.75rem;
+}
+
+.actions {
+	justify-content: flex-end;
+}

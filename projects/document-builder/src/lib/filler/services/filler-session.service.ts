@@ -22,8 +22,10 @@ import {
 import { DOCUMENT_BUILDER_CONFIG } from '../../config/data/document-builder-config.data';
 import { ElementCatalogService } from '../../elements/services/element-catalog.service';
 import { TranslationService } from '../../i18n/services/translation.service';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 import { FILLER_DEFAULTS } from '../data/filler-defaults.data';
 import { IFillerRequest } from '../interfaces/filler-request.interface';
+import { INudge } from '../interfaces/nudge.interface';
 import { IOpenedDocument } from '../interfaces/opened-document.interface';
 import { FillerOpenError } from '../model/filler-open-error.model';
 import { SaveStatus } from '../types/save-status.type';
@@ -185,6 +187,33 @@ export class FillerSessionService {
 	/** Moves or resizes a filler-movable element; it stays inside its movable area. */
 	moveElement(element: DocumentElement, box: IBox): void {
 		this.change((document) => document.moveElement(element, box));
+	}
+
+	/**
+	 * Moves a filler-movable element by a step in millimetres, or with `resize` changes its
+	 * width and height by it, down to the smallest size. It stays inside its movable area.
+	 */
+	nudge(element: DocumentElement, nudge: INudge): void {
+		const page = this.pageOf(element.id);
+
+		if (!page || !element.common.fillerMovable) {
+			return;
+		}
+
+		const geometry = PageGeometry.of(page);
+		const rect = geometry.toRect(this.boxFor(element));
+		const min = FILLER_DEFAULTS.minSizeMm;
+		let next = { ...rect, x: rect.x + nudge.dxMm, y: rect.y + nudge.dyMm };
+
+		if (nudge.resize) {
+			next = {
+				...rect,
+				width: Math.max(min, rect.width + nudge.dxMm),
+				height: Math.max(min, rect.height + nudge.dyMm),
+			};
+		}
+
+		this.moveElement(element, geometry.toBox(next).toJSON());
 	}
 
 	recordConfirmation(record: IDeviceConfirmationRecord): void {

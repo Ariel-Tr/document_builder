@@ -10,5 +10,6 @@ describe('FillerOverlayService', () => {
 		expect(bed.overlay.signing()).toBeNull();
 		expect(bed.overlay.sheet()).toBeNull();
 		expect(bed.overlay.notices()).toEqual([]);
+		expect(bed.overlay.adjusting()).toBeNull();
 	});
 });

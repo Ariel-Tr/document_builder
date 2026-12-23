@@ -22,6 +22,10 @@
 		(closed)="overlay.signing.set(null)"
 	/>
 	<doc-filler-input-sheet [element]="overlay.sheet()" (closed)="overlay.sheet.set(null)" />
+	<doc-filler-adjust-panel
+		[target]="overlay.adjusting()"
+		(closed)="overlay.adjusting.set(null)"
+	/>
 	<doc-dialog
 		[open]="confirmOpen()"
 		[heading]="'filler.complete.title' | docTranslate"

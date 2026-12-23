@@ -1,0 +1,40 @@
+// The browser places popovers in the middle of the screen; this one goes where the
+// component puts it, next to its anchor. Its width comes from its content, not from the
+// room left of where it last stood, so it measures the same wherever it opens.
+.surface {
+	position: fixed;
+	inset: auto;
+	box-sizing: border-box;
+	inline-size: max-content;
+	max-inline-size: calc(100vw - 2 * 8px);
+	max-block-size: calc(100dvh - 2 * 8px);
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	color: var(--doc-text);
+	background-color: var(--doc-surface);
+	border: 1px solid var(--doc-border);
+	border-radius: var(--doc-radius);
+	box-shadow: 0 6px 24px color-mix(in srgb, var(--doc-text) 18%, transparent);
+}
+
+.panel {
+	gap: var(--doc-space-3);
+	padding: var(--doc-space-3) var(--doc-space-4) var(--doc-space-4);
+}
+
+.body {
+	gap: var(--doc-space-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.surface:popover-open {
+		animation: fade-in 0.15s ease-out;
+	}
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+}

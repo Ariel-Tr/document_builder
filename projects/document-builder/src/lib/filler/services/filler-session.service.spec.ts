@@ -200,6 +200,42 @@ describe('FillerSessionService', () => {
 			});
 		});
 
+		it('nudges a movable element by millimetres, or resizes it, inside its area', async () => {
+			const bed = await setup();
+			const note = (): ReturnType<FillerTestBed['find']> => bed.find('note');
+
+			await bed.open();
+			bed.session.nudge(note(), { dxMm: 1, dyMm: -1, resize: false });
+
+			expect(bed.session.boxFor(note()).x).toBeCloseTo(10 + 100 / 210);
+			expect(bed.session.boxFor(note()).y).toBeCloseTo(10 - 100 / 297);
+
+			bed.session.nudge(note(), { dxMm: 2, dyMm: 0, resize: true });
+
+			expect(bed.session.boxFor(note()).width).toBeCloseTo(20 + 200 / 210);
+
+			bed.session.nudge(note(), { dxMm: -500, dyMm: -500, resize: true });
+
+			expect(bed.session.sizeOf(note()).widthMm).toBeCloseTo(2);
+			expect(bed.session.sizeOf(note()).heightMm).toBeCloseTo(2);
+
+			bed.session.nudge(note(), { dxMm: 500, dyMm: 0, resize: false });
+
+			expect(bed.session.boxFor(note()).x + bed.session.boxFor(note()).width).toBeCloseTo(50);
+		});
+
+		it("doesn't nudge an element the filler can't move", async () => {
+			const bed = await setup();
+
+			await bed.open();
+
+			const before = bed.session.revision();
+
+			bed.session.nudge(bed.find('name'), { dxMm: 1, dyMm: 0, resize: false });
+
+			expect(bed.session.revision()).toBe(before);
+		});
+
 		it("gives an element's size in millimetres", async () => {
 			const bed = await setup();
 

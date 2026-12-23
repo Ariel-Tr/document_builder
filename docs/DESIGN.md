@@ -201,7 +201,8 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   edges, and the area can't move or shrink past the element. To go further, move or enlarge the
   area first. Turning **Filler can move it** back on grows an earlier area to hold the element.
 - **Tab order**: a number in the properties panel, and a **Show tab order** toolbar button that
-  shows the order on the page.
+  shows the order on the page. It numbers fillable elements only; in the filler, filler-movable
+  elements take their place in reading order after the numbered ones.
 - Undo/redo: every action is a command object with `execute()` / `undo()`
   (Ctrl+Z / Ctrl+Shift+Z).
 - Zoom: fit width, fit page, 50–200%.
@@ -230,9 +231,12 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   next one; unfilled required elements have an accent outline. **Complete** is enabled once none
   are left.
 - **Filler-movable elements** move and resize (no rotation) by pointer or keyboard: arrows move
-  1 mm, Shift+arrows 5 mm, and Alt+arrows resize by the same steps, so nothing needs a drag. While
-  moved, they snap to the page and to other elements' edges and centres, with guides; there is no
-  grid.
+  1 mm, Shift+arrows 5 mm, and Alt+arrows resize by the same steps. While moved, they snap to the
+  page and to other elements' edges and centres, with guides; there is no grid. Clicking or tapping
+  the grip without dragging, or Enter on it, opens a **Move** panel next to it (a non-modal
+  popover, on desktop and phones): arrow buttons move 1 mm, − and + change the width and height by
+  1 mm, Shift takes 5 mm steps, and every button is at least 24 px. So nothing needs a drag or the
+  small resize handles.
 - **Template version**: a new document is pinned to the template's latest version; a draft opens
   the version it is pinned to.
 - **Drafts**: when the host provides a document store, the filler saves the draft automatically as
@@ -248,9 +252,10 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   completed document also opens read-only.
 - Output is a `FilledDocument`: template ID and version, the data used, filler inputs, references to
   signatures and images, device-confirmation records. It is a draft until Complete, then immutable.
-- Accessibility target: WCAG 2.2 AA. Tab order follows the page top-left to bottom-right unless the
-  designer changes it. Drawing a signature is an essential pointer gesture, so it has no keyboard
-  alternative.
+- Accessibility target: WCAG 2.2 AA. Tab order: elements the designer numbers first, then the
+  fillable and filler-movable elements from the page's top left to its bottom right. Drawing a
+  signature is an essential pointer gesture, so it has no keyboard alternative. After Complete,
+  focus moves to the completion date.
 
 ## 10. Signatures
 
@@ -404,9 +409,10 @@ Project choices:
   which the designer and the filler share. Rotation is designer-only and stays in
   `src/lib/designer/model/`.
 - **Generic components** in `src/lib/shared/components/`: icon button, number field, colour field,
-  toggle switch, dialog (native `<dialog>`), bottom sheet (native `<dialog>`, for phones) and
-  loading indicator. `select`, `input` and `textarea`
-  stay native and take the main stylesheet's styles.
+  toggle switch, dialog (native `<dialog>`), bottom sheet (native `<dialog>`, for phones), popover
+  (the Popover API: non-modal, next to an anchor, on screen, closed by Escape or a press outside,
+  focus back to the anchor) and loading indicator. `select`, `input` and `textarea` stay native and
+  take the main stylesheet's styles.
 
 ## 16. Dependencies
 
@@ -471,3 +477,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-23 | Phase 4 start: filler config, outputs and missing-store behaviour (section 5); filling on desktop and phones, required fields, movable elements, version pinning, drafts and Complete (section 9); the signing pad and failed confirmations (section 10); the bottom sheet and shared pointer interactions (section 15). |
 | 2026-12-23 | Personal and public templates planned for ticket 13 (section 11). |
 | 2026-12-23 | Phase 4 review: upload limits in KB, the open document and `(draftSaved)` (section 5); refused dates, snapping while moving and new `[data]` (section 9); the signature image size, what counts as confirmed and the demo's Forget this device (section 10). |
+| 2026-12-23 | Phase 4 WCAG 2.2 AA audit: the designer's tab order numbers fillable elements only (section 8); the Move panel, movable elements in tab order and focus after Complete (section 9); the popover generic component (section 15). |

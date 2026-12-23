@@ -31,10 +31,10 @@
 				}
 			</div>
 			<input #file type="file" hidden [accept]="images.accept" (change)="onFile($event)" />
-			@for (notice of overlay.notices(); track $index) {
-				<p class="notice" role="alert">{{ notice }}</p>
-			}
 		}
+	}
+	@for (notice of overlay.notices(); track $index) {
+		<p class="notice" role="alert">{{ notice }}</p>
 	}
 	<div sheet-actions class="row actions">
 		<button type="button" (click)="closed.emit()">
