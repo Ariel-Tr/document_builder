@@ -56,7 +56,8 @@ None yet.
 
 | Date | Commit | Change |
 |---|---|---|
-| 2026-12-24 | `pending` | Phase started: scope copied from the issue; start answers recorded in `DESIGN.md` sections 3, 5 and 12; ticket 4 marked done |
+| 2026-12-24 | `6270a61` | Phase started: scope copied from the issue; start answers recorded in `DESIGN.md` sections 3, 5 and 12; ticket 4 marked done |
+| 2026-12-24 | `pending` | Core print document: `PrintDocument` writes the print HTML (light mode, one named `@page` per page size from `PrintPageLayout`) and the snapshot; `DataUrl` and `HtmlText` |
 
 ## Open questions
 
