@@ -7,9 +7,12 @@
 		"build": "ng build document-builder && ng build demo",
 		"build:lib": "ng build document-builder",
 		"watch": "ng build document-builder --watch --configuration development",
-		"test": "ng test document-builder --watch=false && ng test demo --watch=false",
+		"test": "ng test document-builder --watch=false && ng test demo --watch=false && npm run test:server",
 		"test:watch": "ng test",
-		"check:barcodes": "node tools/barcode-check/check.mjs"
+		"check:barcodes": "node tools/barcode-check/check.mjs",
+		"server": "node server/pdf-renderer/src/main.ts",
+		"server:poppler": "docker build -t document-builder-poppler server/pdf-renderer/docker/poppler",
+		"test:server": "node --test \"server/pdf-renderer/src/**/*.spec.ts\""
 	},
 	"private": true,
 	"packageManager": "npm@11.21.3",
