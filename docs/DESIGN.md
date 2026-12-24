@@ -36,7 +36,7 @@ projects/
     src/lib/shared/          code used by several areas (directives, icons, components)
     styles/                  the plugin's SCSS: main stylesheet + mixins
   demo/                      stand-in host app
-server/pdf-renderer/         reference PDF server (phase 5)
+server/pdf-renderer/         reference PDF server (phase 5): TypeScript run by Node, no packages
 docs/                        this record and the feature context files
 ```
 
@@ -61,7 +61,7 @@ docs/                        this record and the feature context files
   deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit, uploads })`.
   Phase 1 implements `theme`, `locale` and `translations`; phase 3 adds `templateStore`,
   `assetStore`, `pageRasterizer`, `elements`, `pageLimit` and `uploads`; phase 4 adds
-  `documentStore` and `deviceConfirmation`; later phases add the rest.
+  `documentStore` and `deviceConfirmation`; phase 5 adds `pdfRenderer`; later phases add the rest.
 - **Uploads**: `uploads: { maxSizeMb }` sets the largest file the plugin uploads (designer images,
   image watermarks, imported pages), 10 MB by default. An image the filler uploads may have a lower
   limit of its own (`maxSizeKb`), never a higher one. Every upload is checked first: its content
@@ -307,12 +307,37 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 ## 12. Export
 
 - The plugin produces one self-contained print HTML file (CSS, fonts and assets inlined; always light
-  mode) and hands it to the host's `PdfRenderer`.
-- Reference server `server/pdf-renderer`: Node with no npm packages, printing with installed Chrome
-  in headless mode (`--print-to-pdf`). The README covers Gotenberg (Docker) for production.
-- The reference server also implements `PageRasterizer` for PDF import. **Unverified risk:** Chrome
-  prints PDFs but isn't built to render PDF pages to images. If it can't, the fallback is a Docker
-  container running poppler's `pdftoppm`.
+  mode) and hands it to the host's `IPdfRenderer` (`pdfRenderer` in `provideDocumentBuilder`).
+- **Print HTML**: the pages are drawn off-screen with the element views in `print` mode, so the PDF
+  matches the filler. Each page is a named `@page` at its own size with no margins. Only the
+  plugin's CSS goes in: rules under `.doc-root` (with any token overrides the host made there) and
+  the styles of the components drawn. A host's element view therefore uses Angular's default
+  (emulated) style encapsulation, or puts its rules under `.doc-root`: with `ViewEncapsulation.None`
+  or `ShadowDom` and rules outside `.doc-root`, it prints unstyled. Fonts are inlined as data URLs, only the families, weights,
+  styles and character subsets the document uses. Assets are read through `IAssetStore.read()`; an
+  asset that can't be read stops the export with an error. An image URL from data is fetched and
+  inlined; when the fetch is blocked (CORS or network) the URL stays, so the PDF server can try it.
+  Images are inlined from `<img src>` only: a URL in a CSS `background-image` stays a URL, so
+  element views show images with `<img>`.
+- Page sizes in the PDF are Chrome's: an A4 `@page` prints as 209.89 × 297.01 mm, about 0.1 mm
+  off, which is accepted.
+- `DocumentExportService` builds the snapshot (`snapshot()`), renders it (`export()`) and saves the
+  PDF in the browser (`download()`), with `loading` and `error` signals.
+- The filler shows **Download PDF** in its toolbar once the document is completed, when the host
+  provides a `pdfRenderer`.
+- Reference server `server/pdf-renderer`: TypeScript that Node 24 runs directly (type stripping),
+  with no build step and no npm packages at runtime. `npm test` type-checks it first (its own
+  `tsconfig.json`, with `erasableSyntaxOnly` so it only uses syntax Node can strip). It drives installed Chrome in headless mode through the
+  DevTools protocol over Node's built-in WebSocket, so it waits for fonts and images, uses each
+  page's own size and prints no header or footer. `POST /render` turns print HTML into a PDF;
+  `POST /rasterize` turns a PDF into page images with their sizes. The README covers Gotenberg
+  (Docker) for production, as written from the Gotenberg 9 docs.
+- **PDF import**: the reference server's `PageRasterizer` uses poppler (`pdfinfo` for page sizes,
+  `pdftoppm` for the images), from the PATH or in the Docker image in `server/pdf-renderer`.
+  Checked at the phase 5 start: Chrome renders PDF pages only inside its viewer, and cropping a page
+  needs the viewer's private internals, which can change in any release.
+- The demo calls the reference server through `HttpPdfRenderer` and `HttpPageRasterizer`, which
+  implement the host interfaces.
 
 ## 13. Theme
 
@@ -417,7 +442,8 @@ Project choices:
 ## 16. Dependencies
 
 Approved: `@ng-icons/core`, `@fontsource/inter`, `@fontsource/source-serif-4`,
-`@fontsource/jetbrains-mono`. Everything else is written in this repo, including the pointer
+`@fontsource/jetbrains-mono`, and `@types/node` as a dev dependency for type-checking the PDF
+server only (its version follows the Node major in `.nvmrc`). Everything else is written in this repo, including the pointer
 engine, signature pad, barcode encoders and PDF server. Angular's own scaffold packages (CLI, build,
 Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-dist`, `bwip-js`,
 `puppeteer`.
@@ -478,3 +504,6 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-23 | Personal and public templates planned for ticket 13 (section 11). |
 | 2026-12-23 | Phase 4 review: upload limits in KB, the open document and `(draftSaved)` (section 5); refused dates, snapping while moving and new `[data]` (section 9); the signature image size, what counts as confirmed and the demo's Forget this device (section 10). |
 | 2026-12-23 | Phase 4 WCAG 2.2 AA audit: the designer's tab order numbers fillable elements only (section 8); the Move panel, movable elements in tab order and focus after Complete (section 9); the popover generic component (section 15). |
+| 2026-12-24 | Phase 5 start: `pdfRenderer` (section 5); the print HTML, the export service, Download PDF in the filler, the server in TypeScript over the DevTools protocol, and poppler for PDF import after the Chrome check (sections 3 and 12). |
+| 2026-12-24 | Phase 5 review: `@types/node` approved as a dev dependency for type-checking the PDF server (sections 12 and 16). |
+| 2026-12-24 | Phase 5 review answers: host element views print styled only with emulated encapsulation or rules under `.doc-root`; images inlined from `<img src>` only; Chrome's A4 size accepted; the Gotenberg section stays as written from its docs (section 12). |

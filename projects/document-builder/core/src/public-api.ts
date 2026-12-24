@@ -182,6 +182,13 @@ export * from './document/model/incomplete-document-error.model';
 export * from './document/types/document-problem-reason.type';
 export * from './document/types/document-status.type';
 
+// Export
+export * from './export/interfaces/print-document-init.interface';
+export * from './export/model/data-url.model';
+export * from './export/model/html-text.model';
+export * from './export/model/print-document.model';
+export * from './export/model/print-page-layout.model';
+
 // Host interfaces
 export * from './host/data/device-confirmation-statuses.data';
 export * from './host/interfaces/asset-ref.interface';

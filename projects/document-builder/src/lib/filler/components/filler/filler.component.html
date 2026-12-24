@@ -4,8 +4,15 @@
 		<p>{{ 'filler.error.noStore' | docTranslate }}</p>
 	</div>
 } @else if (session.document()) {
-	<doc-filler-toolbar (nextRequired)="focusNextRequired()" (complete)="confirmOpen.set(true)" />
+	<doc-filler-toolbar
+		(nextRequired)="focusNextRequired()"
+		(complete)="confirmOpen.set(true)"
+		(download)="downloadPdf()"
+	/>
 	@if (session.error(); as error) {
+		<p class="banner" role="alert">{{ error | docTranslate }}</p>
+	}
+	@if (exporter.error(); as error) {
 		<p class="banner" role="alert">{{ error | docTranslate }}</p>
 	}
 	@if (!viewport.compact()) {

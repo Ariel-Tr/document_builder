@@ -20,6 +20,7 @@ import {
 	JsonObject,
 	TabOrder,
 } from 'document-builder/core';
+import { DocumentExportService } from '../../../export/services/document-export.service';
 import { TranslatePipe } from '../../../i18n/pipes/translate.pipe';
 import { TranslationService } from '../../../i18n/services/translation.service';
 import { DialogComponent } from '../../../shared/components/dialog/dialog.component';
@@ -46,8 +47,9 @@ import { SignatureDialogComponent } from '../signature-dialog/signature-dialog.c
  * It opens, in this order of preference, the draft in `[document]`, the draft with
  * `[documentId]` from the document store, or a new document for the latest version of
  * `[templateId]`, filled with `[data]`. It needs a `templateStore` in
- * `provideDocumentBuilder()`; drafts are saved with a `documentStore`, and signatures
- * and filler images need an `assetStore`.
+ * `provideDocumentBuilder()`; drafts are saved with a `documentStore`, signatures
+ * and filler images need an `assetStore`, and a `pdfRenderer` lets a completed
+ * document be downloaded as a PDF.
  */
 @Component({
 	selector: 'doc-filler',
@@ -69,6 +71,7 @@ import { SignatureDialogComponent } from '../signature-dialog/signature-dialog.c
 		FillerInputService,
 		FillerImageService,
 		SigningService,
+		DocumentExportService,
 	],
 	templateUrl: './filler.component.html',
 	styleUrl: './filler.component.scss',
@@ -80,6 +83,7 @@ export class FillerComponent {
 	protected readonly session = inject(FillerSessionService);
 	protected readonly viewport = inject(FillerViewportService);
 	protected readonly overlay = inject(FillerOverlayService);
+	protected readonly exporter = inject(DocumentExportService);
 	private readonly injector = inject(Injector);
 	private readonly toolbar = viewChild(FillerToolbarComponent);
 
@@ -161,6 +165,18 @@ export class FillerComponent {
 			afterNextRender(() => this.toolbar()?.focusCompleted(), { injector: this.injector });
 			this.completed.emit(document);
 		}
+	}
+
+	/** Exports the completed document and saves the PDF; a failure shows in a banner. */
+	protected async downloadPdf(): Promise<void> {
+		const template = this.session.template();
+		const document = this.session.document();
+
+		if (!template || !document?.isCompleted || this.exporter.loading()) {
+			return;
+		}
+
+		await this.exporter.download(document, template);
 	}
 
 	/**

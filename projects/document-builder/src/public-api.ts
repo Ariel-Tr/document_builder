@@ -28,6 +28,9 @@ export * from './lib/elements/directives/element-view.directive';
 export * from './lib/elements/directives/element-box.directive';
 export * from './lib/elements/services/element-catalog.service';
 
+export * from './lib/export/services/document-export.service';
+export * from './lib/export/model/export-error.model';
+
 export * from './lib/designer/components/designer/designer.component';
 
 export * from './lib/filler/components/filler/filler.component';

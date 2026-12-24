@@ -3,6 +3,7 @@ import {
 	IDeviceConfirmationProvider,
 	IDocumentStore,
 	IPageRasterizer,
+	IPdfRenderer,
 	ITemplateStore,
 } from 'document-builder/core';
 import { TranslationDictionary } from '../../i18n/types/translation-dictionary.type';
@@ -10,10 +11,7 @@ import { ThemeMode } from '../../theme/types/theme-mode.type';
 import { IElementRegistration } from './element-registration.interface';
 import { IUploadConfig } from './upload-config.interface';
 
-/**
- * Options the host app passes to `provideDocumentBuilder()`.
- * A later phase adds the PDF renderer.
- */
+/** Options the host app passes to `provideDocumentBuilder()`. */
 export interface IDocumentBuilderConfig {
 	/** Colour mode for every plugin view. Defaults to `system`. */
 	readonly theme?: ThemeMode;
@@ -41,6 +39,11 @@ export interface IDocumentBuilderConfig {
 	readonly assetStore?: IAssetStore;
 	/** Size limit for uploads. Every upload is also checked to be a format the plugin accepts. */
 	readonly uploads?: IUploadConfig;
+	/**
+	 * Turns the print HTML of a filled document into a PDF, usually on the host's server.
+	 * With it the filler offers Download PDF once a document is completed.
+	 */
+	readonly pdfRenderer?: IPdfRenderer;
 	/** Renders PDF pages to images, which switches on PDF import in the designer. */
 	readonly pageRasterizer?: IPageRasterizer;
 	/** Host-defined element types, added to the built-in ones. */
