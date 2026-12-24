@@ -1,4 +1,6 @@
-import { ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { IDocumentBuilderConfig } from '../../../config/interfaces/document-builder-config.interface';
+import { DocumentExportService } from '../../../export/services/document-export.service';
 import { FillerTestBed } from '../../../testing/model/filler-test-bed.model';
 import { FillerToolbarComponent } from './filler-toolbar.component';
 
@@ -8,12 +10,16 @@ describe('FillerToolbarComponent', () => {
 	let host: HTMLElement;
 
 	async function render(
-		options: { required?: number; name?: string; documents?: boolean } = {},
+		options: { required?: number; name?: string; documents?: boolean; pdf?: boolean } = {},
 	): Promise<void> {
-		let config = {};
+		const config: IDocumentBuilderConfig = {};
 
 		if (options.documents === false) {
-			config = { documentStore: undefined };
+			Object.assign(config, { documentStore: undefined });
+		}
+
+		if (options.pdf) {
+			Object.assign(config, { pdfRenderer: { render: async () => new Blob(['%PDF']) } });
 		}
 
 		bed = FillerTestBed.create({ config });
@@ -138,6 +144,43 @@ describe('FillerToolbarComponent', () => {
 		fixture.componentInstance.focusCompleted();
 
 		expect(document.activeElement?.textContent).toContain('Completed');
+	});
+
+	it('offers Download PDF once completed, when the host renders PDFs', async () => {
+		await render({ pdf: true });
+		const download = vi.fn();
+
+		fixture.componentInstance.download.subscribe(download);
+
+		expect(host.textContent).not.toContain('Download PDF');
+
+		await bed.session.complete();
+		await fixture.whenStable();
+		button('Download PDF').click();
+
+		expect(download).toHaveBeenCalled();
+	});
+
+	it('has no Download PDF without a PDF renderer', async () => {
+		await render();
+		await bed.session.complete();
+		await fixture.whenStable();
+
+		expect(host.textContent).not.toContain('Download PDF');
+	});
+
+	it('says the PDF is being prepared, and keeps the button focusable', async () => {
+		await render({ pdf: true });
+		await bed.session.complete();
+		await fixture.whenStable();
+		vi.spyOn(TestBed.inject(DocumentExportService), 'loading').mockReturnValue(true);
+		const busyToolbar: HTMLElement = (await bed.render(FillerToolbarComponent)).nativeElement;
+		const busy = [...busyToolbar.querySelectorAll('button')].find((item) =>
+			item.textContent?.includes('Preparing PDF'),
+		);
+
+		expect(busy?.getAttribute('aria-disabled')).toBe('true');
+		expect(busy?.disabled).toBe(false);
 	});
 
 	it('zooms, and shows a pinched zoom between the levels', async () => {

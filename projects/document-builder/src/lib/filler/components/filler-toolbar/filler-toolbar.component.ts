@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, inject, output, viewChild } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
+import { DocumentExportService } from '../../../export/services/document-export.service';
 import { TranslatePipe } from '../../../i18n/pipes/translate.pipe';
 import { TranslationService } from '../../../i18n/services/translation.service';
 import { IconButtonComponent } from '../../../shared/components/icon-button/icon-button.component';
@@ -11,7 +12,8 @@ import { FillerViewportService } from '../../services/filler-viewport.service';
 /**
  * The filler's toolbar: the template name, how many required fields are left (a click
  * moves to the next one), the save status with Retry, zoom, Save draft and Complete.
- * A completed document shows when it was completed instead.
+ * A completed document shows when it was completed instead, and Download PDF when the
+ * host provides a PDF renderer.
  */
 @Component({
 	selector: 'doc-filler-toolbar',
@@ -25,10 +27,12 @@ export class FillerToolbarComponent {
 
 	protected readonly session = inject(FillerSessionService);
 	protected readonly viewport = inject(FillerViewportService);
+	protected readonly exporter = inject(DocumentExportService);
 	protected readonly zoomLevels = FILLER_DEFAULTS.zoomLevels;
 
 	readonly nextRequired = output<void>();
 	readonly complete = output<void>();
+	readonly download = output<void>();
 
 	private readonly completedStatus = viewChild<ElementRef<HTMLElement>>('completedStatus');
 

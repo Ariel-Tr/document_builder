@@ -4,6 +4,7 @@ import {
 	DocumentTemplate,
 	FilledDocument,
 	IDocumentSummary,
+	IPdfRenderer,
 	MemoryDocumentStore,
 	MemoryTemplateStore,
 } from 'document-builder/core';
@@ -27,7 +28,7 @@ describe('FillerComponent', () => {
 
 	async function render(
 		inputs: Readonly<Record<string, unknown>> = { templateId: 'tpl' },
-		options: { templateStore?: boolean } = {},
+		options: { templateStore?: boolean; pdfRenderer?: IPdfRenderer } = {},
 	): Promise<void> {
 		templates = new MemoryTemplateStore();
 		documents = new MemoryDocumentStore();
@@ -43,6 +44,7 @@ describe('FillerComponent', () => {
 					templateStore,
 					documentStore: documents,
 					assetStore: new TestAssetStore(),
+					pdfRenderer: options.pdfRenderer,
 				}),
 			],
 		});
@@ -196,6 +198,63 @@ describe('FillerComponent', () => {
 
 		expect(saved[0].status).toBe('draft');
 		expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+	});
+
+	async function completeDocument(): Promise<void> {
+		await setDate('first', '2026-12-23');
+		await setDate('second', '2026-12-24');
+		button('Complete').click();
+		await fixture.whenStable();
+		const confirm = [...host.querySelectorAll('doc-dialog button')].find(
+			(item) => item.textContent?.trim() === 'Complete',
+		);
+
+		if (!(confirm instanceof HTMLButtonElement)) {
+			throw new Error('Expected the confirm button.');
+		}
+
+		confirm.click();
+		await vi.waitFor(() => expect(completed).toHaveLength(1));
+		await fixture.whenStable();
+	}
+
+	it('downloads the completed document as a PDF from the host renderer', async () => {
+		const renderPdf = vi.fn(async () => new Blob(['%PDF'], { type: 'application/pdf' }));
+		await render({ templateId: 'tpl' }, { pdfRenderer: { render: renderPdf } });
+		URL.createObjectURL = (): string => 'blob:test/pdf';
+		URL.revokeObjectURL = (): void => undefined;
+		const saves: string[] = [];
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+			this: HTMLAnchorElement,
+		) {
+			saves.push(this.download);
+		});
+
+		await completeDocument();
+		button('Download PDF').click();
+
+		await vi.waitFor(() => expect(saves).toEqual(['Lease.pdf']));
+		expect(renderPdf).toHaveBeenCalledTimes(1);
+		click.mockRestore();
+	});
+
+	it('says why a PDF could not be made', async () => {
+		await render(
+			{ templateId: 'tpl' },
+			{
+				pdfRenderer: {
+					render: async () => {
+						throw new Error('offline');
+					},
+				},
+			},
+		);
+
+		await completeDocument();
+		button('Download PDF').click();
+		await vi.waitFor(() => expect(host.textContent).toContain("The PDF couldn't be made."));
+
+		expect(host.querySelector('.banner[role="alert"]')?.textContent).toContain('PDF');
 	});
 
 	it('asks before completing, then completes, saves and shows it read-only', async () => {

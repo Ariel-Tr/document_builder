@@ -61,7 +61,8 @@ None yet.
 | 2026-12-24 | `5b39029` | Font matching for print: `FontUsage` measures the families, weights, styles and characters used; `FontFaceMatcher` picks the faces a browser would, with `FontFaceSource` and `UnicodeRange` |
 | 2026-12-24 | `fc09f34` | `PrintStyleCollector` keeps the plugin's CSS and reads the font faces; `ImageInliner` and `FontInliner` (on a cached `UrlInliner`) inline URLs as data URLs, keeping an image URL whose fetch is blocked |
 | 2026-12-24 | `61ef739` | `doc-print-document` and `doc-print-page` draw the pages in `print` mode with watermarks; `PrintRendererService` draws them off-screen, with `PrintAssetUrlService` serving assets as data URLs; an unreadable asset stops the export |
-| 2026-12-24 | `pending` | `DocumentExportService` (`snapshot()`, `export()`, `download()`) with `loading` and `error`; `pdfRenderer` in the config; the export error texts |
+| 2026-12-24 | `971db09` | `DocumentExportService` (`snapshot()`, `export()`, `download()`) with `loading` and `error`; `pdfRenderer` in the config; the export error texts |
+| 2026-12-24 | `pending` | **Download PDF** in the filler toolbar once the document is completed, with an error banner; the `docDownload` icon |
 
 ## Open questions
 

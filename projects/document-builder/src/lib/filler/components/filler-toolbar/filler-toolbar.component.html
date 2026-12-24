@@ -83,5 +83,21 @@
 				{{ 'filler.toolbar.complete' | docTranslate }}
 			</button>
 		</div>
+	} @else if (exporter.available) {
+		<div class="group row wrap end">
+			<button
+				type="button"
+				class="row"
+				[attr.aria-disabled]="exporter.loading()"
+				(click)="download.emit()"
+			>
+				<ng-icon name="docDownload" aria-hidden="true" />
+				@if (exporter.loading()) {
+					{{ 'filler.toolbar.preparingPdf' | docTranslate }}
+				} @else {
+					{{ 'filler.toolbar.downloadPdf' | docTranslate }}
+				}
+			</button>
+		</div>
 	}
 </div>
