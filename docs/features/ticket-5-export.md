@@ -62,7 +62,8 @@ None yet.
 | 2026-12-24 | `fc09f34` | `PrintStyleCollector` keeps the plugin's CSS and reads the font faces; `ImageInliner` and `FontInliner` (on a cached `UrlInliner`) inline URLs as data URLs, keeping an image URL whose fetch is blocked |
 | 2026-12-24 | `61ef739` | `doc-print-document` and `doc-print-page` draw the pages in `print` mode with watermarks; `PrintRendererService` draws them off-screen, with `PrintAssetUrlService` serving assets as data URLs; an unreadable asset stops the export |
 | 2026-12-24 | `971db09` | `DocumentExportService` (`snapshot()`, `export()`, `download()`) with `loading` and `error`; `pdfRenderer` in the config; the export error texts |
-| 2026-12-24 | `pending` | **Download PDF** in the filler toolbar once the document is completed, with an error banner; the `docDownload` icon |
+| 2026-12-24 | `1ebc69f` | **Download PDF** in the filler toolbar once the document is completed, with an error banner; the `docDownload` icon |
+| 2026-12-24 | `pending` | Reference server, printing: Chrome found and launched with a temporary profile, driven over the DevTools protocol (`DevToolsConnection`, `ChromePrinter`); `ServerConfig` from environment variables |
 
 ## Open questions
 
