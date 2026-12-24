@@ -8,7 +8,7 @@ work through interfaces, so the plugin itself never calls a server.
 
 ## Status
 
-Phases 1 to 4 (setup, core, designer, filler) are done; phase 5 (export) is in progress. See
+Phases 1 to 4 (setup, core, designer, filler) are done; phase 5 (export) is in review. See
 [`docs/features/`](docs/features/README.md) for the progress of every phase.
 
 ## Getting started
