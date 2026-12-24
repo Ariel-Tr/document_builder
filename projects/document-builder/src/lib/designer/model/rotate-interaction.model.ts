@@ -1,9 +1,9 @@
-import { IInteractionItem } from '../interfaces/interaction-item.interface';
-import { IInteractionResult } from '../interfaces/interaction-result.interface';
-import { IPointerModifiers } from '../interfaces/pointer-modifiers.interface';
-import { IPoint } from '../interfaces/point.interface';
-import { PageGeometry } from './page-geometry.model';
-import { PointerInteraction } from './pointer-interaction.model';
+import { IInteractionItem } from '../../shared/interfaces/interaction-item.interface';
+import { IInteractionResult } from '../../shared/interfaces/interaction-result.interface';
+import { IPointerModifiers } from '../../shared/interfaces/pointer-modifiers.interface';
+import { IPoint } from '../../shared/interfaces/point.interface';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
+import { PointerInteraction } from '../../shared/model/pointer-interaction.model';
 
 /** Rotates one item around its centre. Shift snaps to `step` degrees. */
 export class RotateInteraction extends PointerInteraction {

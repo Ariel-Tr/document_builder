@@ -1,7 +1,7 @@
 <div class="signature" [style.color]="common().color">
 	<div class="ink">
 		@if (imageUrl(); as url) {
-			<img [src]="url" alt="" />
+			<img [src]="url" [alt]="signedText()" />
 		}
 	</div>
 	<div class="line"></div>

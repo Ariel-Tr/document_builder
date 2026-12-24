@@ -11,9 +11,9 @@ import { IconButtonComponent } from '../../../shared/components/icon-button/icon
 import { NumberFieldComponent } from '../../../shared/components/number-field/number-field.component';
 import { PROPERTY_GROUPS } from '../../data/property-groups.data';
 import { IPropertySection } from '../../interfaces/property-section.interface';
-import { IRect } from '../../interfaces/rect.interface';
+import { IRect } from '../../../shared/interfaces/rect.interface';
 import { CommonPatch } from '../../model/common-patch.model';
-import { PageGeometry } from '../../model/page-geometry.model';
+import { PageGeometry } from '../../../shared/model/page-geometry.model';
 import { DesignerActionsService } from '../../services/designer-actions.service';
 import { DesignerSelectionService } from '../../services/designer-selection.service';
 import { TemplateEditorService } from '../../services/template-editor.service';

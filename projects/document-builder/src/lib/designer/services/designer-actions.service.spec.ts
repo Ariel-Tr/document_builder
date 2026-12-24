@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { DocumentElement } from 'document-builder/core';
 import { ElementCatalogService } from '../../elements/services/element-catalog.service';
 import { DesignerTestBed } from '../../testing/model/designer-test-bed.model';
-import { IRect } from '../interfaces/rect.interface';
-import { PageGeometry } from '../model/page-geometry.model';
+import { IRect } from '../../shared/interfaces/rect.interface';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 
 describe('DesignerActionsService', () => {
 	let bed: DesignerTestBed;

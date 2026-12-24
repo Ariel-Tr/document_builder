@@ -1,0 +1,51 @@
+@if (!session.hasTemplateStore) {
+	<div class="state column" role="alert">
+		<h2>{{ 'filler.error.setupTitle' | docTranslate }}</h2>
+		<p>{{ 'filler.error.noStore' | docTranslate }}</p>
+	</div>
+} @else if (session.document()) {
+	<doc-filler-toolbar (nextRequired)="focusNextRequired()" (complete)="confirmOpen.set(true)" />
+	@if (session.error(); as error) {
+		<p class="banner" role="alert">{{ error | docTranslate }}</p>
+	}
+	@if (!viewport.compact()) {
+		@for (notice of overlay.notices(); track $index) {
+			<p class="banner" role="alert">{{ notice }}</p>
+		}
+	}
+	<doc-filler-canvas />
+	<doc-signature-dialog
+		[open]="overlay.signing() !== null"
+		[heading]="signHeading()"
+		[element]="overlay.signing()"
+		[compact]="viewport.compact()"
+		(closed)="overlay.signing.set(null)"
+	/>
+	<doc-filler-input-sheet [element]="overlay.sheet()" (closed)="overlay.sheet.set(null)" />
+	<doc-filler-adjust-panel
+		[target]="overlay.adjusting()"
+		(closed)="overlay.adjusting.set(null)"
+	/>
+	<doc-dialog
+		[open]="confirmOpen()"
+		[heading]="'filler.complete.title' | docTranslate"
+		(closed)="confirmOpen.set(false)"
+	>
+		<p>{{ 'filler.complete.body' | docTranslate }}</p>
+		<div dialog-actions class="row actions">
+			<button type="button" class="secondary" (click)="confirmOpen.set(false)">
+				{{ 'filler.complete.cancel' | docTranslate }}
+			</button>
+			<button type="button" [disabled]="completing()" (click)="complete()">
+				{{ 'filler.complete.confirm' | docTranslate }}
+			</button>
+		</div>
+	</doc-dialog>
+} @else if (session.loading()) {
+	<doc-loading-indicator />
+} @else if (session.error(); as error) {
+	<div class="state column" role="alert">
+		<p>{{ error | docTranslate }}</p>
+		<button type="button" (click)="retry()">{{ 'common.retry' | docTranslate }}</button>
+	</div>
+}

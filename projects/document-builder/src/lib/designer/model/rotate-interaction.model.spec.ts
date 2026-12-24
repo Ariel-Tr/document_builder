@@ -1,6 +1,6 @@
-import { IInteractionItem } from '../interfaces/interaction-item.interface';
-import { IRect } from '../interfaces/rect.interface';
-import { PageGeometry } from './page-geometry.model';
+import { IInteractionItem } from '../../shared/interfaces/interaction-item.interface';
+import { IRect } from '../../shared/interfaces/rect.interface';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 import { RotateInteraction } from './rotate-interaction.model';
 
 const page = new PageGeometry(200, 100);

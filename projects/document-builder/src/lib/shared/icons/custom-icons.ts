@@ -26,6 +26,8 @@ export const docSave = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 
 
 export const docPlus = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.17 10h11.67M10 4.17v11.67"/></svg>`;
 
+export const docMinus = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.17 10h11.67"/></svg>`;
+
 export const docTrash = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h15M15.83 5v11.67c0 .83-.83 1.67-1.67 1.67H5.83c-.83 0-1.67-.83-1.67-1.67V5M6.67 5V3.33c0-.83 .83-1.67 1.67-1.67h3.33c.83 0 1.67 .83 1.67 1.67v1.67M8.33 9.17v5M11.67 9.17v5"/></svg>`;
 
 export const docCopy = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="11.67" height="11.67" x="6.67" y="6.67" rx="1.67"/><path d="M3.33 13.33c-.92 0-1.67-.75-1.67-1.67V3.33c0-.92 .75-1.67 1.67-1.67h8.33c.92 0 1.67 .75 1.67 1.67"/></svg>`;
@@ -37,6 +39,10 @@ export const docSendBackward = `<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 export const docChevronUp = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 12.5-5-5-5 5"/></svg>`;
 
 export const docChevronDown = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>`;
+
+export const docChevronLeft = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.5 15-5-5 5-5"/></svg>`;
+
+export const docChevronRight = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 15 5-5-5-5"/></svg>`;
 
 export const docClose = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 5 15M5 5l10 10"/></svg>`;
 
@@ -80,6 +86,8 @@ export const docCoins = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20
 
 export const docToggle = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16.67" height="10" x="1.67" y="5" rx="5"/><circle cx="6.67" cy="10" r="1.67"/></svg>`;
 
+export const docMove = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.67v16.66M1.67 10h16.66M7.5 4.17 10 1.67l2.5 2.5M12.5 15.83 10 18.33l-2.5-2.5M4.17 7.5 1.67 10l2.5 2.5M15.83 7.5l2.5 2.5-2.5 2.5"/></svg>`;
+
 export const customIcons = {
 	docSun,
 	docMoon,
@@ -93,12 +101,15 @@ export const customIcons = {
 	docHistory,
 	docSave,
 	docPlus,
+	docMinus,
 	docTrash,
 	docCopy,
 	docBringForward,
 	docSendBackward,
 	docChevronUp,
 	docChevronDown,
+	docChevronLeft,
+	docChevronRight,
 	docClose,
 	docUpload,
 	docImage,
@@ -120,6 +131,7 @@ export const customIcons = {
 	docHash,
 	docCoins,
 	docToggle,
+	docMove,
 };
 
 export type CustomIconName = keyof typeof customIcons;

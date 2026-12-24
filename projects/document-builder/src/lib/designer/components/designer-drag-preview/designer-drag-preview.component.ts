@@ -2,7 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { ElementCatalogService } from '../../../elements/services/element-catalog.service';
 import { IPaletteDrag } from '../../interfaces/palette-drag.interface';
-import { IPoint } from '../../interfaces/point.interface';
+import { IPoint } from '../../../shared/interfaces/point.interface';
 import { DesignerSchemaService } from '../../services/designer-schema.service';
 
 /**

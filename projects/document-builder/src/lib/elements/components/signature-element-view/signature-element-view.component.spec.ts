@@ -38,6 +38,7 @@ describe('SignatureElementViewComponent', () => {
 		await view.fixture.whenStable();
 
 		expect(view.host.querySelector('img')?.getAttribute('src')).toBe('blob:test/asset-1');
+		expect(view.host.querySelector('img')?.getAttribute('alt')).toBe('Signed');
 		expect(view.text).toContain('2026');
 	});
 });

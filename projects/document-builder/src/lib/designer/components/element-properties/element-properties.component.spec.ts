@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DocumentElement } from 'document-builder/core';
 import { DesignerTestBed } from '../../../testing/model/designer-test-bed.model';
-import { PageGeometry } from '../../model/page-geometry.model';
+import { PageGeometry } from '../../../shared/model/page-geometry.model';
 import { ElementPropertiesComponent } from './element-properties.component';
 
 describe('ElementPropertiesComponent', () => {

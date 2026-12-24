@@ -1,0 +1,21 @@
+:host {
+	display: block;
+	min-inline-size: 0;
+	min-block-size: 0;
+}
+
+// Pinch zoom is the filler's own, so the browser only scrolls here.
+.scroll {
+	box-sizing: border-box;
+	block-size: 100%;
+	padding: 24px;
+	overflow: auto;
+	touch-action: pan-x pan-y;
+}
+
+.pages {
+	align-items: center;
+	gap: var(--doc-space-5);
+	inline-size: max-content;
+	min-inline-size: 100%;
+}

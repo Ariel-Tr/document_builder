@@ -1,6 +1,6 @@
 import { IFieldDefinition } from 'document-builder/core';
 import { FieldLayoutPlanner } from './field-layout-planner.model';
-import { PageGeometry } from './page-geometry.model';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 
 describe('FieldLayoutPlanner', () => {
 	const field = (path: string, type: IFieldDefinition['type'] = 'text'): IFieldDefinition => ({

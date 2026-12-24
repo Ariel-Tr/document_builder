@@ -3,7 +3,7 @@ import { DocumentElement } from 'document-builder/core';
 import { BrowserStubs } from '../../../testing/model/browser-stubs.model';
 import { DesignerTestBed } from '../../../testing/model/designer-test-bed.model';
 import { TestAssetStore } from '../../../testing/model/test-asset-store.model';
-import { PageGeometry } from '../../model/page-geometry.model';
+import { PageGeometry } from '../../../shared/model/page-geometry.model';
 import { DesignerPageComponent } from './designer-page.component';
 
 describe('DesignerPageComponent', () => {

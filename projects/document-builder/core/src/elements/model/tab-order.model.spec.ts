@@ -34,4 +34,19 @@ describe('TabOrder', () => {
 
 		expect(TabOrder.sequence([label, top, second, first])).toEqual([first, second, top]);
 	});
+
+	it('takes the elements a caller includes, in the same order', () => {
+		const numbered = at('boundField', 70, 70, 1);
+		const date = at('date', 10, 30);
+		const note = at('text', 60, 10);
+		const label = at('text', 5, 5);
+		const includes = (element: DocumentElement): boolean =>
+			element.isFillable() || element === note;
+
+		expect(TabOrder.sequence([label, date, note, numbered], includes)).toEqual([
+			numbered,
+			note,
+			date,
+		]);
+	});
 });

@@ -1,5 +1,5 @@
 import { IFieldDefinition } from 'document-builder/core';
-import { IRect } from './rect.interface';
+import { IRect } from '../../shared/interfaces/rect.interface';
 
 /** Where Generate from data puts one field's label and value. */
 export interface IFieldPlacement {

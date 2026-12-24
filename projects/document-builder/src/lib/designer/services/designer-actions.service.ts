@@ -30,13 +30,13 @@ import { ElementCatalogService } from '../../elements/services/element-catalog.s
 import { DESIGNER_DEFAULTS } from '../data/designer-defaults.data';
 import { IFieldElement } from '../interfaces/field-element.interface';
 import { IGenerateResult } from '../interfaces/generate-result.interface';
-import { IInteractionResult } from '../interfaces/interaction-result.interface';
-import { IPoint } from '../interfaces/point.interface';
-import { IRect } from '../interfaces/rect.interface';
+import { IInteractionResult } from '../../shared/interfaces/interaction-result.interface';
+import { IPoint } from '../../shared/interfaces/point.interface';
+import { IRect } from '../../shared/interfaces/rect.interface';
 import { IStackSpot } from '../interfaces/stack-spot.interface';
 import { ElementSpot } from '../model/element-spot.model';
 import { FieldLayoutPlanner } from '../model/field-layout-planner.model';
-import { PageGeometry } from '../model/page-geometry.model';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 import { PaletteItem } from '../types/palette-item.type';
 import { DesignerSchemaService } from './designer-schema.service';
 import { DesignerSelectionService } from './designer-selection.service';

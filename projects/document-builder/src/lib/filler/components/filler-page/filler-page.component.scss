@@ -1,0 +1,53 @@
+// The page is paper: always white, drawn at its real size in mm and scaled to the zoom.
+// Overlay sizes divide by --doc-zoom so they keep their screen size.
+:host {
+	display: block;
+}
+
+.sheet-frame {
+	position: relative;
+}
+
+.sheet {
+	position: absolute;
+	inset-block-start: 0;
+	left: 0;
+	overflow: hidden;
+	color-scheme: light;
+	background-color: var(--doc-page);
+	box-shadow: 0 0 0 1px var(--doc-border);
+	transform-origin: 0 0;
+}
+
+.background {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+	pointer-events: none;
+}
+
+.layer {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.guide {
+	position: absolute;
+	pointer-events: none;
+	background-color: var(--doc-accent);
+
+	&.vertical {
+		inset-block: 0;
+		inline-size: calc(1px / var(--doc-zoom, 1));
+	}
+
+	&.horizontal {
+		left: 0;
+		right: 0;
+		block-size: calc(1px / var(--doc-zoom, 1));
+	}
+}

@@ -1,5 +1,5 @@
 import { ElementSpot } from './element-spot.model';
-import { PageGeometry } from './page-geometry.model';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
 
 const A4 = new PageGeometry(210, 297);
 const RECT = { x: 0, y: 0, width: 40, height: 10 };

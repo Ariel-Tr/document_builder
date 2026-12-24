@@ -1,7 +1,7 @@
-import { IPoint } from '../interfaces/point.interface';
-import { IRect } from '../interfaces/rect.interface';
-import { PageGeometry } from './page-geometry.model';
-import { SnapEngine } from './snap-engine.model';
+import { IPoint } from '../../shared/interfaces/point.interface';
+import { IRect } from '../../shared/interfaces/rect.interface';
+import { PageGeometry } from '../../shared/model/page-geometry.model';
+import { SnapEngine } from '../../shared/model/snap-engine.model';
 
 /** Where a new element lands on a page. Rects are in millimetres. */
 export class ElementSpot {

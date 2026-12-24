@@ -60,22 +60,29 @@ docs/                        this record and the feature context files
 - `provideDocumentBuilder({ templateStore, assetStore, documentStore, pdfRenderer, pageRasterizer,
   deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit, uploads })`.
   Phase 1 implements `theme`, `locale` and `translations`; phase 3 adds `templateStore`,
-  `assetStore`, `pageRasterizer`, `elements`, `pageLimit` and `uploads`; later phases add the rest.
+  `assetStore`, `pageRasterizer`, `elements`, `pageLimit` and `uploads`; phase 4 adds
+  `documentStore` and `deviceConfirmation`; later phases add the rest.
 - **Uploads**: `uploads: { maxSizeMb }` sets the largest file the plugin uploads (designer images,
   image watermarks, imported pages), 10 MB by default. An image the filler uploads may have a lower
   limit of its own (`maxSizeKb`), never a higher one. Every upload is checked first: its content
   must start with the signature of an accepted format, and its MIME type and extension, when it has
   them, must name the same format, so a renamed file is refused. Refused files are listed by name,
-  grouped by reason (wrong format, too large).
+  grouped by reason (wrong format, too large). A limit is shown in MB, or in KB when it isn't a
+  whole number of MB.
 - A host adds an element type with `elements: [{ definition, view }]`: the core definition and the
   Angular component that draws it.
-- Without a template store the designer shows an error that explains the missing setup. Without an
-  asset store, image upload, image watermarks and page import are switched off with a short note.
+- Without a template store the designer and the filler show an error that explains the missing
+  setup. Without an asset store, image upload, image watermarks and page import are switched off
+  with a short note. In the filler, signatures and filler images then show a short note and can't
+  be filled; when one of them is required, Complete stays off and the note says why.
 - The designer marks unsaved changes in its toolbar and exposes a `hasUnsavedChanges` signal.
   Warning before leaving the page is the host's job.
 - Components: `<doc-designer [schema] [templateId] (saved)>` and
-  `<doc-filler [templateId] [data] [documentId] [document] (completed)>`. `[documentId]` resumes a
-  draft from the host's document store; `[document]` resumes a draft the host passes in directly.
+  `<doc-filler [templateId] [data] [documentId] [document] (completed) (draftSaved)>`.
+  `[documentId]` resumes a draft from the host's document store; `[document]` resumes a draft the
+  host passes in directly. The filler also exposes a `hasUnsavedChanges` signal. When
+  `[documentId]` names the document already open, as a host may after `(draftSaved)`, the filler
+  keeps it open as it is. The save that Complete makes emits `(completed)`, not `(draftSaved)`.
 - Services for loading, rendering and exporting without any UI.
 - Services expose `loading` and `error` signals; components show their own themed loading
   indicator. No loader or other code is reused from other projects.
@@ -194,7 +201,8 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   edges, and the area can't move or shrink past the element. To go further, move or enlarge the
   area first. Turning **Filler can move it** back on grows an earlier area to hold the element.
 - **Tab order**: a number in the properties panel, and a **Show tab order** toolbar button that
-  shows the order on the page.
+  shows the order on the page. It numbers fillable elements only; in the filler, filler-movable
+  elements take their place in reading order after the numbered ones.
 - Undo/redo: every action is a command object with `execute()` / `undo()`
   (Ctrl+Z / Ctrl+Shift+Z).
 - Zoom: fit width, fit page, 50–200%.
@@ -211,27 +219,64 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - Everything is locked except elements marked filler-movable, which move and resize only inside a
   designer-set area.
 - Bound values are read-only unless the designer marks them editable.
-- Mobile: tapping a fillable element opens a bottom sheet; signatures use a full-screen pad
-  (landscape preferred); pinch zoom on the page.
-- Required elements must be filled before **Complete** is enabled.
+- **Desktop**: everything is filled on the page. An editable field is typed into in its own box
+  and text style; a date uses the browser's own date input, up to 9999-12-31 (a date the document
+  refuses, such as a five-digit year, clears the field); a filler image opens the file chooser; a
+  signature opens the signing pad in a dialog.
+- **Mobile** (below 640 px wide): tapping a fillable element opens a bottom sheet with its input;
+  signatures use a full-screen pad that turns to landscape where the browser allows it and
+  otherwise shows a "turn your phone sideways" hint; pinch zoom works on the pages only
+  (50–200%), so the toolbar stays put.
+- **Required**: the toolbar shows how many required fields are left, and clicking it moves to the
+  next one; unfilled required elements have an accent outline. **Complete** is enabled once none
+  are left.
+- **Filler-movable elements** move and resize (no rotation) by pointer or keyboard: arrows move
+  1 mm, Shift+arrows 5 mm, and Alt+arrows resize by the same steps. While moved, they snap to the
+  page and to other elements' edges and centres, with guides; there is no grid. Clicking or tapping
+  the grip without dragging, or Enter on it, opens a **Move** panel next to it (a non-modal
+  popover, on desktop and phones): arrow buttons move 1 mm, − and + change the width and height by
+  1 mm, Shift takes 5 mm steps, and every button is at least 24 px. So nothing needs a drag or the
+  small resize handles.
+- **Template version**: a new document is pinned to the template's latest version; a draft opens
+  the version it is pinned to.
 - **Drafts**: when the host provides a document store, the filler saves the draft automatically as
   the user works and also has a **Save draft** button. A draft resumes through `[documentId]` or
-  `[document]`.
+  `[document]`. The automatic save runs 1 second after the last change, and the first one runs on
+  the first change, so opening a template never stores an empty draft. The toolbar shows Saving…,
+  Saved, or Couldn't save with Retry; **Save draft** saves at once. A resumed draft keeps the data
+  it was started with; `[data]` only feeds new documents. New `[data]` starts the document again
+  only while nothing has been filled in or saved, so a host refresh can't wipe someone's work.
+- **Complete** asks for confirmation first, because the document can't be changed afterwards. The
+  completed document is saved to the document store when there is one, sent to the host through
+  `(completed)`, and shown read-only with its completion date. A `[documentId]` that points to a
+  completed document also opens read-only.
 - Output is a `FilledDocument`: template ID and version, the data used, filler inputs, references to
   signatures and images, device-confirmation records. It is a draft until Complete, then immutable.
-- Accessibility target: WCAG 2.2 AA. Tab order follows the page top-left to bottom-right unless the
-  designer changes it. Drawing a signature is an essential pointer gesture, so it has no keyboard
-  alternative.
+- Accessibility target: WCAG 2.2 AA. Tab order: elements the designer numbers first, then the
+  fillable and filler-movable elements from the page's top left to its bottom right. Drawing a
+  signature is an essential pointer gesture, so it has no keyboard alternative. After Complete,
+  focus moves to the completion date.
 
 ## 10. Signatures
 
-- Our own signature pad (pointer events with stroke smoothing), stored as an image.
+- Our own signature pad (pointer events with stroke smoothing) with **Clear**, **Undo** (last
+  stroke), **Cancel** and **Sign**. A signature is stored as a PNG with a transparent background,
+  in the element's ink colour and thickness, drawn at 12 px per mm, through the asset store. Signing again replaces the
+  signature and drops its device confirmation.
 - Optional device confirmation through a `DeviceConfirmationProvider` (WebAuthn). Per element:
   **Off**, **Preferred** (default: confirm if the device can, otherwise sign and record it as
   unconfirmed) or **Required** (blocked with a short message if the device has no fingerprint,
   face or PIN unlock).
+- When the device can confirm but the signer cancels or the check fails, the signature isn't
+  accepted: the pad stays open with a message, to try again or cancel (Preferred and Required
+  alike). Without a provider, Preferred signs and records the signature as unconfirmed, and
+  Required is blocked with a message that explains the missing setup. Only a record with the status
+  `confirmed` accepts the signature; anything else from the provider counts as a failed check.
 - Real proof needs the host's server to issue and verify the challenge. The demo provider runs in
-  the browser only, as a gate.
+  the browser only, as a gate: it registers the device the first time and then asks for its
+  fingerprint, face or PIN. It lives in the demo, not the plugin. A cancel and a credential that
+  no longer exists fail the same way, so the demo's Filler page has **Forget this device**, which
+  clears the stored credential so the next signature registers again.
 - Signatures are visual only. **Legally binding e-signatures** (audit trail, timestamps,
   certificates) are on the roadmap. This is noted in the README roadmap and on the signature class,
   not in the UI.
@@ -252,6 +297,12 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
   upgrade older templates as they load.
 - The demo implements both stores in browser storage (base64 for assets).
+- **Personal and public templates** (ticket 13, after phase 4): public templates are read-only and
+  come from the plugin (starter templates) and from the host. `<doc-template-library>` lists
+  Personal and Public templates in tabs, with search, and opens one in the designer or the filler.
+  The first saved change to a public template stores a personal copy (new ID, same name, noting the
+  public template and version it came from); filling one as it is needs no copy. How the host
+  supplies its public templates is decided when the ticket starts.
 
 ## 12. Export
 
@@ -354,10 +405,14 @@ Project choices:
   scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
   the plugin stylesheet the way a host would.
 - **No helper files**, in the core or the Angular code: shared logic lives in class methods, such
-  as the designer's snapping, geometry and pointer interactions in `src/lib/designer/model/`.
+  as the page geometry, snapping, and move and resize interactions in `src/lib/shared/model/`,
+  which the designer and the filler share. Rotation is designer-only and stays in
+  `src/lib/designer/model/`.
 - **Generic components** in `src/lib/shared/components/`: icon button, number field, colour field,
-  toggle switch, dialog (native `<dialog>`) and loading indicator. `select`, `input` and `textarea`
-  stay native and take the main stylesheet's styles.
+  toggle switch, dialog (native `<dialog>`), bottom sheet (native `<dialog>`, for phones), popover
+  (the Popover API: non-modal, next to an anchor, on screen, closed by Escape or a press outside,
+  focus back to the anchor) and loading indicator. `select`, `input` and `textarea` stay native and
+  take the main stylesheet's styles.
 
 ## 16. Dependencies
 
@@ -419,3 +474,7 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-21 | Phase 3 review: optional `currency` on field definitions (section 6). |
 | 2026-12-22 | Phase 3 review: the demo's Designer page keeps the open template in the URL; abstract base classes and error classes in the one-spec rule (sections 2 and 15). |
 | 2026-12-22 | Demo theme toggle (#11): one light/dark button with a circle reveal (section 13); shared demo test stand-ins in `src/app/testing/` (section 15). |
+| 2026-12-23 | Phase 4 start: filler config, outputs and missing-store behaviour (section 5); filling on desktop and phones, required fields, movable elements, version pinning, drafts and Complete (section 9); the signing pad and failed confirmations (section 10); the bottom sheet and shared pointer interactions (section 15). |
+| 2026-12-23 | Personal and public templates planned for ticket 13 (section 11). |
+| 2026-12-23 | Phase 4 review: upload limits in KB, the open document and `(draftSaved)` (section 5); refused dates, snapping while moving and new `[data]` (section 9); the signature image size, what counts as confirmed and the demo's Forget this device (section 10). |
+| 2026-12-23 | Phase 4 WCAG 2.2 AA audit: the designer's tab order numbers fillable elements only (section 8); the Move panel, movable elements in tab order and focus after Complete (section 9); the popover generic component (section 15). |

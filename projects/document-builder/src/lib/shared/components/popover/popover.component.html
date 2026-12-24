@@ -1,0 +1,28 @@
+<div
+	#surface
+	class="surface"
+	popover="manual"
+	role="dialog"
+	tabindex="-1"
+	[attr.aria-labelledby]="headingId"
+	[style.left.px]="position().x"
+	[style.top.px]="position().y"
+	(keydown.escape)="onEscape($event)"
+>
+	<div class="panel column">
+		<header class="row space-between">
+			<h2 [id]="headingId">{{ heading() }}</h2>
+			<button
+				doc-icon-button
+				icon="docClose"
+				tooltip="end"
+				[label]="'common.close' | docTranslate"
+				(click)="askToClose()"
+			></button>
+		</header>
+		<div class="body column">
+			<ng-content />
+		</div>
+		<ng-content select="[popover-actions]" />
+	</div>
+</div>

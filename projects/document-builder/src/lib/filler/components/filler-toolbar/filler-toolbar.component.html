@@ -1,0 +1,87 @@
+<div class="toolbar row" role="toolbar" [attr.aria-label]="'filler.toolbar.label' | docTranslate">
+	<div class="group row">
+		<h2 class="title">{{ title() }}</h2>
+		@if (session.isCompleted()) {
+			<span #completedStatus class="status" tabindex="-1">{{ completedOn() }}</span>
+		} @else {
+			<span class="status" role="status">
+				@switch (session.saveStatus()) {
+					@case ('saving') {
+						{{ 'filler.status.saving' | docTranslate }}
+					}
+					@case ('saved') {
+						{{ 'filler.status.saved' | docTranslate }}
+					}
+					@case ('failed') {
+						{{ 'filler.status.failed' | docTranslate }}
+					}
+				}
+			</span>
+			@if (session.saveStatus() === 'failed') {
+				<button type="button" class="ghost small" (click)="retry()">
+					{{ 'common.retry' | docTranslate }}
+				</button>
+			}
+		}
+	</div>
+
+	<div class="group row">
+		<button
+			doc-icon-button
+			icon="docZoomOut"
+			[label]="'filler.toolbar.zoomOut' | docTranslate"
+			(click)="viewport.zoomOut()"
+		></button>
+		<select
+			class="zoom"
+			[attr.aria-label]="'filler.toolbar.zoom' | docTranslate"
+			(change)="onZoom($event)"
+		>
+			<option value="fit-width" [selected]="zoomValue() === 'fit-width'">
+				{{ 'filler.zoom.fitWidth' | docTranslate }}
+			</option>
+			<option value="fit-page" [selected]="zoomValue() === 'fit-page'">
+				{{ 'filler.zoom.fitPage' | docTranslate }}
+			</option>
+			@for (level of zoomLevels; track level) {
+				<option [value]="level" [selected]="zoomValue() === '' + level">
+					{{ level }}%
+				</option>
+			}
+			@if (customLevel(); as level) {
+				<option [value]="level" selected>{{ level }}%</option>
+			}
+		</select>
+		<button
+			doc-icon-button
+			icon="docZoomIn"
+			[label]="'filler.toolbar.zoomIn' | docTranslate"
+			(click)="viewport.zoomIn()"
+		></button>
+	</div>
+
+	@if (!session.isCompleted()) {
+		<div class="group row wrap end">
+			@if (left() > 0) {
+				<button type="button" class="secondary left row" (click)="nextRequired.emit()">
+					<ng-icon name="docWarning" aria-hidden="true" />
+					{{ leftLabel() }}
+				</button>
+			}
+			@if (session.hasDocumentStore) {
+				<button
+					type="button"
+					class="secondary row"
+					[disabled]="session.saveStatus() === 'saving'"
+					(click)="retry()"
+				>
+					<ng-icon name="docSave" aria-hidden="true" />
+					{{ 'filler.toolbar.saveDraft' | docTranslate }}
+				</button>
+			}
+			<button type="button" [disabled]="left() > 0" (click)="complete.emit()">
+				{{ 'filler.toolbar.complete' | docTranslate }}
+			</button>
+		</div>
+	}
+</div>

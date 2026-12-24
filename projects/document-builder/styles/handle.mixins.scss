@@ -1,0 +1,58 @@
+// Square handles on an element's outline. Sizes divide by --doc-zoom (set on the page) so the
+// handles keep their screen size at every zoom; the page is always white.
+
+// One handle, centred on the point it is placed at.
+@mixin handle() {
+	position: absolute;
+	box-sizing: border-box;
+	inline-size: calc(10px / var(--doc-zoom, 1));
+	block-size: calc(10px / var(--doc-zoom, 1));
+	background-color: var(--doc-page);
+	border: calc(1.5px / var(--doc-zoom, 1)) solid var(--doc-accent);
+	translate: -50% -50%;
+}
+
+// A resize handle, placed by its data-handle attribute (nw, n, ne, e, se, s, sw, w).
+@mixin resize-handle() {
+	@include handle();
+
+	&[data-handle='nw'] {
+		inset: 0 auto auto 0;
+		cursor: nwse-resize;
+	}
+
+	&[data-handle='n'] {
+		inset: 0 auto auto 50%;
+		cursor: ns-resize;
+	}
+
+	&[data-handle='ne'] {
+		inset: 0 auto auto 100%;
+		cursor: nesw-resize;
+	}
+
+	&[data-handle='e'] {
+		inset: 50% auto auto 100%;
+		cursor: ew-resize;
+	}
+
+	&[data-handle='se'] {
+		inset: 100% auto auto 100%;
+		cursor: nwse-resize;
+	}
+
+	&[data-handle='s'] {
+		inset: 100% auto auto 50%;
+		cursor: ns-resize;
+	}
+
+	&[data-handle='sw'] {
+		inset: 100% auto auto 0;
+		cursor: nesw-resize;
+	}
+
+	&[data-handle='w'] {
+		inset: 50% auto auto 0;
+		cursor: ew-resize;
+	}
+}

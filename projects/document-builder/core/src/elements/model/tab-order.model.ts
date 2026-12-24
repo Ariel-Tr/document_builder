@@ -22,11 +22,15 @@ export class TabOrder {
 	}
 
 	/**
-	 * The filler's tab sequence for one page: fillable elements with a `tabOrder` number
-	 * first (lowest first, ties in reading order), then the rest in reading order.
+	 * The filler's tab sequence for one page: the elements `includes` accepts (fillable
+	 * ones by default), those with a `tabOrder` number first (lowest first, ties in reading
+	 * order), then the rest in reading order.
 	 */
-	static sequence<E extends DocumentElement>(elements: readonly E[]): E[] {
-		const reading = TabOrder.readingOrder(elements.filter((element) => element.isFillable()));
+	static sequence<E extends DocumentElement>(
+		elements: readonly E[],
+		includes: (element: E) => boolean = (element) => element.isFillable(),
+	): E[] {
+		const reading = TabOrder.readingOrder(elements.filter(includes));
 		const numbered = reading
 			.filter((element) => element.common.tabOrder !== null)
 			.sort((a, b) => (a.common.tabOrder ?? 0) - (b.common.tabOrder ?? 0));

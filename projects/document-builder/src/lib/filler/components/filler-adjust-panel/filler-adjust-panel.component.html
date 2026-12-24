@@ -1,0 +1,86 @@
+<doc-popover
+	[open]="target() !== null"
+	[anchor]="target()?.anchor ?? null"
+	[heading]="heading()"
+	(closed)="closed.emit()"
+>
+	<div class="pad" role="group" [attr.aria-label]="'filler.adjust.position' | docTranslate">
+		<button
+			doc-icon-button
+			class="up"
+			icon="docChevronUp"
+			[label]="'filler.adjust.up' | docTranslate"
+			(click)="move(0, -1, $event)"
+		></button>
+		<button
+			doc-icon-button
+			class="left"
+			icon="docChevronLeft"
+			tooltip="start"
+			[label]="'filler.adjust.left' | docTranslate"
+			(click)="move(-1, 0, $event)"
+		></button>
+		<button
+			doc-icon-button
+			class="right"
+			icon="docChevronRight"
+			tooltip="end"
+			[label]="'filler.adjust.right' | docTranslate"
+			(click)="move(1, 0, $event)"
+		></button>
+		<button
+			doc-icon-button
+			class="down"
+			icon="docChevronDown"
+			[label]="'filler.adjust.down' | docTranslate"
+			(click)="move(0, 1, $event)"
+		></button>
+	</div>
+	@if (rect(); as rect) {
+		<div class="size row" role="group" [attr.aria-label]="'filler.adjust.width' | docTranslate">
+			<span class="name">{{ 'filler.adjust.width' | docTranslate }}</span>
+			<button
+				doc-icon-button
+				icon="docMinus"
+				[label]="'filler.adjust.narrower' | docTranslate"
+				(click)="resize(-1, 0, $event)"
+			></button>
+			<span class="value">{{ mm(rect.width) }} mm</span>
+			<button
+				doc-icon-button
+				icon="docPlus"
+				tooltip="end"
+				[label]="'filler.adjust.wider' | docTranslate"
+				(click)="resize(1, 0, $event)"
+			></button>
+		</div>
+		<div
+			class="size row"
+			role="group"
+			[attr.aria-label]="'filler.adjust.height' | docTranslate"
+		>
+			<span class="name">{{ 'filler.adjust.height' | docTranslate }}</span>
+			<button
+				doc-icon-button
+				icon="docMinus"
+				[label]="'filler.adjust.shorter' | docTranslate"
+				(click)="resize(0, -1, $event)"
+			></button>
+			<span class="value">{{ mm(rect.height) }} mm</span>
+			<button
+				doc-icon-button
+				icon="docPlus"
+				tooltip="end"
+				[label]="'filler.adjust.taller' | docTranslate"
+				(click)="resize(0, 1, $event)"
+			></button>
+		</div>
+	}
+	<p class="muted small" role="status">{{ readout() }}</p>
+	<p class="muted small">{{ 'filler.adjust.hint' | docTranslate: { step: largeStep } }}</p>
+	<div popover-actions class="row actions">
+		<button type="button" (click)="closed.emit()">
+			{{ 'filler.adjust.done' | docTranslate }}
+		</button>
+	</div>
+</doc-popover>
