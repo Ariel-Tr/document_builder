@@ -4,7 +4,7 @@
 |---|---|
 | Issue | [#4 Phase 4: Filler](https://github.com/Ariel-Tr/document_builder/issues/4) |
 | Branch | `feature/ticket-4-filler` |
-| Status | In review |
+| Status | Done |
 
 ## Goal
 

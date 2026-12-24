@@ -4,7 +4,7 @@
 |---|---|
 | Issue | [#5 Phase 5: Export](https://github.com/Ariel-Tr/document_builder/issues/5) |
 | Branch | `feature/ticket-5-export` |
-| Status | Not started |
+| Status | In progress |
 
 ## Goal
 
@@ -12,11 +12,41 @@ Export documents to PDF through the host.
 
 ## Scope
 
-See the checklist on the issue. Copy it here when the phase starts and tick items as they land.
+From the issue:
+
+- [ ] Self-contained print HTML snapshot (inlined CSS, fonts and assets, always light mode, watermarks)
+- [ ] `PdfRenderer` interface and export service
+- [ ] Reference server `server/pdf-renderer`: Node with no npm packages, prints with headless Chrome
+- [ ] Server `PageRasterizer` for PDF page import (verify Chrome can do it; fallback: Docker container
+  with poppler `pdftoppm`)
+- [ ] README section on using Gotenberg in production
+
+Acceptance criteria:
+
+- The PDF matches what the filler shows
+- PDF page import works end to end in the demo
 
 ## Decisions that apply
 
-[Export](../DESIGN.md#12-export)
+[Export](../DESIGN.md#12-export), [Host integration](../DESIGN.md#5-host-integration)
+
+Agreed at the start (2026-12-24), recorded in `DESIGN.md` sections 5 and 12:
+
+1. Built as classes throughout: the plugin, the core and the server.
+2. The filler shows **Download PDF** once a document is completed, when the host provides a
+   `pdfRenderer`. Any document can be exported through `DocumentExportService`.
+3. The reference server is TypeScript that Node 24 runs directly (type stripping), with no build
+   step and no npm packages.
+4. The server drives Chrome through the DevTools protocol over Node's built-in WebSocket instead of
+   `--print-to-pdf`: it waits for fonts and images, uses each page's own size and prints no header
+   or footer.
+5. An image URL from data that can't be fetched stays in the print HTML as a URL, so the PDF server
+   can try it.
+6. PDF import uses poppler. Checked at the start in headless Chrome 159: Chrome renders PDF pages
+   only inside its viewer, and finding a page's exact rectangle needs the viewer's private
+   internals (`documentDimensions`, `viewport_`), whose reported sizes also include about 9 px of
+   viewer padding. Poppler (`pdfinfo` and `pdftoppm`) runs from the PATH or in the Docker image the
+   server ships.
 
 ## Key files
 
@@ -26,6 +56,7 @@ None yet.
 
 | Date | Commit | Change |
 |---|---|---|
+| 2026-12-24 | `pending` | Phase started: scope copied from the issue; start answers recorded in `DESIGN.md` sections 3, 5 and 12; ticket 4 marked done |
 
 ## Open questions
 
