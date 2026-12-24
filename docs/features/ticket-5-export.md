@@ -79,6 +79,7 @@ Agreed at the start (2026-12-24), recorded in `DESIGN.md` sections 5 and 12:
 - `server/pdf-renderer/docker/poppler/Dockerfile`: the poppler image
 - `projects/demo/src/app/model/http-pdf-renderer.model.ts` and `http-page-rasterizer.model.ts`:
   the demo's host implementations, calling the server
+- `server/pdf-renderer/tsconfig.json`: the server's type check (`npm run check:server`)
 - `README.md`: running the server, and Gotenberg in production
 
 ## Change log
@@ -97,7 +98,8 @@ Agreed at the start (2026-12-24), recorded in `DESIGN.md` sections 5 and 12:
 | 2026-12-24 | `3d06bbb` | Reference server, HTTP: `GET /health`, `POST /render`, `POST /rasterize` with CORS and limits; `npm run server`, `server:poppler` and `test:server`, and `npm test` runs the server tests |
 | 2026-12-24 | `0bc7d78` | Demo: `HttpPdfRenderer` and `HttpPageRasterizer` call the reference server for PDF export and import |
 | 2026-12-24 | `f066bb1` | README: PDF export and import, running the reference server, and Gotenberg in production |
-| 2026-12-24 | docs commit | Key files, the browser check and open questions; ticket 5 in review |
+| 2026-12-24 | `54fe77b` | Key files, the browser check and open questions; ticket 5 in review |
+| 2026-12-24 | `pending` | `@types/node` (approved) and `server/pdf-renderer/tsconfig.json` with `erasableSyntaxOnly`; `npm run check:server` runs before the server tests; a spec narrows error bodies it read unchecked |
 
 ## Checks
 

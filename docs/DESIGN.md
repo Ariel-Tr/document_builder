@@ -320,7 +320,8 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - The filler shows **Download PDF** in its toolbar once the document is completed, when the host
   provides a `pdfRenderer`.
 - Reference server `server/pdf-renderer`: TypeScript that Node 24 runs directly (type stripping),
-  with no build step and no npm packages. It drives installed Chrome in headless mode through the
+  with no build step and no npm packages at runtime. `npm test` type-checks it first (its own
+  `tsconfig.json`, with `erasableSyntaxOnly` so it only uses syntax Node can strip). It drives installed Chrome in headless mode through the
   DevTools protocol over Node's built-in WebSocket, so it waits for fonts and images, uses each
   page's own size and prints no header or footer. `POST /render` turns print HTML into a PDF;
   `POST /rasterize` turns a PDF into page images with their sizes. The README covers Gotenberg
@@ -435,7 +436,8 @@ Project choices:
 ## 16. Dependencies
 
 Approved: `@ng-icons/core`, `@fontsource/inter`, `@fontsource/source-serif-4`,
-`@fontsource/jetbrains-mono`. Everything else is written in this repo, including the pointer
+`@fontsource/jetbrains-mono`, and `@types/node` as a dev dependency for type-checking the PDF
+server only (its version follows the Node major in `.nvmrc`). Everything else is written in this repo, including the pointer
 engine, signature pad, barcode encoders and PDF server. Angular's own scaffold packages (CLI, build,
 Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-dist`, `bwip-js`,
 `puppeteer`.
@@ -497,3 +499,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-23 | Phase 4 review: upload limits in KB, the open document and `(draftSaved)` (section 5); refused dates, snapping while moving and new `[data]` (section 9); the signature image size, what counts as confirmed and the demo's Forget this device (section 10). |
 | 2026-12-23 | Phase 4 WCAG 2.2 AA audit: the designer's tab order numbers fillable elements only (section 8); the Move panel, movable elements in tab order and focus after Complete (section 9); the popover generic component (section 15). |
 | 2026-12-24 | Phase 5 start: `pdfRenderer` (section 5); the print HTML, the export service, Download PDF in the filler, the server in TypeScript over the DevTools protocol, and poppler for PDF import after the Chrome check (sections 3 and 12). |
+| 2026-12-24 | Phase 5 review: `@types/node` approved as a dev dependency for type-checking the PDF server (sections 12 and 16). |

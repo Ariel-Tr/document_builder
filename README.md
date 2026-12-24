@@ -19,7 +19,7 @@ Requires Node 24 (pinned in `.nvmrc`).
 nvm use
 npm install
 npm start          # demo app on http://localhost:4200
-npm test           # unit tests for the library, the demo and the PDF server
+npm test           # unit tests for the library, the demo and the PDF server (type-checked first)
 npm run build      # builds the library, then the demo
 ```
 

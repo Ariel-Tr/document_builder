@@ -35,6 +35,20 @@ class FakeRasterizer extends PageRasterizer {
 	}
 }
 
+/** The `error` message a refused request answers with. */
+async function errorOf(response: Response): Promise<string> {
+	const body: unknown = await response.json();
+
+	assert.ok(
+		typeof body === 'object' &&
+			body !== null &&
+			'error' in body &&
+			typeof body.error === 'string',
+	);
+
+	return body.error;
+}
+
 describe('PdfRenderServer', () => {
 	const config = ServerConfig.fromEnv({
 		PORT: '0',
@@ -111,7 +125,7 @@ describe('PdfRenderServer', () => {
 		const missing = await fetch(`${base}/nowhere`);
 
 		assert.equal(notPdf.status, 415);
-		assert.match((await notPdf.json()).error, /PDF/);
+		assert.match(await errorOf(notPdf), /PDF/);
 		assert.equal(tooLarge.status, 413);
 		assert.equal(missing.status, 404);
 	});
@@ -125,9 +139,9 @@ describe('PdfRenderServer', () => {
 		const rasterize = await fetch(`${url}/rasterize`, { method: 'POST', body: '%PDF-1.7' });
 
 		assert.equal(render.status, 503);
-		assert.match((await render.json()).error, /Chrome/);
+		assert.match(await errorOf(render), /Chrome/);
 		assert.equal(rasterize.status, 503);
-		assert.match((await rasterize.json()).error, /poppler/);
+		assert.match(await errorOf(rasterize), /poppler/);
 		await bare.close();
 	});
 });
