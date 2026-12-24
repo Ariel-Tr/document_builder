@@ -1,0 +1,37 @@
+// A page of the print HTML: paper at its real size in mm, always white. Each page ends
+// its sheet of paper; its `@page` size comes from `data-print-page`.
+:host {
+	display: block;
+}
+
+.sheet {
+	position: relative;
+	overflow: hidden;
+	color-scheme: light;
+	background-color: var(--doc-page);
+	break-after: page;
+	break-inside: avoid;
+}
+
+:host(:last-child) .sheet {
+	break-after: auto;
+}
+
+.background {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+}
+
+.layer {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+}
+
+.view {
+	inline-size: 100%;
+	block-size: 100%;
+}

@@ -1,0 +1,27 @@
+<div
+	class="sheet"
+	[attr.data-print-page]="pageName()"
+	[style.width.mm]="size().widthMm"
+	[style.height.mm]="size().heightMm"
+>
+	@if (background(); as url) {
+		<img class="background" [src]="url" alt="" />
+	}
+	<div class="layer">
+		@for (entry of below(); track entry.element.id) {
+			<ng-container *ngComponentOutlet="entry.view; inputs: entry.inputs" />
+		}
+	</div>
+	@for (entry of entries(); track entry.element.id) {
+		<div class="frame" [docElementBox]="entry.inputs.common" [style.z-index]="entry.layer">
+			<div class="view" [style.opacity]="entry.inputs.common.opacity">
+				<ng-container *ngComponentOutlet="entry.view; inputs: entry.inputs" />
+			</div>
+		</div>
+	}
+	<div class="layer" [style.z-index]="topLayer()">
+		@for (entry of above(); track entry.element.id) {
+			<ng-container *ngComponentOutlet="entry.view; inputs: entry.inputs" />
+		}
+	</div>
+</div>

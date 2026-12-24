@@ -1,0 +1,17 @@
+<div
+	#root
+	class="doc-root"
+	data-doc-theme="light"
+	[attr.dir]="translation.direction()"
+	[attr.lang]="translation.locale()"
+>
+	@for (page of template().pages; track page.id) {
+		<doc-print-page
+			[page]="page"
+			[document]="document()"
+			[watermarks]="watermarks()"
+			[context]="context()"
+			[pageName]="layout().nameOf(page.dimensions)"
+		/>
+	}
+</div>
