@@ -58,7 +58,8 @@ None yet.
 |---|---|---|
 | 2026-12-24 | `6270a61` | Phase started: scope copied from the issue; start answers recorded in `DESIGN.md` sections 3, 5 and 12; ticket 4 marked done |
 | 2026-12-24 | `39b5d4c` | Core print document: `PrintDocument` writes the print HTML (light mode, one named `@page` per page size from `PrintPageLayout`) and the snapshot; `DataUrl` and `HtmlText` |
-| 2026-12-24 | `pending` | Font matching for print: `FontUsage` measures the families, weights, styles and characters used; `FontFaceMatcher` picks the faces a browser would, with `FontFaceSource` and `UnicodeRange` |
+| 2026-12-24 | `5b39029` | Font matching for print: `FontUsage` measures the families, weights, styles and characters used; `FontFaceMatcher` picks the faces a browser would, with `FontFaceSource` and `UnicodeRange` |
+| 2026-12-24 | `pending` | `PrintStyleCollector` keeps the plugin's CSS and reads the font faces; `ImageInliner` and `FontInliner` (on a cached `UrlInliner`) inline URLs as data URLs, keeping an image URL whose fetch is blocked |
 
 ## Open questions
 
