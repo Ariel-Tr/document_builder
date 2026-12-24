@@ -57,7 +57,8 @@ None yet.
 | Date | Commit | Change |
 |---|---|---|
 | 2026-12-24 | `6270a61` | Phase started: scope copied from the issue; start answers recorded in `DESIGN.md` sections 3, 5 and 12; ticket 4 marked done |
-| 2026-12-24 | `pending` | Core print document: `PrintDocument` writes the print HTML (light mode, one named `@page` per page size from `PrintPageLayout`) and the snapshot; `DataUrl` and `HtmlText` |
+| 2026-12-24 | `39b5d4c` | Core print document: `PrintDocument` writes the print HTML (light mode, one named `@page` per page size from `PrintPageLayout`) and the snapshot; `DataUrl` and `HtmlText` |
+| 2026-12-24 | `pending` | Font matching for print: `FontUsage` measures the families, weights, styles and characters used; `FontFaceMatcher` picks the faces a browser would, with `FontFaceSource` and `UnicodeRange` |
 
 ## Open questions
 
