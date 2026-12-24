@@ -66,7 +66,8 @@ None yet.
 | 2026-12-24 | `a6b9238` | Reference server, printing: Chrome found and launched with a temporary profile, driven over the DevTools protocol (`DevToolsConnection`, `ChromePrinter`); `ServerConfig` from environment variables |
 | 2026-12-24 | `43991e4` | Reference server, PDF import: `PopplerPageRasterizer` with `pdfinfo` and `pdftoppm`, run locally or in the Docker image |
 | 2026-12-24 | `3d06bbb` | Reference server, HTTP: `GET /health`, `POST /render`, `POST /rasterize` with CORS and limits; `npm run server`, `server:poppler` and `test:server`, and `npm test` runs the server tests |
-| 2026-12-24 | `pending` | Demo: `HttpPdfRenderer` and `HttpPageRasterizer` call the reference server for PDF export and import |
+| 2026-12-24 | `0bc7d78` | Demo: `HttpPdfRenderer` and `HttpPageRasterizer` call the reference server for PDF export and import |
+| 2026-12-24 | `pending` | README: PDF export and import, running the reference server, and Gotenberg in production |
 
 ## Open questions
 
