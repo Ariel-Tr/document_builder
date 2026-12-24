@@ -311,10 +311,16 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
 - **Print HTML**: the pages are drawn off-screen with the element views in `print` mode, so the PDF
   matches the filler. Each page is a named `@page` at its own size with no margins. Only the
   plugin's CSS goes in: rules under `.doc-root` (with any token overrides the host made there) and
-  the styles of the components drawn. Fonts are inlined as data URLs, only the families, weights,
+  the styles of the components drawn. A host's element view therefore uses Angular's default
+  (emulated) style encapsulation, or puts its rules under `.doc-root`: with `ViewEncapsulation.None`
+  or `ShadowDom` and rules outside `.doc-root`, it prints unstyled. Fonts are inlined as data URLs, only the families, weights,
   styles and character subsets the document uses. Assets are read through `IAssetStore.read()`; an
   asset that can't be read stops the export with an error. An image URL from data is fetched and
   inlined; when the fetch is blocked (CORS or network) the URL stays, so the PDF server can try it.
+  Images are inlined from `<img src>` only: a URL in a CSS `background-image` stays a URL, so
+  element views show images with `<img>`.
+- Page sizes in the PDF are Chrome's: an A4 `@page` prints as 209.89 × 297.01 mm, about 0.1 mm
+  off, which is accepted.
 - `DocumentExportService` builds the snapshot (`snapshot()`), renders it (`export()`) and saves the
   PDF in the browser (`download()`), with `loading` and `error` signals.
 - The filler shows **Download PDF** in its toolbar once the document is completed, when the host
@@ -325,7 +331,7 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   DevTools protocol over Node's built-in WebSocket, so it waits for fonts and images, uses each
   page's own size and prints no header or footer. `POST /render` turns print HTML into a PDF;
   `POST /rasterize` turns a PDF into page images with their sizes. The README covers Gotenberg
-  (Docker) for production.
+  (Docker) for production, as written from the Gotenberg 9 docs.
 - **PDF import**: the reference server's `PageRasterizer` uses poppler (`pdfinfo` for page sizes,
   `pdftoppm` for the images), from the PATH or in the Docker image in `server/pdf-renderer`.
   Checked at the phase 5 start: Chrome renders PDF pages only inside its viewer, and cropping a page
@@ -500,3 +506,4 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-23 | Phase 4 WCAG 2.2 AA audit: the designer's tab order numbers fillable elements only (section 8); the Move panel, movable elements in tab order and focus after Complete (section 9); the popover generic component (section 15). |
 | 2026-12-24 | Phase 5 start: `pdfRenderer` (section 5); the print HTML, the export service, Download PDF in the filler, the server in TypeScript over the DevTools protocol, and poppler for PDF import after the Chrome check (sections 3 and 12). |
 | 2026-12-24 | Phase 5 review: `@types/node` approved as a dev dependency for type-checking the PDF server (sections 12 and 16). |
+| 2026-12-24 | Phase 5 review answers: host element views print styled only with emulated encapsulation or rules under `.doc-root`; images inlined from `<img src>` only; Chrome's A4 size accepted; the Gotenberg section stays as written from its docs (section 12). |

@@ -99,7 +99,8 @@ Agreed at the start (2026-12-24), recorded in `DESIGN.md` sections 5 and 12:
 | 2026-12-24 | `0bc7d78` | Demo: `HttpPdfRenderer` and `HttpPageRasterizer` call the reference server for PDF export and import |
 | 2026-12-24 | `f066bb1` | README: PDF export and import, running the reference server, and Gotenberg in production |
 | 2026-12-24 | `54fe77b` | Key files, the browser check and open questions; ticket 5 in review |
-| 2026-12-24 | `pending` | `@types/node` (approved) and `server/pdf-renderer/tsconfig.json` with `erasableSyntaxOnly`; `npm run check:server` runs before the server tests; a spec narrows error bodies it read unchecked |
+| 2026-12-24 | `aff3313` | `@types/node` (approved) and `server/pdf-renderer/tsconfig.json` with `erasableSyntaxOnly`; `npm run check:server` runs before the server tests; a spec narrows error bodies it read unchecked |
+| 2026-12-24 | docs commit | Review answers recorded here and in `DESIGN.md` sections 12 and 16 |
 
 ## Checks
 
@@ -115,13 +116,14 @@ Agreed at the start (2026-12-24), recorded in `DESIGN.md` sections 5 and 12:
 
 ## Open questions
 
-1. The server isn't type-checked: Node only strips its types. Type-checking it needs `@types/node`
-   as a dev dependency. Should it be added?
-2. Only CSS under `.doc-root`, or carrying Angular's emulated encapsulation attributes, goes into
-   the print HTML. A host's custom element view with `ViewEncapsulation.None` or `ShadowDom` prints
-   unstyled unless its rules sit under `.doc-root`. Is that acceptable as a documented rule?
-3. Images are inlined from `<img src>` only. A URL in a CSS `background-image` set inline by a view
-   stays a URL. None of the built-in views do that today.
-4. Chrome prints an A4 `@page` (210 × 297 mm) as 594.96 × 841.92 pt (209.89 × 297.01 mm), about
-   0.1 mm off. Gotenberg uses Chromium too, so it should do the same. Fine as it is?
-5. The Gotenberg section follows the Gotenberg 9 docs but wasn't run against a Gotenberg container.
+None. Review answers (2026-12-24), recorded in `DESIGN.md` sections 12 and 16:
+
+1. **Type-checking the server:** `@types/node` approved as a dev dependency. The server has its own
+   `tsconfig.json` (`erasableSyntaxOnly`, so only syntax Node can strip), and `npm test` runs
+   `npm run check:server` before the server tests.
+2. **Host element views:** documented rule. A view prints styled with Angular's default (emulated)
+   encapsulation, or with its rules under `.doc-root`.
+3. **CSS image URLs:** images are inlined from `<img src>` only; element views show images with
+   `<img>`.
+4. **A4 size:** Chrome's 209.89 × 297.01 mm is accepted.
+5. **Gotenberg:** the README section stays as written from the Gotenberg 9 docs.
