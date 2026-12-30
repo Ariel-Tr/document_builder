@@ -4,7 +4,7 @@
 |---|---|
 | Issue | [#5 Phase 5: Export](https://github.com/Ariel-Tr/document_builder/issues/5) |
 | Branch | `feature/ticket-5-export` |
-| Status | In review |
+| Status | Done |
 
 ## Goal
 

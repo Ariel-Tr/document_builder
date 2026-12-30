@@ -26,6 +26,9 @@ Agreed when the issue was opened (2026-12-23):
   public templates).
 - The lists are a plugin component, `<doc-template-library>`, with Personal and Public tabs,
   search, and actions to open a template in the designer or fill it.
+- `urlSync` (moved here from phase 6 on 2026-12-24): the library's search and tabs sync to the URL
+  query params when the host sets `urlSync: true`. Until this ticket the plugin has nothing to
+  sync.
 - A public template becomes personal on its first saved change: a copy with a new ID and the same
   name, recording the public template and version it came from. Filling it as it is needs no copy.
 

@@ -25,6 +25,9 @@ changing the plugin.
   keep the type suffix (`AppComponent`, `ThemeService`).
 - Formatting: Prettier and EditorConfig with **tabs** (shown 4 wide), single quotes,
   100 columns. Markdown keeps 2 spaces. Run `npx prettier --write` on changed files.
+- The plugin backend (phase 6) runs on AWS: HTTP API, Lambda on Node 24, DynamoDB, S3 and Cognito.
+  Locally it runs in Floci, a free AWS emulator in Docker on `localhost:4566`. Terraform creates
+  the same resources in Floci and in AWS.
 
 ## 3. Repository structure and packaging
 
@@ -37,11 +40,14 @@ projects/
     styles/                  the plugin's SCSS: main stylesheet + mixins
   demo/                      stand-in host app
 server/pdf-renderer/         reference PDF server (phase 5): TypeScript run by Node, no packages
+server/plugin-api/           the plugin backend (phase 6): Lambda handlers in TypeScript
+infra/                       Terraform for the plugin backend, for Floci and for AWS
 docs/                        this record and the feature context files
 ```
 
-- Entry points come from the library `package.json` `exports` field: `.` (Angular UI) and
-  `./core` (framework-free model). `./styles/*` exposes the SCSS.
+- Entry points come from the library `package.json` `exports` field: `.` (Angular UI),
+  `./core` (framework-free model) and `./http` (phase 6: the HTTP stores for the plugin backend,
+  no Angular imports). `./styles/*` exposes the SCSS.
 - The root `tsconfig.json` maps `document-builder` and `document-builder/core` to the library
   source, so the demo runs without building the library first.
 - While the host app is being built it uses the plugin through a local path. Publishing is decided
@@ -61,7 +67,8 @@ docs/                        this record and the feature context files
   deviceConfirmation, elements, urlSync, theme, locale, translations, pageLimit, uploads })`.
   Phase 1 implements `theme`, `locale` and `translations`; phase 3 adds `templateStore`,
   `assetStore`, `pageRasterizer`, `elements`, `pageLimit` and `uploads`; phase 4 adds
-  `documentStore` and `deviceConfirmation`; phase 5 adds `pdfRenderer`; later phases add the rest.
+  `documentStore` and `deviceConfirmation`; phase 5 adds `pdfRenderer`; ticket 13 adds `urlSync`
+  with the template library; later phases add the rest.
 - **Uploads**: `uploads: { maxSizeMb }` sets the largest file the plugin uploads (designer images,
   image watermarks, imported pages), 10 MB by default. An image the filler uploads may have a lower
   limit of its own (`maxSizeKb`), never a higher one. Every upload is checked first: its content
@@ -87,7 +94,9 @@ docs/                        this record and the feature context files
 - Services expose `loading` and `error` signals; components show their own themed loading
   indicator. No loader or other code is reused from other projects.
 - The plugin never calls a backend. Every backend job goes through an interface the host
-  implements.
+  implements. `document-builder/http` ships ready-made implementations of the store interfaces
+  for the plugin backend (section 11); the host chooses to provide them, so the plugin's UI still
+  only sees the interfaces.
 - Component selector prefix: `doc-`. Directive selector prefix: `doc`.
 - The host interfaces live in `document-builder/core` and carry the `I` prefix: `ITemplateStore`,
   `IAssetStore`, `IDocumentStore`, `IPdfRenderer`, `IPageRasterizer`, `IDeviceConfirmationProvider`.
@@ -296,13 +305,43 @@ Default boxes are in each element's definition in `core/src/elements/data/`.
   was filled from. Restoring an old version saves it as a new version.
 - Every template carries `schemaVersion` (`DOCUMENT_SCHEMA_VERSION` in `core`); migration classes
   upgrade older templates as they load.
-- The demo implements both stores in browser storage (base64 for assets).
+- The demo keeps its templates, documents and assets in the plugin backend (Floci locally)
+  through the HTTP stores. The in-memory stores remain for tests.
 - **Personal and public templates** (ticket 13, after phase 4): public templates are read-only and
   come from the plugin (starter templates) and from the host. `<doc-template-library>` lists
   Personal and Public templates in tabs, with search, and opens one in the designer or the filler.
   The first saved change to a public template stores a personal copy (new ID, same name, noting the
   public template and version it came from); filling one as it is needs no copy. How the host
   supplies its public templates is decided when the ticket starts.
+
+### Plugin backend (phase 6)
+
+- The plugin's templates, documents and assets live in the plugin's own AWS resources, apart from
+  the host apps' data. The hosts are only the owner's own apps.
+- **Sign-in**: one Cognito user pool signs users in for every host app. The HTTP API's JWT
+  authorizer checks the access token before a handler runs; the plugin backend has no login code.
+- **Membership**: the plugin's own DynamoDB table maps each Cognito user (`sub`) to a company and a
+  role (writer, reviewer, admin). Handlers read it on every request, so a changed role or a
+  removed user takes effect on the next request. The company comes only from this table, never
+  from the request.
+- **Company boundary**: every record and asset belongs to one company. Writers in a company share
+  its template images as a company image library; another company's users never see them, even
+  with the ID.
+- **Document assets**: signatures and images uploaded while filling belong to their document. They
+  stay out of the company image library and are readable only by those with access to that
+  document.
+- **Getters only**: reviewers, admins and other parties read records and assets only through the
+  authenticated API (`GET /documents/{id}`, `GET /assets/{id}`), checked against the record's
+  access. There are no public or signed URLs. `resolveUrl` in the HTTP asset store fetches the
+  asset with the token and returns a `blob:` URL, which works only in that browser tab.
+- **Uploads** go through the API, which checks the company, the role, the file's format and its
+  size before storing it.
+- **Storage**: one DynamoDB item per template version (not per element); S3 holds asset bytes under
+  company-prefixed keys. The PDF renderer needs no storage access, because the print HTML is
+  self-contained.
+- **HTTP stores**: `document-builder/http` implements `ITemplateStore`, `IDocumentStore` and
+  `IAssetStore` over the API. The host passes a function that returns the current access token;
+  a store that gets a 401 asks for a fresh token once and retries.
 
 ## 12. Export
 
@@ -423,8 +462,9 @@ Project choices:
   adapted from Lucide (ISC). This file is the one exception to one-declaration-per-file, because
   the icon rule keeps every icon in it.
 - **URL query params**: plugin filters and search sync to the URL only when the host sets
-  `urlSync: true`; the demo's template list always syncs, and its Designer page keeps the open
-  template in `?template=<id>`.
+  `urlSync: true`. The plugin has none yet: `urlSync` comes with the template library's search and
+  tabs in ticket 13. The demo's Templates page always keeps its search, sort and documents filter
+  in the URL, and its Designer page keeps the open template in `?template=<id>`.
 - **Styles**: the plugin's main stylesheet is `styles/document-builder.scss`; mixins live in
   `styles/*.mixins.scss`, one concern per file, loaded with namespaced `@use`. Every global rule is
   scoped to `.doc-root` so host elements are never restyled. The demo's `src/styles.scss` includes
@@ -507,3 +547,5 @@ Vitest, jsdom, TypeScript, Prettier) come with the workspace. Declined: `pdfjs-d
 | 2026-12-24 | Phase 5 start: `pdfRenderer` (section 5); the print HTML, the export service, Download PDF in the filler, the server in TypeScript over the DevTools protocol, and poppler for PDF import after the Chrome check (sections 3 and 12). |
 | 2026-12-24 | Phase 5 review: `@types/node` approved as a dev dependency for type-checking the PDF server (sections 12 and 16). |
 | 2026-12-24 | Phase 5 review answers: host element views print styled only with emulated encapsulation or rules under `.doc-root`; images inlined from `<img src>` only; Chrome's A4 size accepted; the Gotenberg section stays as written from its docs (section 12). |
+| 2026-12-24 | Phase 6 start: `urlSync` moved to ticket 13 with the template library, and the demo's Templates page (sections 5 and 15). |
+| 2026-12-30 | Phase 6 adds the plugin backend: AWS (HTTP API, Lambda, DynamoDB, S3, Cognito) run locally in Floci and created with Terraform; one Cognito pool for the owner's apps; membership in the plugin's own table; the company as the boundary; getters only, no public or signed URLs; HTTP stores in `document-builder/http`; the demo uses them in place of IndexedDB (sections 2, 3, 5 and 11). |
